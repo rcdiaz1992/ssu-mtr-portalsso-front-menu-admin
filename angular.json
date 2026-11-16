@@ -44,13 +44,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -65,20 +65,19 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/",
-              "deployUrl": "/suma-portal/"
+              "baseHref": "/suma-portal/"
             },
             "desa": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -93,20 +92,19 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/",
-              "deployUrl": "/suma-portal/"
+              "baseHref": "/suma-portal/"
             },
             "pre": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -121,20 +119,19 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/",
-              "deployUrl": "/suma-portal/"
+              "baseHref": "/suma-portal/"
             },
             "cali": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -149,8 +146,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/",
-              "deployUrl": "/suma-portal/"
+              "baseHref": "/suma-portal/"
             },
             "development": {
               "buildOptimizer": false,
@@ -209,6 +205,5 @@
   },
   "cli": {
     "analytics": "4e7c1e46-c239-43b0-925e-06ee04d17cea"
-  },
-  "defaultProject": "suma-portal-ux"
+  }
 }

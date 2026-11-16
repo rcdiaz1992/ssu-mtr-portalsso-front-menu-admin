@@ -6,7 +6,8 @@ WORKDIR /app
 COPY package*.json .npmrc ./
 RUN npm install --force
 COPY . .
-ARG CI_COMMIT_BRANCH=develop
+# El include ci-suma2 puede no pasar --build-arg; default `dev` → configuration desa.
+ARG CI_COMMIT_BRANCH=dev
 ARG NG_BUILD_CONFIG=
 ENV CI_COMMIT_BRANCH=${CI_COMMIT_BRANCH}
 ENV NG_BUILD_CONFIG=${NG_BUILD_CONFIG}
