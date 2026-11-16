@@ -9,5 +9,5 @@ RUN npm run build
 
 # image
 FROM registry.aduana.gob.bo/base/nginx:1.0 AS production
-COPY --from=build /app/dist/browser /usr/share/nginx/html/suma-portal/
+COPY --from=build /app/dist /usr/share/nginx/html/suma-portal/
 COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
