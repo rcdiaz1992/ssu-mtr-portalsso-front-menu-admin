@@ -1,16 +1,17 @@
-# Pipeline institucional SUMA2 (GitFlow: dev → DESA, test → CALI, pre → PRE, main → PROD)
-# Wiki: https://wiki.aduana.gob.bo/es/suma2/configuracion-version
-# Wiki: https://wiki.aduana.gob.bo/es/manual/cicd
-# Wiki: https://wiki.aduana.gob.bo/es/home/gitlab/developer
+# Manual CI/CD Aduana (fuente vigente para VUCE / Satélites / SUMA2):
+# https://wiki.aduana.gob.bo/es/manual/cicd
+# GitFlow: feature → dev → test → pre → main
+# https://wiki.aduana.gob.bo/es/home/gitlab/developer
+#
+# Este include define Exist-Image / Build-Image / Suma2-Dev|Test|Pre
+# (rama `dev` → trigger repos/manifiestos/desarrollo/deploy-suma2).
+#
+# Nota: la wiki "configuracion-version" aún menciona /gitlab-ci/suma2/ci-suma2.yml
+# (rama develop, jobs viejos). Ese archivo NO corre Suma2-Dev en `dev`.
 include:
   - project: 'kubernetes/gitlab/kube-gitlab-cicd'
     ref: main
-    file: '/gitlab-ci/suma2/ci-suma2.yml'
+    file: 'gitlab-ci.yml'
 
-# Dockerfile ejecuta `npm run build:ci` (rama → configuration Angular):
-#   dev / develop / desa  →  desa
-#   test / cali           →  cali
-#   pre                   →  pre
-#   main / master / prod  →  production
-#
-# Path de publicación: /ssu-mtr-portalsso-front/ (nombre del proyecto)
+# Path en la imagen: /ssu-mtr-portalsso-front/
+# Versión pie: version-tag.ts (el job Build-Image escribe DOCKER_TAG = short SHA)
