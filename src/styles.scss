@@ -1,0 +1,46 @@
+/* Estilos globales del login SUMA (maqueta proposal) */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import "assets/css/banner-fx.css";
+@import "assets/css/bolivia-map.css";
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
+@import "assets/css/login-auth.css";
+@import "assets/css/material-fields.scss";
+@import "assets/css/portal-shell.css";
+@import "assets/css/btn-shine.css";
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  background: #f3f7fb;
+  color: #12233a;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+app-portal-home,
+app-public-hub {
+  display: block;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+app-login-shell,
+app-nh-hub,
+app-nh-ops,
+app-nh-registro {
+  display: block;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}

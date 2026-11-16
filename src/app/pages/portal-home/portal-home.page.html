@@ -1,0 +1,568 @@
+<div
+  class="shell"
+  [class.nav-open]="navOpen"
+  [class.side-collapsed]="sideCollapsed && portalView !== 'home' && !directEmbed"
+  [attr.data-view]="portalView"
+>
+  <div
+    class="suma-banner-slot"
+    data-particles
+    data-density="0.85"
+    data-speed="1"
+    data-color="#c9a227"
+    data-link="#d4af37"
+  >
+    <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
+      <span class="suma-banner-eyebrow">Aduana Nacional</span>
+      <h1 class="suma-banner-title">SUMA</h1>
+      <p class="suma-banner-sub">Sistema Único de Modernización Aduanera</p>
+    </div>
+    <div class="bolivia-map-frame bolivia-map-frame--portal" aria-hidden="true">
+      <object
+        class="bolivia-svg"
+        data="/assets/img/bolivia-departments-outline.svg?v=1"
+        type="image/svg+xml"
+        tabindex="-1"
+      ></object>
+    </div>
+    <div class="suma-banner-aduana-logo" aria-label="Aduana Nacional">
+      <img
+        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--color"
+        src="/assets/img/logo-aduana-color.png"
+        alt="Aduana Nacional"
+        width="220"
+        height="74"
+      />
+      <img
+        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--blanco"
+        src="/assets/img/logo-aduana-blanco.png"
+        alt="Aduana Nacional"
+        width="220"
+        height="89"
+      />
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="nav-backdrop"
+    *ngIf="navOpen && portalView !== 'home' && !directEmbed"
+    (click)="toggleNav()"
+    aria-label="Cerrar menú"
+  ></button>
+
+  <aside
+    class="shell-side"
+    data-side-panel
+    *ngIf="portalView !== 'home' && !directEmbed"
+    [class.is-collapsed]="sideCollapsed"
+  >
+    <div
+      class="shell-side-fx"
+      data-particles
+      data-density="1.35"
+      data-speed="1"
+      data-color="#c9a227"
+      data-link="#d4af37"
+      aria-hidden="true"
+    ></div>
+    <div class="side-brand">
+      <div class="brand-mark brand-mark--icon" aria-hidden="true">
+        <i [class]="activeSection ? iconOf(activeSection) : 'ti ti-layout-grid-filled'"></i>
+      </div>
+      <div class="side-brand-text">
+        <strong>{{ activeSection?.titulo || 'SUMA' }}</strong>
+        <small>Mini menú de la sección</small>
+      </div>
+      <button
+        type="button"
+        class="side-collapse-btn"
+        (click)="toggleSideCollapse()"
+        [attr.aria-label]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
+        [attr.title]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
+      >
+        <i
+          class="ti"
+          [class.ti-layout-sidebar-left-collapse]="!sideCollapsed"
+          [class.ti-layout-sidebar-left-expand]="sideCollapsed"
+          aria-hidden="true"
+        ></i>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="side-back"
+      (click)="goHome()"
+      title="Volver al inicio"
+    >
+      <span class="side-back-text">← Volver al inicio</span>
+      <i class="ti ti-arrow-left side-back-icon" aria-hidden="true"></i>
+    </button>
+
+    <label class="nav-search">
+      <input type="search" placeholder="Buscar en la sección…" [(ngModel)]="menuFilter" />
+    </label>
+
+    <nav class="side-nav" aria-label="Mini menú de sección">
+      <p class="section-note" *ngIf="loading">Cargando menú del SSO…</p>
+      <p class="section-note" *ngIf="error" role="alert">{{ error }}</p>
+      <ng-container *ngFor="let item of sideMenu()">
+        <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: item }"></ng-container>
+      </ng-container>
+      <p class="section-note" *ngIf="!loading && !error && !sideMenu().length">
+        Esta sección no tiene opciones hijas.
+      </p>
+    </nav>
+
+    <ng-template #menuNode let-item>
+      <details *ngIf="item.opciones.length" class="nav-group" open>
+        <summary [attr.title]="item.titulo">
+          <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
+          <span class="nav-label">{{ item.titulo }}</span>
+        </summary>
+        <div class="nav-children">
+          <ng-container *ngFor="let child of item.opciones">
+            <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: child }"></ng-container>
+          </ng-container>
+        </div>
+      </details>
+      <div *ngIf="!item.opciones.length" class="nav-row">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="isActive(item)"
+          [attr.title]="item.titulo"
+          (click)="openNode(item)"
+        >
+          <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
+          <span class="nav-label">{{ item.titulo }}</span>
+        </button>
+        <button
+          type="button"
+          class="fav-btn"
+          [class.is-on]="isFavorite(item)"
+          [attr.aria-label]="isFavorite(item) ? 'Quitar favorito' : 'Agregar favorito'"
+          (click)="toggleFavorite(item, $event)"
+        >
+          ★
+        </button>
+      </div>
+    </ng-template>
+
+    <div class="side-foot">
+      <small>Línea 800-10-5001</small>
+      <small>Tel. (591) 2-2128008</small>
+      <small><a href="mailto:infocc@aduana.gob.bo">infocc@aduana.gob.bo</a></small>
+    </div>
+  </aside>
+
+  <header
+    class="shell-top"
+    *ngIf="!directEmbed"
+    data-particles
+    data-density="0.85"
+    data-speed="0.85"
+    data-color="#c9a227"
+    data-link="#d4af37"
+  >
+    <div class="top-left">
+      <button
+        class="menu-toggle"
+        type="button"
+        *ngIf="portalView !== 'home' && !directEmbed"
+        (click)="toggleNav()"
+        aria-label="Abrir menú"
+      >
+        ☰
+      </button>
+      <button
+        type="button"
+        class="side-expand-top"
+        *ngIf="portalView !== 'home' && !directEmbed && sideCollapsed"
+        (click)="toggleSideCollapse()"
+        aria-label="Expandir menú lateral"
+        title="Expandir menú"
+      >
+        <i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i>
+      </button>
+      <div class="crumb" *ngIf="activeSection || activeTitle">
+        <span *ngIf="activeSection">{{ activeSection.titulo }}</span>
+        <span *ngIf="activeSection && activeTitle"> · </span>
+        <span *ngIf="activeTitle">{{ activeTitle }}</span>
+      </div>
+      <div class="crumb crumb--home" *ngIf="!activeSection && !activeTitle">Portal SUMA</div>
+    </div>
+
+    <div class="top-right">
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="goHome()"
+        aria-label="Portal SUMA · Inicio"
+        title="Portal SUMA · Inicio"
+      >
+        <svg
+          class="icon-btn-svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            fill="currentColor"
+            d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3L12 3z"
+          />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme($event)"
+        [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+        [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
+      >
+        {{ theme === 'oscuro' ? '☀' : '☾' }}
+      </button>
+
+      <div class="user-menu" (click)="keepUserPanel($event)">
+        <button
+          type="button"
+          class="user-avatar-btn"
+          (click)="toggleUserPanel($event)"
+          [attr.aria-expanded]="userPanelOpen"
+          aria-haspopup="dialog"
+          aria-label="Datos de usuario"
+        >
+          <span class="avatar avatar--lg">{{ initials }}</span>
+        </button>
+
+        <div class="user-panel" *ngIf="userPanelOpen" role="dialog" aria-label="Datos de Usuario">
+          <h2 class="user-panel-title">Datos de Usuario</h2>
+          <div class="user-panel-hero">
+            <div class="user-panel-photo" aria-hidden="true">{{ initials }}</div>
+            <strong class="user-panel-name">{{ nombre || usuario }}</strong>
+            <button type="button" class="user-panel-profile" (click)="goHomeFromPanel()">
+              Perfil de Usuario
+            </button>
+          </div>
+
+          <ul class="user-panel-list">
+            <li>
+              <span class="user-panel-ico" aria-hidden="true">🪪</span>
+              <span>{{ documento || usuario || '—' }}</span>
+            </li>
+            <li>
+              <span class="user-panel-ico" aria-hidden="true">✉</span>
+              <span>{{ correo || 'Sin correo en sesión' }}</span>
+            </li>
+            <li>
+              <span class="user-panel-ico" aria-hidden="true">🏛</span>
+              <span>{{ dependencia || perfil || tipo || '—' }}</span>
+            </li>
+          </ul>
+
+          <button type="button" class="user-panel-logout" (click)="logout()">Cerrar Sesión</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell-main" [class.shell-main--module]="!!moduleUrl">
+    <!-- HOME: favoritos + buscador + cubos (forma Impuestos) -->
+    <ng-container *ngIf="portalView === 'home'">
+      <div
+        class="home-board"
+        data-particles
+        data-density="1.15"
+        data-speed="1.05"
+        data-color="#c9a227"
+        data-link="#d4af37"
+      >
+        <section
+          class="fav-strip"
+          aria-label="Acceso rápido"
+          [class.is-drop-target]="favDropActive"
+          (dragover)="onFavDragOver($event)"
+          (dragleave)="onFavDragLeave($event)"
+          (drop)="onFavDrop($event)"
+        >
+          <div class="fav-strip-head">
+            <h2>Acceso rápido</h2>
+            <span class="fav-hint">Hasta {{ favSlots }} · ★ o mantené y soltá aquí</span>
+          </div>
+          <div class="fav-grid">
+            <button
+              type="button"
+              class="fav-slot is-filled"
+              *ngFor="let fav of favoriteNodes()"
+              draggable="true"
+              (dragstart)="onFavDragStart(fav, $event)"
+              (dragend)="onFavDragEnd()"
+              (touchstart)="onFavTouchStart(fav, $event)"
+              (dragover)="onFavDragOver($event)"
+              (drop)="onFavDrop($event, fav.id)"
+              (click)="openFromHome(fav)"
+            >
+              <span class="fav-slot-icon"><i [class]="iconOf(fav)"></i></span>
+              <span class="fav-slot-label">{{ fav.titulo }}</span>
+              <span
+                class="fav-btn is-on"
+                role="button"
+                tabindex="0"
+                (click)="toggleFavorite(fav, $event)"
+                (keydown.enter)="toggleFavorite(fav, $event)"
+                >★</span
+              >
+            </button>
+            <div
+              class="fav-slot is-empty"
+              *ngFor="let _ of emptyFavSlots()"
+              (dragover)="onFavDragOver($event)"
+              (drop)="onFavDrop($event)"
+            >
+              <span class="fav-slot-star">★</span>
+              <span>Soltá aquí</span>
+            </div>
+          </div>
+        </section>
+
+        <label class="search search--home">
+          <input type="search" placeholder="Buscar" [(ngModel)]="homeFilter" />
+          <span class="search-ico" aria-hidden="true">⌕</span>
+        </label>
+
+        <p class="home-note" *ngIf="loading">Cargando menú del SSO…</p>
+        <p class="home-note is-error" *ngIf="error" role="alert">{{ error }}</p>
+
+        <section
+          class="search-hits"
+          *ngIf="homeFilter.trim() && searchLeaves().length"
+          aria-label="Resultados"
+        >
+          <h2>Resultados</h2>
+          <div class="cube-list">
+            <button
+              type="button"
+              class="cube-row"
+              *ngFor="let leaf of searchLeaves()"
+              [attr.draggable]="canDragToFav(leaf)"
+              (dragstart)="onFavDragStart(leaf, $event)"
+              (dragend)="onFavDragEnd()"
+              (touchstart)="onFavTouchStart(leaf, $event)"
+              (click)="openFromHome(leaf)"
+            >
+              <span class="cube-icon"><i [class]="iconOf(leaf)"></i></span>
+              <span class="cube-body">
+                <strong>{{ leaf.titulo }}</strong>
+                <small>{{ leaf.descripcion }}</small>
+              </span>
+              <span
+                class="fav-btn"
+                [class.is-on]="isFavorite(leaf)"
+                (click)="toggleFavorite(leaf, $event)"
+                >★</span
+              >
+            </button>
+          </div>
+        </section>
+
+        <section class="cube-board" aria-label="Menú principal">
+          <article
+            class="cube"
+            *ngFor="let item of rootCubes()"
+            [class.is-open]="expandedCubeId === item.id"
+            [class.has-options]="hasChildren(item)"
+          >
+            <div
+              class="cube-main"
+              [attr.draggable]="canDragToFav(item)"
+              (dragstart)="onFavDragStart(item, $event)"
+              (dragend)="onFavDragEnd()"
+              (touchstart)="onFavTouchStart(item, $event)"
+            >
+              <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
+                <span class="cube-body">
+                  <strong>{{ item.titulo }}</strong>
+                  <small>{{
+                    item.descripcion ||
+                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir módulo')
+                  }}</small>
+                </span>
+              </button>
+              <button
+                *ngIf="hasChildren(item)"
+                type="button"
+                class="cube-chevron"
+                [class.is-open]="expandedCubeId === item.id"
+                [attr.aria-expanded]="expandedCubeId === item.id"
+                [attr.aria-label]="
+                  expandedCubeId === item.id ? 'Ocultar opciones' : 'Mostrar opciones'
+                "
+                (click)="toggleCubeOptions(item, $event)"
+              >
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+              </button>
+              <span
+                class="fav-btn"
+                *ngIf="!hasChildren(item)"
+                [class.is-on]="isFavorite(item)"
+                (click)="toggleFavorite(item, $event)"
+                >★</span
+              >
+            </div>
+
+            <div class="cube-mini" *ngIf="expandedCubeId === item.id && hasChildren(item)">
+              <button
+                type="button"
+                class="cube-mini-item"
+                *ngFor="let child of item.opciones"
+                [attr.draggable]="canDragToFav(child)"
+                (dragstart)="onFavDragStart(child, $event)"
+                (dragend)="onFavDragEnd()"
+                (touchstart)="onFavTouchStart(child, $event)"
+                (click)="onOptionClick(child, item)"
+              >
+                <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                  ><i [class]="iconOf(child)"></i
+                ></span>
+                <span class="cube-body">
+                  <strong>{{ child.titulo }}</strong>
+                  <small *ngIf="child.descripcion">{{ child.descripcion }}</small>
+                </span>
+                <i
+                  *ngIf="hasChildren(child)"
+                  class="ti ti-chevron-right cube-mini-go"
+                  aria-hidden="true"
+                ></i>
+                <span
+                  class="fav-btn"
+                  *ngIf="!hasChildren(child)"
+                  [class.is-on]="isFavorite(child)"
+                  (click)="toggleFavorite(child, $event)"
+                  >★</span
+                >
+              </button>
+            </div>
+          </article>
+        </section>
+      </div>
+    </ng-container>
+
+    <!-- SECCIÓN: cubos del 2.º nivel + mini menú ya en el lateral -->
+    <ng-container *ngIf="portalView === 'section'">
+      <div
+        class="home-board home-board--section"
+        data-particles
+        data-density="1.05"
+        data-speed="1"
+        data-color="#c9a227"
+        data-link="#d4af37"
+      >
+        <div class="page-head home-head">
+          <div>
+            <h1>{{ activeSection?.titulo }}</h1>
+            <p>{{ activeSection?.descripcion || 'Opciones de esta sección' }}</p>
+          </div>
+          <button type="button" class="btn-soft btn-soft--on-dark" (click)="goHome()">← Inicio</button>
+        </div>
+
+        <div class="cube-board cube-board--section">
+          <article
+            class="cube"
+            *ngFor="let item of sectionChildren()"
+            [class.is-open]="expandedCubeId === item.id"
+            [class.has-options]="hasChildren(item)"
+          >
+            <div
+              class="cube-main"
+              [attr.draggable]="canDragToFav(item)"
+              (dragstart)="onFavDragStart(item, $event)"
+              (dragend)="onFavDragEnd()"
+              (touchstart)="onFavTouchStart(item, $event)"
+            >
+              <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
+                <span class="cube-body">
+                  <strong>{{ item.titulo }}</strong>
+                  <small>{{
+                    item.descripcion ||
+                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir módulo')
+                  }}</small>
+                </span>
+              </button>
+              <button
+                *ngIf="hasChildren(item)"
+                type="button"
+                class="cube-chevron"
+                [class.is-open]="expandedCubeId === item.id"
+                [attr.aria-expanded]="expandedCubeId === item.id"
+                (click)="toggleCubeOptions(item, $event)"
+              >
+                <i class="ti ti-chevron-down" aria-hidden="true"></i>
+              </button>
+              <span
+                class="fav-btn"
+                *ngIf="!hasChildren(item)"
+                [class.is-on]="isFavorite(item)"
+                (click)="toggleFavorite(item, $event)"
+                >★</span
+              >
+            </div>
+            <div class="cube-mini" *ngIf="expandedCubeId === item.id && hasChildren(item)">
+              <button
+                type="button"
+                class="cube-mini-item"
+                *ngFor="let child of item.opciones"
+                [attr.draggable]="canDragToFav(child)"
+                (dragstart)="onFavDragStart(child, $event)"
+                (dragend)="onFavDragEnd()"
+                (touchstart)="onFavTouchStart(child, $event)"
+                (click)="onOptionClick(child, item)"
+              >
+                <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                  ><i [class]="iconOf(child)"></i
+                ></span>
+                <span class="cube-body">
+                  <strong>{{ child.titulo }}</strong>
+                  <small *ngIf="child.descripcion">{{ child.descripcion }}</small>
+                </span>
+                <i
+                  *ngIf="hasChildren(child)"
+                  class="ti ti-chevron-right cube-mini-go"
+                  aria-hidden="true"
+                ></i>
+                <span
+                  class="fav-btn"
+                  *ngIf="!hasChildren(child)"
+                  [class.is-on]="isFavorite(child)"
+                  (click)="toggleFavorite(child, $event)"
+                  >★</span
+                >
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- MÓDULO en iframe (sin barra de URL / Abrir aparte) -->
+    <div class="module-frame-wrap" *ngIf="moduleUrl">
+      <p class="section-note module-warn" *ngIf="moduleWarning" role="status">{{ moduleWarning }}</p>
+      <!--
+        Sin sandbox: Chrome no muestra PDFs (Mis Datos / certificado) dentro de iframe sandboxed.
+        El breakout lo cubren frame-guard + patchTopBreakout del proxy.
+      -->
+      <iframe
+        class="module-frame"
+        [src]="moduleUrl"
+        [title]="activeTitle"
+        referrerpolicy="no-referrer-when-downgrade"
+        allow="clipboard-read; clipboard-write; fullscreen"
+        (load)="onModuleFrameLoad($event)"
+      ></iframe>
+    </div>
+  </main>
+</div>

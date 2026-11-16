@@ -1,0 +1,62 @@
+{
+  "/b-sso": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/b-oce": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/b-ingreso": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/b-gestor-mensajeria": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/b-param": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/sso": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/portal": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/oce": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/ingreso": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
+  "/salida": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  }
+}

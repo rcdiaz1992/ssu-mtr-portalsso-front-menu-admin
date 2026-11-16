@@ -1,0 +1,335 @@
+/* Efectos banner / partículas (portados de proposal/portal.css) */
+:root {
+  --font-display: "Space Grotesk", "DM Sans", sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tsparticles-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  z-index: 0 !important;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.tsparticles-bg canvas {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.suma-banner-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  max-width: min(100%, 52rem);
+}
+
+.suma-banner-eyebrow,
+.auth-brand-eyebrow {
+  display: block;
+  font-size: clamp(0.8rem, 1.45vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 0;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  animation: rise 0.45s var(--ease) both;
+}
+
+.suma-banner-title,
+.auth-brand-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.8rem, 10vw, 6.2rem);
+  line-height: 0.88;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: linear-gradient(
+    175deg,
+    #fffcef 0%,
+    #ffe9a8 22%,
+    #f0c14b 48%,
+    #d4af37 72%,
+    #a67c1a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(166, 124, 26, 0.35)) drop-shadow(0 8px 22px rgba(0, 0, 0, 0.5));
+  animation: rise 0.5s var(--ease) 0.04s both;
+}
+
+.suma-hps--compact .suma-banner-title {
+  font-size: clamp(2.65rem, 6.5vw, 3.6rem);
+  letter-spacing: 0.05em;
+}
+
+.suma-banner-sub,
+.auth-brand-sub {
+  margin: 0.25rem 0 0;
+  max-width: 48ch;
+  font-size: clamp(0.85rem, 1.65vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+  animation: rise 0.5s var(--ease) 0.08s both;
+}
+
+.suma-hps--compact .suma-banner-eyebrow {
+  font-size: clamp(0.72rem, 1.2vw, 0.88rem);
+  letter-spacing: 0.16em;
+}
+
+.suma-hps--compact .suma-banner-sub {
+  font-size: clamp(0.72rem, 1.35vw, 0.92rem);
+  letter-spacing: 0.11em;
+}
+
+.suma-hps {
+  width: 100%;
+  min-height: 320px;
+  overflow: hidden !important;
+  position: relative;
+  isolation: isolate;
+  /* Transparente: el navy + tsparticles viven en .suma-banner-slot */
+  background: transparent;
+}
+
+.suma-hps .suma-banner-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: clamp(1.35rem, 3.5vw, 2.4rem) clamp(1.2rem, 4vw, 2rem);
+  box-sizing: border-box;
+}
+
+.suma-hps crazygl-hero[data-crazygl="particle-slider"] {
+  position: absolute !important;
+  inset: -12% -8% -16% -6%;
+  width: auto !important;
+  height: auto !important;
+  transform: scale(1.35);
+  transform-origin: 78% 48%;
+  background: transparent !important;
+  pointer-events: auto;
+  filter: saturate(1.2) brightness(1.04) contrast(1.06);
+}
+
+/* Marca SUMA del portal: grande y extendida a la izquierda */
+.suma-banner-slot > .suma-banner-brand--shell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.12rem;
+  padding: 0.45rem clamp(1.1rem, 3.2vw, 2.4rem);
+  pointer-events: none;
+  max-width: min(68%, 48rem);
+}
+
+.suma-banner-slot > .suma-banner-brand--shell .suma-banner-eyebrow {
+  font-size: clamp(0.68rem, 1.1vw, 0.88rem);
+  letter-spacing: 0.18em;
+}
+
+.suma-banner-slot > .suma-banner-brand--shell .suma-banner-title {
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  text-shadow: 0 0 28px rgba(240, 193, 75, 0.28);
+}
+
+.suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
+  margin-top: 0.2rem;
+  font-size: clamp(0.62rem, 1.1vw, 0.85rem);
+  letter-spacing: 0.14em;
+  max-width: 42ch;
+  text-transform: uppercase;
+}
+
+/* Logo Aduana a la derecha del banner portal */
+.suma-banner-slot > .suma-banner-aduana-logo {
+  position: absolute;
+  right: clamp(0.75rem, 2.2vw, 1.6rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.suma-banner-aduana-logo__img {
+  display: block;
+  width: clamp(240px, 30vw, 400px);
+  max-height: 148px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+}
+
+.suma-banner-aduana-logo__img--blanco {
+  display: none;
+}
+
+/* Fuera del banner: logo según tema (fondos claros ↔ color) */
+html[data-portal-theme="oscuro"] .suma-banner-aduana-logo__img--color {
+  display: none;
+}
+
+html[data-portal-theme="oscuro"] .suma-banner-aduana-logo__img--blanco {
+  display: block;
+}
+
+html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--color {
+  display: block;
+}
+
+html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
+  display: none;
+}
+
+/*
+ * El banner SUMA siempre es navy: el logo color (texto oscuro) desaparece en tema claro.
+ * En el slot del banner forzar siempre la versión blanca.
+ */
+.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--color {
+  display: none !important;
+}
+
+.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--blanco {
+  display: block !important;
+}
+
+/* Evitar logo duplicado del overlay React dentro del banner */
+.suma-banner-slot .suma-banner-inner {
+  display: none !important;
+}
+
+.suma-hps crazygl-hero[data-crazygl="particle-slider"],
+.suma-hps crazygl-hero[data-crazygl="particle-slider"] canvas.cps-canvas {
+  background: transparent !important;
+}
+
+/* Slot opaco; hps/hero transparentes para que se vea tsparticles debajo del slider */
+.suma-banner-slot {
+  background-color: #0a2748;
+}
+
+.suma-banner-slot [data-suma-banner],
+.suma-hps {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+.suma-hps cps-textblock,
+.suma-hps cps-nav,
+.suma-hps .cps-dots,
+.suma-hps .cps-nav {
+  display: none !important;
+}
+
+.suma-banner-slot {
+  position: relative;
+  overflow: hidden !important;
+  isolation: isolate;
+  /* Altura propia: logo/mapa/particles viven en absolute y si no, el slot colapsa a 0 */
+  min-height: 168px;
+  height: 168px;
+  max-height: 180px;
+  z-index: 3;
+  background:
+    radial-gradient(520px 200px at 20% 40%, rgba(201, 162, 39, 0.18), transparent 60%),
+    linear-gradient(115deg, #04101f 0%, #0a2748 48%, #0d3a5c 100%);
+}
+
+.suma-banner-slot [data-suma-banner],
+.suma-banner-slot .suma-hps {
+  overflow: hidden !important;
+  max-height: 180px;
+  min-height: 168px;
+  height: 168px;
+}
+
+.suma-hps--compact {
+  min-height: 168px;
+  max-height: 180px;
+  height: 168px;
+}
+
+.suma-banner-slot > .tsparticles-bg,
+.auth-aside > .tsparticles-bg,
+.auth-visual > .tsparticles-bg,
+.shell-side > .tsparticles-bg,
+.shell-side-fx > .tsparticles-bg,
+.home-board > .tsparticles-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  opacity: 0.95;
+  z-index: 0 !important;
+  pointer-events: none;
+}
+
+/* Portal: redes detrás; mapa PNG + logo encima */
+.suma-banner-slot > .tsparticles-bg {
+  z-index: 0 !important;
+  opacity: 0.55;
+}
+
+.suma-banner-slot > [data-suma-banner] {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  .suma-banner-slot > .suma-banner-brand--shell {
+    max-width: 58%;
+    padding: 0.55rem 0.85rem;
+  }
+
+  .suma-banner-slot > .suma-banner-brand--shell .suma-banner-title {
+    font-size: clamp(1.7rem, 7vw, 2.5rem);
+    letter-spacing: 0.08em;
+  }
+
+  .suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
+    display: none;
+  }
+
+  .suma-banner-aduana-logo__img {
+    width: clamp(180px, 38vw, 260px);
+  }
+}
