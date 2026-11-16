@@ -65,7 +65,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/"
+              "baseHref": "/ssu-mtr-portalsso-front/"
             },
             "desa": {
               "budgets": [
@@ -92,7 +92,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/"
+              "baseHref": "/ssu-mtr-portalsso-front/"
             },
             "pre": {
               "budgets": [
@@ -119,7 +119,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/"
+              "baseHref": "/ssu-mtr-portalsso-front/"
             },
             "cali": {
               "budgets": [
@@ -146,7 +146,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/suma-portal/"
+              "baseHref": "/ssu-mtr-portalsso-front/"
             },
             "development": {
               "buildOptimizer": false,

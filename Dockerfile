@@ -13,7 +13,7 @@ ENV CI_COMMIT_BRANCH=${CI_COMMIT_BRANCH}
 ENV NG_BUILD_CONFIG=${NG_BUILD_CONFIG}
 RUN npm run build:ci
 
-# Stage para prod — path /suma-portal/
+# Stage para prod — path = nombre del proyecto (deploy DESA)
 FROM registry.aduana.gob.bo/base/nginx:1.0 AS production
-COPY --from=build /app/dist/demo /usr/share/nginx/html/suma-portal/
+COPY --from=build /app/dist/demo /usr/share/nginx/html/ssu-mtr-portalsso-front/
 COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
