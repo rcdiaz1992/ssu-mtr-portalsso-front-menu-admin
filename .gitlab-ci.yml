@@ -1,4 +1,4 @@
-# Pipeline institucional SUMA2 (develop → DESA, test → CALI, pre → PRE, main → PROD)
+# Pipeline institucional SUMA2 (GitFlow: dev → DESA, test → CALI, pre → PRE, main → PROD)
 # Wiki: https://wiki.aduana.gob.bo/es/suma2/configuracion-version
 # Wiki: https://wiki.aduana.gob.bo/es/manual/cicd
 # Wiki: https://wiki.aduana.gob.bo/es/home/gitlab/developer
@@ -8,7 +8,7 @@ include:
     file: '/gitlab-ci/suma2/ci-suma2.yml'
 
 # Dockerfile ejecuta `npm run build:ci` (rama → configuration Angular):
-#   develop / dev / desa  →  desa
+#   dev / develop / desa  →  desa
 #   test / cali           →  cali
 #   pre                   →  pre
 #   main / master / prod  →  production
