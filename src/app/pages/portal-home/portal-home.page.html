@@ -292,6 +292,7 @@
 
         <p class="home-note" *ngIf="loading">Cargando menú del SSO…</p>
         <p class="home-note is-error" *ngIf="error" role="alert">{{ error }}</p>
+        <p class="home-note" *ngIf="keycloakNotice" role="status">{{ keycloakNotice }}</p>
 
         <section
           class="search-hits"

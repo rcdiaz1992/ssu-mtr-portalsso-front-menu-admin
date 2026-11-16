@@ -286,6 +286,25 @@ export class SumaSessionService implements OnDestroy {
     this.invalidateRemote(token).pipe(finalize(finish)).subscribe();
   }
 
+  /**
+   * Invalida el token SUMA en b-sso y limpia storage/cookies sin navegar:
+   * el ingreso por Keycloak sale después por el logout de Keycloak.
+   */
+  closeWithoutRedirect(): Observable<void> {
+    this.ending = true;
+    this.stopWatch();
+    const token = this.token;
+    const clear = () => {
+      this.clearLocal();
+      this.ending = false;
+    };
+    if (!token || environment.useMockAuth !== false) {
+      clear();
+      return of(undefined);
+    }
+    return this.invalidateRemote(token).pipe(map(() => clear()));
+  }
+
   private endSession(reason: SessionEndReason, message: string): void {
     if (this.ending) return;
     this.ending = true;

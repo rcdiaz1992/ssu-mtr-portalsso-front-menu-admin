@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
+import { KeycloakAngularModule } from 'keycloak-angular';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -18,6 +19,11 @@ import { NhOpsPage } from './pages/nh-ops/nh-ops.page';
 import { NhRegistroPage } from './pages/nh-registro/nh-registro.page';
 import { environment } from 'src/environments/environment';
 import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
+import { KeycloakSessionService } from './services/keycloak-session.service';
+
+function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> {
+  return () => keycloak.init();
+}
 
 @NgModule({
   declarations: [
@@ -40,9 +46,16 @@ import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
+    KeycloakAngularModule,
   ],
   providers: [
     { provide: 'ENV', useValue: environment },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initKeycloak,
+      deps: [KeycloakSessionService],
+      multi: true,
+    },
     { provide: HTTP_INTERCEPTORS, useClass: SumaAuthInterceptor, multi: true },
   ],
   bootstrap: [AppComponent],

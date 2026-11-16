@@ -31,5 +31,66 @@ El login UI (slice Externo/Interno, captcha, no habituales) puede vivir en Angul
 
 ## Estado en este repo
 
-- `SsoAuthService`: mock / llamada a `autenticar-captcha` (token SUMA).
-- Pendiente: `KeyCloakAuthModule` / init como SIAN + **puente** post-login que genere el token SUMA sin descartar Keycloak.
+- `SsoAuthService`: mock / llamada a `autenticar-captcha` (token SUMA). Es el **ingreso clásico**.
+- `KeycloakSessionService` (`keycloak-angular` 14 + `keycloak-js` 21): ingreso con **redirección** a
+  Keycloak, activado con `keycloakLogin: true` y `keycloakSumaSession` `'canje'` o `'ninguna'` (con
+  `'formulario'`, el modo de `environment.ts` local, no se usa: ver abajo).
+  - `APP_INITIALIZER` con `check-sso`, PKCE `S256`, `silent-check-sso.html` en `src/assets/` y **sin**
+    interceptor Bearer (el token de Keycloak solo se envía una vez, al canje).
+  - Si Keycloak no responde al iniciar, la app arranca igual y `/login` muestra solo el ingreso clásico.
+  - `/login`: botón *Ingresar con SSO SUMA* (principal) y *Ingreso clásico* desplegable. Los canales
+    OPE2/OPE3/OPE8 (captcha, registro de operadores) siguen solo con el ingreso clásico.
+  - `/portal` acepta la sesión Keycloak (`data: { allowKeycloak: true }` en la ruta).
+- **Sesión SUMA tras Keycloak** (paso 3 del flujo), según `keycloakSumaSession` en el environment:
+  - `'formulario'` (local; **no requiere cambios en b-sso**; `KeycloakDirectLoginService`): el formulario
+    de `/login` hace todo y la contraseña se escribe **una sola vez**:
+    1. Usuario y contraseña → Keycloak (*direct grant* del cliente `suma-portal-ux`, flujo
+       `direct-grant-sso-suma-otp`). Keycloak valida contra SUMA y envía el código al correo.
+    2. El formulario pide el código (con *Reenviar código* y *Cambiar usuario*). Con el código correcto
+       Keycloak emite los tokens, con `suma_nombreUsuario` y `suma_tipo`.
+    3. El portal abre la sesión SUMA con el mismo `autenticar-captcha/portal` del ingreso clásico, para
+       el usuario que verificó Keycloak (`SsoAuthService.loginAs`; EXTERNO con operador `ip` y, si b-sso
+       lo deriva al Registro de Operadores, `OPE2`). Menú, roles y módulos quedan como antes.
+    - La sesión SUMA se abre **después** del código: sin segundo factor no se crea (ni se cierran las
+      sesiones previas del usuario en b-sso). Si b-sso pide captcha, el formulario lo muestra y reintenta
+      solo ese paso, sin pedir otro código.
+    - La contraseña queda solo en el formulario (memoria) hasta abrir la sesión; luego se borra. El
+      refresh token de Keycloak queda en memoria y *Cerrar sesión* cierra también la sesión de Keycloak.
+    - No hay página de Keycloak ni cookie de SSO: este ingreso no da SSO con otras aplicaciones.
+    - Requiere *Direct access grants* en el cliente y el flujo con código por correo como *Direct grant
+      flow* del realm (`keycloak-sso-suma-spi/docs/configuracion-provider.md` §12.6).
+  - `'canje'`: al llegar a `/portal` sin token SUMA, `PortalHomePage` envía el access token a
+    `POST {ssoApi}/keycloak/sesion/portal` (`SsoAuthService.exchangeKeycloakToken`) y sigue el camino normal
+    (`session.establish`, `credentialPortal`, cookies, watch). Requiere ese endpoint en b-sso (hoy no
+    existe); contrato, referencia y pruebas: [`canje-keycloak/`](canje-keycloak/README.md). Si b-sso
+    rechaza el canje, el portal muestra solo la identidad de Keycloak con un aviso del motivo.
+  - `'ninguna'` (desa/cali/pre/prod mientras no se habilite): solo los datos del ID token
+    (`preferred_username`, `name`, `email`, `suma_tipo`, `suma_codigoGerencia`, `suma_codigoUnidad`), sin
+    menú.
+  - Límite de `'formulario'`: el portal ya no ofrece el ingreso sin código (salvo los canales
+    OPE2/OPE3/OPE8), pero `autenticar-captcha` de b-sso sigue aceptando solo usuario y contraseña a
+    quien lo llame directamente o use el SSO clásico; exigir el código a todos requiere cerrar ese
+    camino en b-sso.
+  - *Cerrar sesión* con sesión Keycloak: invalida el token SUMA en b-sso, limpia el storage local y cierra
+    la sesión en Keycloak (`post_logout_redirect_uri` → `/login`).
+
+### Cliente Keycloak
+
+Definición en [`keycloak/suma-portal-ux-client.json`](../keycloak/suma-portal-ux-client.json): cliente
+público, flujo estándar y *direct access grants* (este último para el modo `'formulario'`), PKCE `S256` obligatorio, `redirectUris`/`webOrigins` limitados a
+`http://localhost:4200`, mappers `suma_*` en el ID token (`suma_nombreUsuario` y `suma_tipo` también en el
+access token, para el canje), audiencia `b-sso` en el access token y el mapper **Nonce backwards compatible**.
+El proveedor `sso-suma` del realm debe exponer `nombreUsuario` (`sso.exposed-attributes`).
+
+Ese mapper es obligatorio mientras el portal use `keycloak-js` 21: desde Keycloak 25 el claim `nonce` solo va
+en el ID token, y `keycloak-js` 21 también lo valida en el access token; sin el mapper descarta los tokens
+("Invalid nonce") y el ingreso vuelve a `/login`. Al actualizar a `keycloak-js` ≥ 24 se puede quitar.
+
+Crear el cliente (con `kcadm.sh` ya autenticado; en la VM de desarrollo ya existe):
+
+```bash
+kcadm.sh create clients -r suma -f keycloak/suma-portal-ux-client.json
+```
+
+Para otro ambiente: cambiar `keycloak` y `keycloakLogin` en el `environment.*.ts` correspondiente y los
+orígenes del cliente (`rootUrl`, `redirectUris`, `webOrigins`, `post.logout.redirect.uris`).

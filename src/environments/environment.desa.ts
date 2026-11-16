@@ -7,6 +7,8 @@ export const environment = {
   ssoApi: 'https://suma-dev.aduana.gob.bo/b-sso/rest',
   hostIp: 'https://suma-dev.aduana.gob.bo',
   legacyPortalHome: 'https://suma-dev.aduana.gob.bo/portal/index.html#/home',
+  keycloakLogin: false,
+  keycloakSumaSession: 'ninguna',
   keycloak: {
     url: 'http://desa-login.aduana.gob.bo:8083',
     realm: 'login',

@@ -1,7 +1,11 @@
 import { AfterViewInit, Component, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { menuIconClass } from '../../data/menu-icons';
+import { KeycloakDirectLoginService } from '../../services/keycloak-direct-login.service';
+import { KeycloakSessionService } from '../../services/keycloak-session.service';
 import { SsoAuthService, SsoMenuNode } from '../../services/sso-auth.service';
 import { SumaSessionService } from '../../services/suma-session.service';
 import { ThemeService } from '../../services/theme.service';
@@ -30,6 +34,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   menus: SsoMenuNode[] = [];
   loading = false;
   error = '';
+  /** Ingreso por Keycloak sin token SUMA (canje desactivado o rechazado): sin menú ni módulos legacy. */
+  keycloakNotice = '';
   navOpen = false;
   userPanelOpen = false;
   /** Tab del banner: firma | soporte | seguimiento. */
@@ -76,6 +82,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     private route: ActivatedRoute,
     private sso: SsoAuthService,
     private session: SumaSessionService,
+    private keycloak: KeycloakSessionService,
+    private keycloakDirect: KeycloakDirectLoginService,
     private themeSvc: ThemeService,
     private sanitizer: DomSanitizer,
     private zone: NgZone
@@ -125,9 +133,41 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     if (!token) {
+      if (this.keycloak.isLoggedIn()) {
+        this.startFromKeycloak();
+        return;
+      }
       this.session.logout('missing');
       return;
     }
+    this.startSumaSession(token, raw);
+  }
+
+  /** Ingreso por redirección a Keycloak: canjea el access token por la sesión SUMA de b-sso. */
+  private startFromKeycloak(): void {
+    if (!this.keycloak.sumaExchange) {
+      this.loadKeycloakUser();
+      return;
+    }
+    const tipo = this.keycloak.user()?.tipo || '';
+    this.loading = true;
+    from(this.keycloak.accessToken())
+      .pipe(switchMap((accessToken) => this.sso.exchangeKeycloakToken(accessToken, tipo)))
+      .subscribe({
+        next: (res) => {
+          this.loading = false;
+          this.session.establish(res);
+          this.usuario = res.usuario;
+          this.startSumaSession(res.token, res.tipo);
+        },
+        error: (err) => {
+          this.loading = false;
+          this.loadKeycloakUser(String(err?.message || 'error desconocido'));
+        },
+      });
+  }
+
+  private startSumaSession(token: string, raw: string): void {
     this.capturePendingEmbed();
     this.tipo = raw;
     this.initials = this.makeInitials(this.usuario || 'SU');
@@ -175,6 +215,29 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
         this.syncPortalView();
       },
     });
+  }
+
+  /**
+   * Sin token SUMA (canje desactivado o rechazado por b-sso): solo la identidad de Keycloak,
+   * sin credentialPortal ni cookies legacy.
+   */
+  private loadKeycloakUser(exchangeError = ''): void {
+    const user = this.keycloak.user();
+    if (!user) return;
+    this.usuario = user.usuario;
+    this.nombre = user.nombre;
+    this.correo = user.correo;
+    this.tipo = user.tipo;
+    this.perfil = user.roles[0] || user.tipo || 'SUMA';
+    this.dependencia = [user.gerencia, user.unidad].filter(Boolean).join(' · ') || this.perfil;
+    this.initials = this.makeInitials(this.nombre || this.usuario || 'SU');
+    this.menus = [];
+    this.keycloakNotice = exchangeError
+      ? `Ingresó con SSO SUMA (Keycloak), pero b-sso no abrió la sesión SUMA (${exchangeError}). ` +
+        'Sin esa sesión no hay menú ni módulos: cierre sesión y entre con el ingreso clásico.'
+      : 'Ingresó con SSO SUMA (Keycloak). El menú y los módulos SUMA requieren la sesión de b-sso, ' +
+        'que no se solicita en este ambiente: para usarlos, cierre sesión y entre con el ingreso clásico.';
+    this.syncPortalView();
   }
 
   ngAfterViewInit(): void {
@@ -955,6 +1018,11 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   logout(): void {
+    this.keycloakDirect.logout().subscribe();
+    if (this.keycloak.isLoggedIn()) {
+      this.session.closeWithoutRedirect().subscribe(() => void this.keycloak.logout());
+      return;
+    }
     this.session.logout('logout');
   }
 

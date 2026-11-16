@@ -25,7 +25,49 @@
     </div>
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" class="mat-auth-form">
+  <p class="otp-error" *ngIf="sessionNotice && !error" role="status">{{ sessionNotice }}</p>
+  <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
+
+  <div class="kc-entry" *ngIf="keycloakOffered">
+    <button
+      mat-flat-button
+      color="primary"
+      class="auth-submit"
+      type="button"
+      (click)="loginKeycloak()"
+      [disabled]="kcRedirecting || !keycloakAvailable"
+    >
+      <mat-icon>verified_user</mat-icon>
+      {{ kcRedirecting ? 'Redirigiendo…' : 'Ingresar con SSO SUMA' }}
+    </button>
+    <p class="kc-entry__hint" *ngIf="keycloakAvailable">
+      Usuario y contraseña SUMA, con código de verificación por correo.
+    </p>
+    <p class="otp-error" *ngIf="!keycloakAvailable" role="status">
+      El servicio de ingreso SSO no responde. Use el ingreso clásico.
+    </p>
+    <button
+      mat-button
+      color="primary"
+      type="button"
+      class="kc-entry__toggle"
+      *ngIf="keycloakAvailable"
+      (click)="showClassic = !showClassic"
+      [attr.aria-expanded]="showClassic"
+    >
+      <mat-icon>{{ showClassic ? 'expand_less' : 'expand_more' }}</mat-icon>
+      {{ keycloakExchange ? 'Ingreso clásico' : 'Ingreso clásico (menú y módulos SUMA)' }}
+    </button>
+  </div>
+
+  <form
+    *ngIf="classicVisible"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    autocomplete="on"
+    class="mat-auth-form"
+  >
+    <ng-container *ngIf="step === 'credenciales'">
     <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
       <mat-label>Usuario</mat-label>
       <input
@@ -58,6 +100,32 @@
         <mat-icon>{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
       </button>
     </mat-form-field>
+    <p class="kc-entry__hint" *ngIf="directMode">
+      Se enviará un código de verificación a su correo.
+    </p>
+    </ng-container>
+
+    <ng-container *ngIf="step === 'codigo' && codeChallenge">
+      <p class="kc-entry__hint" role="status">
+        <mat-icon inline>mark_email_read</mat-icon>
+        {{ codeChallenge.sent ? 'Enviamos' : 'Ya enviamos' }} un código de verificación a
+        <strong>{{ codeChallenge.maskedEmail }}</strong>. Vence en
+        {{ codeChallenge.ttlSeconds / 60 | number: '1.0-0' }} minutos.
+      </p>
+      <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+        <mat-label>Código enviado al correo</mat-label>
+        <input
+          matInput
+          id="codigo"
+          formControlName="codigo"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          [attr.maxlength]="codeChallenge.codeLength"
+        />
+        <mat-icon matPrefix>mark_email_read</mat-icon>
+      </mat-form-field>
+    </ng-container>
+    <p class="kc-entry__hint" *ngIf="info" role="status">{{ info }}</p>
 
     <div class="captcha-row" *ngIf="showCaptcha">
       <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
@@ -72,14 +140,11 @@
         <mat-icon>refresh</mat-icon>
       </button>
       <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-        <mat-label>Código de verificación</mat-label>
+        <mat-label>{{ directMode ? 'Texto de la imagen' : 'Código de verificación' }}</mat-label>
         <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
         <mat-icon matPrefix>pin</mat-icon>
       </mat-form-field>
     </div>
-
-    <p class="otp-error" *ngIf="sessionNotice && !error" role="status">{{ sessionNotice }}</p>
-    <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
 
     <div class="demo-hint" *ngIf="useMock">
       Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
@@ -87,8 +152,31 @@
 
     <button mat-flat-button color="primary" class="auth-submit" type="submit" [disabled]="loading">
       <mat-icon>login</mat-icon>
-      {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
+      {{ submitLabel }}
     </button>
+    <ng-container *ngIf="step === 'codigo'">
+      <button
+        mat-button
+        color="primary"
+        type="button"
+        class="kc-entry__toggle"
+        (click)="resendCode()"
+        [disabled]="loading || resending"
+      >
+        <mat-icon>forward_to_inbox</mat-icon>
+        {{ resending ? 'Enviando…' : 'Reenviar código' }}
+      </button>
+      <button
+        mat-button
+        type="button"
+        class="kc-entry__toggle"
+        (click)="restartDirect()"
+        [disabled]="loading"
+      >
+        <mat-icon>arrow_back</mat-icon>
+        Cambiar usuario
+      </button>
+    </ng-container>
   </form>
 
   <div class="auth-actions-mat" role="group" aria-label="Opciones de acceso">

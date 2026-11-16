@@ -23,3 +23,15 @@ npm start
 Abre http://localhost:4200 → redirige a `/login`.
 
 Proxy API: `proxy.conf.js` / `proxy.conf.json` → `b-sso` en suma-dev.
+
+## Ingreso con Keycloak
+
+En local (`environment.ts`, `keycloakLogin: true`) `/login` ofrece *Ingresar con SSO SUMA* contra el
+Keycloak de la VM de desarrollo (`http://localhost:8888`, realm `suma`, cliente `suma-portal-ux`, con código
+de verificación por correo). El formulario de `/login` envía usuario y contraseña a Keycloak, pide el
+código que llega al correo y, verificado, abre la sesión de b-sso con el mismo servicio del ingreso
+clásico, con lo que se cargan menú, roles y módulos (`keycloakSumaSession: 'formulario'`; la contraseña
+se escribe una vez y no requiere cambios en b-sso). La alternativa con la página de Keycloak es el canje
+de token (`'canje'`), que necesita un endpoint nuevo en b-sso (contrato y referencia en
+[`docs/canje-keycloak/`](docs/canje-keycloak/README.md)). Detalle y cliente:
+[`docs/AUTH-HIBRIDO.md`](docs/AUTH-HIBRIDO.md).
