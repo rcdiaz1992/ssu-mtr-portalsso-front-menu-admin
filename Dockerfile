@@ -3,7 +3,7 @@ FROM registry.aduana.gob.bo/base/node:20.20.2 AS build
 ENV NODE_OPTIONS=--max-old-space-size=4096
 WORKDIR /app
 COPY package*.json .npmrc ./
-RUN npm ci
+RUN npm i
 COPY . .
 RUN npm run build
 
