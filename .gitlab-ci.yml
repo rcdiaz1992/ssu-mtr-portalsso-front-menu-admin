@@ -1,11 +1,16 @@
-# Pipeline institucional (Exist-Image / Build-Image / Suma2-Dev)
-# Ramas: dev → DESA, test → CALI, pre → PRE
+# Pipeline institucional SUMA2 (GitFlow: dev → DESA, test → CALI, pre → PRE, main → PROD)
+# Wiki: https://wiki.aduana.gob.bo/es/suma2/configuracion-version
 # Wiki: https://wiki.aduana.gob.bo/es/manual/cicd
 # Wiki: https://wiki.aduana.gob.bo/es/home/gitlab/developer
 include:
   - project: 'kubernetes/gitlab/kube-gitlab-cicd'
     ref: main
-    file: 'gitlab-ci.yml'
+    file: '/gitlab-ci/suma2/ci-suma2.yml'
 
-# Suma2-Dev dispara: repos/manifiestos/desarrollo/deploy-suma2 (branch main)
-# Path de publicación en la imagen: /ssu-mtr-portalsso-front/
+# Dockerfile ejecuta `npm run build:ci` (rama → configuration Angular):
+#   dev / develop / desa  →  desa
+#   test / cali           →  cali
+#   pre                   →  pre
+#   main / master / prod  →  production
+#
+# Path de publicación: /ssu-mtr-portalsso-front/ (nombre del proyecto)
