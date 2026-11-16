@@ -33,5 +33,6 @@ código que llega al correo y, verificado, abre la sesión de b-sso con el mismo
 clásico, con lo que se cargan menú, roles y módulos (`keycloakSumaSession: 'formulario'`; la contraseña
 se escribe una vez y no requiere cambios en b-sso). La alternativa con la página de Keycloak es el canje
 de token (`'canje'`), que necesita un endpoint nuevo en b-sso (contrato y referencia en
-[`docs/canje-keycloak/`](docs/canje-keycloak/README.md)). Detalle y cliente:
+[`docs/canje-keycloak/`](docs/canje-keycloak/README.md)). Arquitectura y diagramas:
+[`Readme-Arquitectura.md`](Readme-Arquitectura.md). Detalle y cliente:
 [`docs/AUTH-HIBRIDO.md`](docs/AUTH-HIBRIDO.md).

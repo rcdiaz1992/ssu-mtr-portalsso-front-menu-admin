@@ -1,5 +1,8 @@
 # Auth híbrido: Keycloak + token SUMA (b-sso)
 
+Diagramas y catálogo de componentes del ingreso actual:
+[`../Readme-Arquitectura.md`](../Readme-Arquitectura.md).
+
 ## Objetivo
 
 Pasar el portal a **Keycloak** como SIAN (`sfj-mfi-fiscalizacion-front`) y SIGRAT (`sfj-mat-sigrat-front`), **sin romper** los módulos que hoy dependen del **token de sesión SUMA** generado por `b-sso`.

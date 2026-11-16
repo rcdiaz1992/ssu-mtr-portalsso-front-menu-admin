@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Referencia canje (pom.xml) → b-sso",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-canje-referencia-20261116-104805/canje-referencia.html"
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal",
+      "sublabel": "modo canje",
+      "pos": [40, 80],
+      "size": [120, 60],
+      "tag": "opcional"
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "access token",
+      "pos": [40, 220],
+      "size": [120, 60]
+    },
+    {
+      "id": "pom",
+      "type": "backend",
+      "label": "pom.xml",
+      "sublabel": "Java 8 · java-jwt",
+      "pos": [260, 150],
+      "size": [140, 60],
+      "tag": "referencia"
+    },
+    {
+      "id": "verifier",
+      "type": "security",
+      "label": "TokenVerifier",
+      "sublabel": "firma · claims",
+      "pos": [460, 80],
+      "size": [150, 60]
+    },
+    {
+      "id": "jwks",
+      "type": "security",
+      "label": "JwksProvider",
+      "sublabel": "certs realm",
+      "pos": [460, 220],
+      "size": [150, 56]
+    },
+    {
+      "id": "controller",
+      "type": "backend",
+      "label": "SesionREST",
+      "sublabel": "POST …/sesion",
+      "pos": [670, 150],
+      "size": [150, 60]
+    },
+    {
+      "id": "tests",
+      "type": "backend",
+      "label": "Tests JUnit",
+      "sublabel": "32 casos",
+      "pos": [260, 300],
+      "size": [140, 56]
+    },
+    {
+      "id": "bsso",
+      "type": "backend",
+      "label": "b-sso",
+      "sublabel": "loginFederado",
+      "pos": [900, 150],
+      "size": [130, 60],
+      "tag": "futuro"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "referencia-java (este pom)",
+      "wraps": ["pom", "verifier", "jwks", "controller", "tests"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Destino: b-sso",
+      "wraps": ["bsso"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "portal-kc",
+      "from": "portal",
+      "to": "keycloak",
+      "label": "Auth Code + OTP",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "portal-ctrl",
+      "from": "portal",
+      "to": "controller",
+      "label": "Bearer token",
+      "variant": "dashed"
+    },
+    {
+      "id": "pom-ver",
+      "from": "pom",
+      "to": "verifier",
+      "label": "paquete keycloak",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pom-ctrl",
+      "from": "pom",
+      "to": "controller",
+      "label": "integracion-bsso",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pom-tests",
+      "from": "pom",
+      "to": "tests",
+      "label": "mvn test",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ver-jwks",
+      "from": "verifier",
+      "to": "jwks",
+      "label": "clave por kid",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "jwks-kc",
+      "from": "jwks",
+      "to": "keycloak",
+      "label": "GET /certs",
+      "variant": "security"
+    },
+    {
+      "id": "ctrl-ver",
+      "from": "controller",
+      "to": "verifier",
+      "label": "valida",
+      "variant": "security",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "ctrl-bsso",
+      "from": "controller",
+      "to": "bsso",
+      "label": "crear sesión",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "orange",
+      "title": "Qué es este pom",
+      "items": [
+        "Proyecto Maven aislado: mismas versiones que b-sso (Java 8, java-jwt 3.4.0, Jackson 2.8.8)",
+        "Sirve para probar el verificador sin montar todo b-sso",
+        "El paquete se copia a b-sso; no se despliega en el portal ni en Keycloak"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Estado",
+      "items": [
+        "Hoy el portal usa 'formulario' porque b-sso no tiene el endpoint de canje",
+        "Sin este cambio en b-sso, el pom no participa en el login real",
+        "Con canje: el usuario no reenvía la contraseña al portal tras Keycloak"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Piezas",
+      "items": [
+        "KeycloakTokenVerifier + JwksPublicKeyProvider: validaciones del access token",
+        "KeycloakSesionRESTController: POST /keycloak/sesion/{codigo}",
+        "loginFederado: crea la sesión SUMA como el login clásico, sin contraseña"
+      ]
+    }
+  ]
+}

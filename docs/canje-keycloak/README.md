@@ -4,6 +4,12 @@ Contrato del endpoint que b-sso debe exponer para que el ingreso por Keycloak (u
 SUMA + código enviado al correo) recupere lo que daba el login clásico: token de sesión SUMA,
 `credentialPortal` (menú y roles), cookies y `jwt` de los módulos legacy.
 
+El `pom.xml` de [`referencia-java/`](referencia-java/) **no se despliega** con el portal ni con
+Keycloak: es el módulo Maven de referencia (Java 8) para que el equipo SSO copie el verificador y el
+controller a b-sso. Mapa de encaje:
+[`../../Readme-Arquitectura.md`](../../Readme-Arquitectura.md) §3 y el diagrama
+[canje-referencia.html](../../.archify/architecture-canje-referencia-20261116-104805/canje-referencia.html).
+
 El portal ya está listo (`keycloakSumaSession: 'canje'` en `src/environments`). Mientras b-sso no
 tenga el endpoint se usa `'formulario'`: el formulario del portal autentica con Keycloak (código por
 correo) y abre la sesión con `autenticar-captcha` usando la misma contraseña (ver

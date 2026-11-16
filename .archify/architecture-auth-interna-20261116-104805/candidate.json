@@ -1,0 +1,268 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Autenticación interna SUMA + Keycloak",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-auth-interna-20261116-104805/auth-interna.html"
+  },
+  "components": [
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "navegador",
+      "pos": [40, 90],
+      "size": [110, 60]
+    },
+    {
+      "id": "portal-login",
+      "type": "frontend",
+      "label": "LoginPage",
+      "sublabel": "modo formulario",
+      "pos": [210, 90],
+      "size": [130, 60],
+      "tag": "activo hoy"
+    },
+    {
+      "id": "kc-direct",
+      "type": "security",
+      "label": "KeycloakDirectLogin",
+      "sublabel": "portal → /token",
+      "pos": [400, 90],
+      "size": [150, 60]
+    },
+    {
+      "id": "otp-dg",
+      "type": "security",
+      "label": "OTP direct grant",
+      "sublabel": "email_otp",
+      "pos": [610, 40],
+      "size": [150, 56],
+      "tag": "SPI"
+    },
+    {
+      "id": "spi",
+      "type": "security",
+      "label": "SPI sso-suma",
+      "sublabel": "federación + clave",
+      "pos": [610, 120],
+      "size": [150, 56],
+      "tag": "SPI"
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak 26",
+      "sublabel": "realm suma",
+      "pos": [820, 90],
+      "size": [130, 60]
+    },
+    {
+      "id": "correo",
+      "type": "external",
+      "label": "Correo",
+      "sublabel": "código OTP",
+      "pos": [820, 230],
+      "size": [130, 56]
+    },
+    {
+      "id": "sso-auth",
+      "type": "frontend",
+      "label": "SsoAuthService",
+      "sublabel": "cliente b-sso",
+      "pos": [400, 250],
+      "size": [150, 60]
+    },
+    {
+      "id": "bsso",
+      "type": "backend",
+      "label": "b-sso",
+      "sublabel": "sesión SUMA",
+      "pos": [610, 250],
+      "size": [150, 60],
+      "tag": "sin cambios"
+    },
+    {
+      "id": "portal-home",
+      "type": "frontend",
+      "label": "PortalHome",
+      "sublabel": "menú / módulos",
+      "pos": [210, 250],
+      "size": [130, 60]
+    },
+    {
+      "id": "canje-ref",
+      "type": "backend",
+      "label": "referencia canje",
+      "sublabel": "pom.xml Java 8",
+      "pos": [610, 400],
+      "size": [150, 60],
+      "tag": "propuesta"
+    },
+    {
+      "id": "kc-session",
+      "type": "frontend",
+      "label": "KeycloakSession",
+      "sublabel": "modo canje",
+      "pos": [400, 400],
+      "size": [150, 60],
+      "tag": "opcional"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Portal Angular",
+      "wraps": ["portal-login", "kc-direct", "sso-auth", "portal-home", "kc-session"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Keycloak + SPI (JAR)",
+      "wraps": ["otp-dg", "spi", "keycloak"]
+    },
+    {
+      "kind": "region",
+      "label": "docs/canje-keycloak/referencia-java",
+      "wraps": ["canje-ref"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "u-login",
+      "from": "usuario",
+      "to": "portal-login",
+      "label": "usuario + clave + código",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login-kcd",
+      "from": "portal-login",
+      "to": "kc-direct",
+      "label": "direct grant",
+      "variant": "security"
+    },
+    {
+      "id": "kcd-otp",
+      "from": "kc-direct",
+      "to": "otp-dg",
+      "label": "email_otp",
+      "variant": "security"
+    },
+    {
+      "id": "otp-kc",
+      "from": "otp-dg",
+      "to": "keycloak",
+      "label": "reto OTP",
+      "variant": "security"
+    },
+    {
+      "id": "kcd-spi",
+      "from": "kc-direct",
+      "to": "spi",
+      "label": "valida clave",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "spi-kc",
+      "from": "spi",
+      "to": "keycloak",
+      "label": "usuario federado"
+    },
+    {
+      "id": "otp-mail",
+      "from": "otp-dg",
+      "to": "correo",
+      "label": "envía código",
+      "variant": "dashed"
+    },
+    {
+      "id": "login-sso",
+      "from": "portal-login",
+      "to": "sso-auth",
+      "label": "loginAs",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "sso-bsso",
+      "from": "sso-auth",
+      "to": "bsso",
+      "label": "autenticar-captcha",
+      "variant": "emphasis"
+    },
+    {
+      "id": "home-menu",
+      "from": "portal-home",
+      "to": "bsso",
+      "label": "credentialPortal",
+      "variant": "dashed"
+    },
+    {
+      "id": "sso-home",
+      "from": "sso-auth",
+      "to": "portal-home",
+      "label": "token SUMA",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "kcs-canje",
+      "from": "kc-session",
+      "to": "canje-ref",
+      "label": "Bearer access token",
+      "variant": "dashed"
+    },
+    {
+      "id": "canje-bsso",
+      "from": "canje-ref",
+      "to": "bsso",
+      "label": "loginFederado (futuro)",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "portal-kcs",
+      "from": "portal-login",
+      "to": "kc-session",
+      "label": "modo canje",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Camino activo (formulario)",
+      "items": [
+        "Portal → KeycloakDirectLogin → SPI sso-suma (clave) + OTP direct grant (correo)",
+        "Luego SsoAuthService → b-sso autenticar-captcha → menú",
+        "b-sso no se modifica; la contraseña se escribe una sola vez"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Dónde encaja el pom.xml",
+      "items": [
+        "docs/canje-keycloak/referencia-java: proyecto Maven de referencia para el equipo SSO",
+        "No corre en el portal ni en Keycloak hoy; es código para copiar a b-sso",
+        "Habilitaría el modo canje: sesión SUMA sin reenviar la contraseña"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Qué construimos",
+      "items": [
+        "SPI Keycloak: federación SUMA + OTP web + OTP direct grant",
+        "Portal: formulario híbrido, sesión SUMA, modos formulario/canje/ninguna",
+        "Referencia Java del canje + contrato en docs/canje-keycloak"
+      ]
+    }
+  ]
+}
