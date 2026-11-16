@@ -1,10 +1,19 @@
 {
-  "name": "suma-portal-ux",
+  "name": "ssu-mtr-portalsso-front",
   "version": "0.0.15",
+  "description": "Portal SUMA UX — login unificado y shell SSO",
+  "engines": {
+    "node": "20.20.2"
+  },
   "scripts": {
     "ng": "ng",
     "start": "ng serve --port 4200 --disable-host-check",
-    "build": "ng build --base-href /suma-portal/ --deploy-url /suma-portal/",
+    "build": "ng build --configuration production",
+    "build:ci": "node scripts/build-ci.cjs",
+    "build:desa": "ng build --configuration desa",
+    "build:cali": "ng build --configuration cali",
+    "build:pre": "ng build --configuration pre",
+    "build:prod": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "set-version": "node ./src/scripts/set-version.js"

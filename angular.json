@@ -64,7 +64,9 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/",
+              "deployUrl": "/suma-portal/"
             },
             "desa": {
               "budgets": [
@@ -90,7 +92,9 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/",
+              "deployUrl": "/suma-portal/"
             },
             "pre": {
               "budgets": [
@@ -116,7 +120,9 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/",
+              "deployUrl": "/suma-portal/"
             },
             "cali": {
               "budgets": [
@@ -142,7 +148,9 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/",
+              "deployUrl": "/suma-portal/"
             },
             "development": {
               "buildOptimizer": false,
