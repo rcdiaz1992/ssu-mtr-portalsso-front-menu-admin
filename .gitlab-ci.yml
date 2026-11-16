@@ -1,17 +1,4 @@
-# Manual CI/CD Aduana (fuente vigente para VUCE / Satélites / SUMA2):
-# https://wiki.aduana.gob.bo/es/manual/cicd
-# GitFlow: feature → dev → test → pre → main
-# https://wiki.aduana.gob.bo/es/home/gitlab/developer
-#
-# Este include define Exist-Image / Build-Image / Suma2-Dev|Test|Pre
-# (rama `dev` → trigger repos/manifiestos/desarrollo/deploy-suma2).
-#
-# Nota: la wiki "configuracion-version" aún menciona /gitlab-ci/suma2/ci-suma2.yml
-# (rama develop, jobs viejos). Ese archivo NO corre Suma2-Dev en `dev`.
 include:
-  - project: 'kubernetes/gitlab/kube-gitlab-cicd'
+  - project: "kubernetes/gitlab/kube-gitlab-cicd"
     ref: main
-    file: 'gitlab-ci.yml'
-
-# Path en la imagen: /suma-portal/
-# Versión pie: version-tag.ts (el job Build-Image escribe DOCKER_TAG = short SHA)
+    file: "gitlab-ci.yml"
