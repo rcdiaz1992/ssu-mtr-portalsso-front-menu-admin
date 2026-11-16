@@ -13,5 +13,5 @@ include:
     ref: main
     file: 'gitlab-ci.yml'
 
-# Path en la imagen: /ssu-mtr-portalsso-front/
+# Path en la imagen: /suma-portal/
 # Versión pie: version-tag.ts (el job Build-Image escribe DOCKER_TAG = short SHA)

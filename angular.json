@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/demo",
+            "outputPath": "dist/browser",
             "index": "src/index.html",
             "main": "src/main.ts",
             "polyfills": [
@@ -65,7 +65,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/ssu-mtr-portalsso-front/"
+              "baseHref": "/suma-portal/"
             },
             "desa": {
               "budgets": [
@@ -92,7 +92,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/ssu-mtr-portalsso-front/"
+              "baseHref": "/suma-portal/"
             },
             "pre": {
               "budgets": [
@@ -119,7 +119,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/ssu-mtr-portalsso-front/"
+              "baseHref": "/suma-portal/"
             },
             "cali": {
               "budgets": [
@@ -146,7 +146,7 @@
                 "styles": true,
                 "fonts": false
               },
-              "baseHref": "/ssu-mtr-portalsso-front/"
+              "baseHref": "/suma-portal/"
             },
             "development": {
               "buildOptimizer": false,
