@@ -12,5 +12,4 @@ export const environment = {
     realm: 'login',
     clientId: 'angular-test',
   },
-  linkCryptoKey: 'suma-portal-link-v1',
 };

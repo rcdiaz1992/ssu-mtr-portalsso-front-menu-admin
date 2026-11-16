@@ -275,8 +275,8 @@
 
 .suma-banner-slot > .bolivia-map-frame--portal > .bolivia-svg,
 .suma-banner-slot > .bolivia-map-frame--portal > object.bolivia-svg {
-  max-width: min(28%, 170px);
-  max-height: 78%;
+  max-width: min(42%, 280px);
+  max-height: 96%;
   opacity: 0.95;
 }
 
@@ -303,7 +303,7 @@
 
   .suma-banner-slot > .bolivia-map-frame--portal > .bolivia-svg,
   .suma-banner-slot > .bolivia-map-frame--portal > object.bolivia-svg {
-    max-width: min(34%, 120px);
+    max-width: min(48%, 170px);
   }
 
   .auth-visual .banner-info-tabs--hero .banner-info-tablist {

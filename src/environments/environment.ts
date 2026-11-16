@@ -20,6 +20,4 @@ export const environment = {
     realm: 'login',
     clientId: 'app-inicio',
   },
-  /** Clave para ofuscar deep-links del hub (/hub/p/:token). */
-  linkCryptoKey: 'suma-portal-link-v1',
 };

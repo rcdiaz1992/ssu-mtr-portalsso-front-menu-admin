@@ -31,9 +31,6 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   loading = false;
   error = '';
   navOpen = false;
-  /** Menú lateral retraído (solo iconos). */
-  sideCollapsed = false;
-  private readonly sideCollapsedKey = 'suma-portal-side-collapsed';
   userPanelOpen = false;
   /** Tab del banner: firma | soporte | seguimiento. */
   bannerTab: 'firma' | 'soporte' | 'seguimiento' = 'firma';
@@ -119,12 +116,6 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     const w = window as Window & { hideScroll?: () => void; showScroll?: () => void };
     if (typeof w.hideScroll !== 'function') w.hideScroll = () => undefined;
     if (typeof w.showScroll !== 'function') w.showScroll = () => undefined;
-
-    try {
-      this.sideCollapsed = localStorage.getItem(this.sideCollapsedKey) === '1';
-    } catch {
-      this.sideCollapsed = false;
-    }
 
     const token = this.session.token;
     this.usuario = this.session.usuario;
@@ -969,15 +960,6 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   toggleNav(): void {
     this.navOpen = !this.navOpen;
-  }
-
-  toggleSideCollapse(): void {
-    this.sideCollapsed = !this.sideCollapsed;
-    try {
-      localStorage.setItem(this.sideCollapsedKey, this.sideCollapsed ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
   }
 
   private filterNode(item: SsoMenuNode, q: string): SsoMenuNode | null {

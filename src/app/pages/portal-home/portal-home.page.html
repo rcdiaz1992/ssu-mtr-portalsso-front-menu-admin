@@ -1,9 +1,4 @@
-<div
-  class="shell"
-  [class.nav-open]="navOpen"
-  [class.side-collapsed]="sideCollapsed && portalView !== 'home' && !directEmbed"
-  [attr.data-view]="portalView"
->
+<div class="shell" [class.nav-open]="navOpen" [attr.data-view]="portalView">
   <div
     class="suma-banner-slot"
     data-particles
@@ -51,12 +46,7 @@
     aria-label="Cerrar menú"
   ></button>
 
-  <aside
-    class="shell-side"
-    data-side-panel
-    *ngIf="portalView !== 'home' && !directEmbed"
-    [class.is-collapsed]="sideCollapsed"
-  >
+  <aside class="shell-side" data-side-panel *ngIf="portalView !== 'home' && !directEmbed">
     <div
       class="shell-side-fx"
       data-particles
@@ -74,31 +64,9 @@
         <strong>{{ activeSection?.titulo || 'SUMA' }}</strong>
         <small>Mini menú de la sección</small>
       </div>
-      <button
-        type="button"
-        class="side-collapse-btn"
-        (click)="toggleSideCollapse()"
-        [attr.aria-label]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
-        [attr.title]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
-      >
-        <i
-          class="ti"
-          [class.ti-layout-sidebar-left-collapse]="!sideCollapsed"
-          [class.ti-layout-sidebar-left-expand]="sideCollapsed"
-          aria-hidden="true"
-        ></i>
-      </button>
     </div>
 
-    <button
-      type="button"
-      class="side-back"
-      (click)="goHome()"
-      title="Volver al inicio"
-    >
-      <span class="side-back-text">← Volver al inicio</span>
-      <i class="ti ti-arrow-left side-back-icon" aria-hidden="true"></i>
-    </button>
+    <button type="button" class="side-back" (click)="goHome()">← Volver al inicio</button>
 
     <label class="nav-search">
       <input type="search" placeholder="Buscar en la sección…" [(ngModel)]="menuFilter" />
@@ -117,7 +85,7 @@
 
     <ng-template #menuNode let-item>
       <details *ngIf="item.opciones.length" class="nav-group" open>
-        <summary [attr.title]="item.titulo">
+        <summary>
           <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
           <span class="nav-label">{{ item.titulo }}</span>
         </summary>
@@ -132,7 +100,6 @@
           type="button"
           class="nav-link"
           [class.active]="isActive(item)"
-          [attr.title]="item.titulo"
           (click)="openNode(item)"
         >
           <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
@@ -175,16 +142,6 @@
         aria-label="Abrir menú"
       >
         ☰
-      </button>
-      <button
-        type="button"
-        class="side-expand-top"
-        *ngIf="portalView !== 'home' && !directEmbed && sideCollapsed"
-        (click)="toggleSideCollapse()"
-        aria-label="Expandir menú lateral"
-        title="Expandir menú"
-      >
-        <i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i>
       </button>
       <div class="crumb" *ngIf="activeSection || activeTitle">
         <span *ngIf="activeSection">{{ activeSection.titulo }}</span>

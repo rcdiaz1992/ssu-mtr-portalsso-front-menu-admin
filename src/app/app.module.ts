@@ -8,7 +8,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -41,7 +40,6 @@ import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    MatIconModule,
   ],
   providers: [
     { provide: 'ENV', useValue: environment },

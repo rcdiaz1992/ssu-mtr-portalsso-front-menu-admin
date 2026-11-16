@@ -11,5 +11,4 @@ export const environment = {
     realm: 'login',
     clientId: 'app-inicio',
   },
-  linkCryptoKey: 'suma-portal-link-v1',
 };
