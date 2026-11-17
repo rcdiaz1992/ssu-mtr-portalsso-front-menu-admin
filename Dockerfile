@@ -5,10 +5,12 @@ WORKDIR /app
 COPY package*.json .npmrc ./
 RUN npm i
 COPY . .
-RUN npm run build
+# GitFlow → Angular: dev→desa | test→cali | pre→pre | main→production
+ARG CI_COMMIT_BRANCH=dev
+ENV CI_COMMIT_BRANCH=${CI_COMMIT_BRANCH}
+RUN npm run build:ci
 
 # image
 FROM registry.aduana.gob.bo/base/nginx:1.0 AS production
 COPY --from=build /app/dist /usr/share/nginx/html/suma-portal/
 COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf
-

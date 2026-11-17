@@ -13,7 +13,7 @@
     "build:desa": "ng build --configuration desa",
     "build:cali": "ng build --configuration cali",
     "build:pre": "ng build --configuration pre",
-    "build:prod": "ng build --configuration production",
+    "build:production": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "set-version": "node ./src/scripts/set-version.js"
