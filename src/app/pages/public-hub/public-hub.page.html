@@ -3,7 +3,7 @@
   [class.nav-open]="navOpen"
   [class.side-collapsed]="sideCollapsed && showSide"
   [attr.data-view]="layoutView"
->
+  >
   <div
     class="suma-banner-slot"
     data-particles
@@ -11,7 +11,7 @@
     data-speed="1"
     data-color="#c9a227"
     data-link="#d4af37"
-  >
+    >
     <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
       <span class="suma-banner-eyebrow">Aduana Nacional</span>
       <h1 class="suma-banner-title">SUMA</h1>
@@ -32,89 +32,90 @@
         alt="Aduana Nacional"
         width="220"
         height="74"
-      />
+        />
       <img
         class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--blanco"
         src="assets/img/logo-aduana-blanco.png"
         alt="Aduana Nacional"
         width="220"
         height="89"
-      />
+        />
     </div>
   </div>
 
-  <button
-    type="button"
-    class="nav-backdrop"
-    *ngIf="navOpen && showSide"
-    (click)="toggleNav()"
-    aria-label="Cerrar menú"
-  ></button>
+  @if (navOpen && showSide) {
+    <button
+      type="button"
+      class="nav-backdrop"
+      (click)="toggleNav()"
+      aria-label="Cerrar menú"
+    ></button>
+  }
 
-  <aside class="shell-side" data-side-panel *ngIf="showSide" [class.is-collapsed]="sideCollapsed">
-    <div
-      class="shell-side-fx"
-      data-particles
-      data-density="1.35"
-      data-speed="1"
-      data-color="#c9a227"
-      data-link="#d4af37"
-      aria-hidden="true"
-    ></div>
-    <div class="side-brand">
-      <div class="brand-mark brand-mark--icon" aria-hidden="true">
-        <i [class]="activeSection ? iconOf(activeSection) : 'ti ti-layout-grid-filled'"></i>
-      </div>
-      <div class="side-brand-text">
-        <strong>{{ activeSection?.titulo || 'SUMA' }}</strong>
-        <small>Mini menú de la sección</small>
-      </div>
-      <button
-        type="button"
-        class="side-collapse-btn"
-        (click)="toggleSideCollapse()"
-        [attr.aria-label]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
-        [attr.title]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
-      >
-        <i
-          class="ti"
-          [class.ti-layout-sidebar-left-collapse]="!sideCollapsed"
-          [class.ti-layout-sidebar-left-expand]="sideCollapsed"
-          aria-hidden="true"
-        ></i>
-      </button>
-    </div>
-
-    <button type="button" class="side-back" (click)="goBack()" [attr.title]="'Volver'">
-      <span class="side-back-text">← Volver</span>
-      <i class="ti ti-arrow-left side-back-icon" aria-hidden="true"></i>
-    </button>
-
-    <label class="nav-search">
-      <input type="search" placeholder="Buscar en la sección…" [(ngModel)]="menuFilter" />
-    </label>
-
-    <nav class="side-nav" aria-label="Mini menú de sección">
-      <div class="nav-row" *ngFor="let item of sideMenu()">
+  @if (showSide) {
+    <aside class="shell-side" data-side-panel [class.is-collapsed]="sideCollapsed">
+      <div
+        class="shell-side-fx"
+        data-particles
+        data-density="1.35"
+        data-speed="1"
+        data-color="#c9a227"
+        data-link="#d4af37"
+        aria-hidden="true"
+      ></div>
+      <div class="side-brand">
+        <div class="brand-mark brand-mark--icon" aria-hidden="true">
+          <i [class]="activeSection ? iconOf(activeSection) : 'ti ti-layout-grid-filled'"></i>
+        </div>
+        <div class="side-brand-text">
+          <strong>{{ activeSection?.titulo || 'SUMA' }}</strong>
+          <small>Mini menú de la sección</small>
+        </div>
         <button
           type="button"
-          class="nav-link"
-          [class.active]="isActive(item)"
-          [attr.title]="item.titulo"
-          (click)="openLeaf(item)"
-        >
-          <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
-          <span class="nav-label">{{ item.titulo }}</span>
+          class="side-collapse-btn"
+          (click)="toggleSideCollapse()"
+          [attr.aria-label]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
+          [attr.title]="sideCollapsed ? 'Expandir menú' : 'Retraer menú'"
+          >
+          <i
+            class="ti"
+            [class.ti-layout-sidebar-left-collapse]="!sideCollapsed"
+            [class.ti-layout-sidebar-left-expand]="sideCollapsed"
+            aria-hidden="true"
+          ></i>
         </button>
       </div>
-    </nav>
-
-    <div class="side-foot">
-      <small>Línea 800-10-5001</small>
-      <small>Tel. (591) 2-2128008</small>
-      <small><a href="mailto:infocc@aduana.gob.bo">infocc@aduana.gob.bo</a></small>
-    </div>
-  </aside>
+      <button type="button" class="side-back" (click)="goBack()" [attr.title]="'Volver'">
+        <span class="side-back-text">← Volver</span>
+        <i class="ti ti-arrow-left side-back-icon" aria-hidden="true"></i>
+      </button>
+      <label class="nav-search">
+        <input type="search" placeholder="Buscar en la sección…" [(ngModel)]="menuFilter" />
+      </label>
+      <nav class="side-nav" aria-label="Mini menú de sección">
+        @for (item of sideMenu(); track item) {
+          <div class="nav-row">
+            <button
+              type="button"
+              class="nav-link"
+              [class.active]="isActive(item)"
+              [attr.title]="item.titulo"
+              (click)="openLeaf(item)"
+              >
+              <span class="icon-dot icon-dot--ti"><i [class]="iconOf(item)"></i></span>
+              <span class="nav-label">{{ item.titulo }}</span>
+            </button>
+          </div>
+        }
+      </nav>
+      <div class="side-foot">
+        <small>Línea 800-10-5001</small>
+        <small>Tel. (591) 2-2128008</small>
+        <small><a href="mailto:infocc@aduana.gob.bo">infocc&#64;aduana.gob.bo</a></small>
+      </div>
+    </aside>
+  }
 
   <header
     class="shell-top"
@@ -123,36 +124,50 @@
     data-speed="0.85"
     data-color="#c9a227"
     data-link="#d4af37"
-  >
+    >
     <div class="top-left">
-      <button
-        class="menu-toggle"
-        type="button"
-        *ngIf="showSide"
-        (click)="toggleNav()"
-        aria-label="Abrir menú"
-      >
-        ☰
-      </button>
-      <button
-        type="button"
-        class="side-expand-top"
-        *ngIf="showSide && sideCollapsed"
-        (click)="toggleSideCollapse()"
-        aria-label="Expandir menú lateral"
-        title="Expandir menú"
-      >
-        <i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i>
-      </button>
-      <div class="crumb" *ngIf="activeSection || activeLeaf || moduleUrl">
-        <span *ngIf="activeSection">{{ activeSection.titulo }}</span>
-        <span *ngIf="activeSection && (activeLeaf || moduleUrl)"> · </span>
-        <span *ngIf="activeLeaf">{{ activeLeaf.titulo }}</span>
-        <span *ngIf="!activeLeaf && moduleUrl">Módulo OCE</span>
-      </div>
-      <div class="crumb crumb--home" *ngIf="!activeSection && !activeLeaf && !moduleUrl">
-        Acceso público SUMA
-      </div>
+      @if (showSide) {
+        <button
+          class="menu-toggle"
+          type="button"
+          (click)="toggleNav()"
+          aria-label="Abrir menú"
+          >
+          ☰
+        </button>
+      }
+      @if (showSide && sideCollapsed) {
+        <button
+          type="button"
+          class="side-expand-top"
+          (click)="toggleSideCollapse()"
+          aria-label="Expandir menú lateral"
+          title="Expandir menú"
+          >
+          <i class="ti ti-layout-sidebar-left-expand" aria-hidden="true"></i>
+        </button>
+      }
+      @if (activeSection || activeLeaf || moduleUrl) {
+        <div class="crumb">
+          @if (activeSection) {
+            <span>{{ activeSection.titulo }}</span>
+          }
+          @if (activeSection && (activeLeaf || moduleUrl)) {
+            <span> · </span>
+          }
+          @if (activeLeaf) {
+            <span>{{ activeLeaf.titulo }}</span>
+          }
+          @if (!activeLeaf && moduleUrl) {
+            <span>Módulo OCE</span>
+          }
+        </div>
+      }
+      @if (!activeSection && !activeLeaf && !moduleUrl) {
+        <div class="crumb crumb--home">
+          Acceso público SUMA
+        </div>
+      }
     </div>
 
     <div class="top-right">
@@ -162,7 +177,7 @@
         (click)="goHome()"
         aria-label="Inicio"
         title="Inicio"
-      >
+        >
         <svg class="icon-btn-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path fill="currentColor" d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3L12 3z" />
         </svg>
@@ -173,7 +188,7 @@
         (click)="toggleTheme($event)"
         [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
         [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
-      >
+        >
         {{ theme === 'oscuro' ? '☀' : '☾' }}
       </button>
       <button type="button" class="btn-soft" (click)="goLogin()">Iniciar sesión</button>
@@ -182,19 +197,21 @@
 
   <main class="shell-main" [class.shell-main--module]="portalView === 'module' || !!moduleUrl">
     <!-- OCE en iframe (ops NH / Charter): banner + opción del lateral -->
-    <div class="module-frame-wrap" *ngIf="moduleUrl">
-      <iframe
-        class="module-frame"
-        [src]="moduleUrl"
-        [title]="activeLeaf?.titulo || 'Módulo OCE'"
-        referrerpolicy="no-referrer-when-downgrade"
-        allow="clipboard-read; clipboard-write; fullscreen"
-        (load)="onOceFrameLoad($event)"
-      ></iframe>
-    </div>
+    @if (moduleUrl) {
+      <div class="module-frame-wrap">
+        <iframe
+          class="module-frame"
+          [src]="moduleUrl"
+          [title]="activeLeaf?.titulo || 'Módulo OCE'"
+          referrerpolicy="no-referrer-when-downgrade"
+          allow="clipboard-read; clipboard-write; fullscreen"
+          (load)="onOceFrameLoad($event)"
+        ></iframe>
+      </div>
+    }
 
     <!-- HOME: 4 cubos -->
-    <ng-container *ngIf="!moduleUrl && portalView === 'home'">
+    @if (!moduleUrl && portalView === 'home') {
       <div
         class="home-board"
         data-particles
@@ -202,7 +219,7 @@
         data-speed="1"
         data-color="#c9a227"
         data-link="#d4af37"
-      >
+        >
         <div class="page-head home-head">
           <div>
             <h1>Portal público SUMA</h1>
@@ -215,101 +232,113 @@
             <input type="search" placeholder="Buscar…" [(ngModel)]="homeFilter" />
           </label>
         </div>
-
         <section class="cube-board" aria-label="Menú principal">
-          <article
-            class="cube"
-            *ngFor="let item of rootCubes()"
-            [class.is-open]="expandedCubeId === item.id"
-            [class.has-options]="hasChildren(item)"
-          >
-            <div class="cube-main">
-              <button type="button" class="cube-hit" (click)="enterFromHome(item)">
-                <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
-                <span class="cube-body">
-                  <strong>{{ item.titulo }}</strong>
-                  <small>{{
-                    item.descripcion ||
-                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
-                  }}</small>
-                </span>
-              </button>
-              <button
-                *ngIf="hasChildren(item)"
-                type="button"
-                class="cube-chevron"
-                [class.is-open]="expandedCubeId === item.id"
-                [attr.aria-expanded]="expandedCubeId === item.id"
-                (click)="toggleCubeOptions(item, $event)"
+          @for (item of rootCubes(); track item) {
+            <article
+              class="cube"
+              [class.is-open]="expandedCubeId === item.id"
+              [class.has-options]="hasChildren(item)"
               >
-                <i class="ti ti-chevron-down" aria-hidden="true"></i>
-              </button>
-            </div>
-
-            <div class="cube-mini" *ngIf="expandedCubeId === item.id && hasChildren(item)">
-              <ng-container *ngFor="let child of item.opciones">
-                <!-- Nivel 2 con hijos → muestra también nivel 3 -->
-                <div class="cube-mini-group" *ngIf="hasChildren(child)">
-                  <button
-                    type="button"
-                    class="cube-mini-item cube-mini-item--group"
-                    (click)="toggleSubCubeOptions(child, $event)"
-                  >
-                    <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                      ><i [class]="iconOf(child)"></i
-                    ></span>
-                    <span class="cube-body">
-                      <strong>{{ child.titulo }}</strong>
-                      <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
-                    </span>
-                    <i
-                      class="ti cube-mini-go"
-                      [class.ti-chevron-down]="expandedSubCubeId === child.id"
-                      [class.ti-chevron-right]="expandedSubCubeId !== child.id"
-                      aria-hidden="true"
-                    ></i>
-                  </button>
-                  <div class="cube-mini-nested" *ngIf="expandedSubCubeId === child.id">
-                    <button
-                      type="button"
-                      class="cube-mini-item cube-mini-item--leaf"
-                      *ngFor="let grand of child.opciones"
-                      (click)="onOptionClick(grand, child)"
-                    >
-                      <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                        ><i [class]="iconOf(grand)"></i
-                      ></span>
-                      <span class="cube-body">
-                        <strong>{{ grand.titulo }}</strong>
-                        <small *ngIf="grand.descripcion">{{ grand.descripcion }}</small>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                <!-- Nivel 2 hoja (sin 3.er nivel) -->
-                <button
-                  *ngIf="!hasChildren(child)"
-                  type="button"
-                  class="cube-mini-item"
-                  (click)="onOptionClick(child, item)"
-                >
-                  <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                    ><i [class]="iconOf(child)"></i
-                  ></span>
+              <div class="cube-main">
+                <button type="button" class="cube-hit" (click)="enterFromHome(item)">
+                  <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
                   <span class="cube-body">
-                    <strong>{{ child.titulo }}</strong>
-                    <small *ngIf="child.descripcion">{{ child.descripcion }}</small>
+                    <strong>{{ item.titulo }}</strong>
+                    <small>{{
+                      item.descripcion ||
+                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
+                    }}</small>
                   </span>
                 </button>
-              </ng-container>
-            </div>
-          </article>
+                @if (hasChildren(item)) {
+                  <button
+                    type="button"
+                    class="cube-chevron"
+                    [class.is-open]="expandedCubeId === item.id"
+                    [attr.aria-expanded]="expandedCubeId === item.id"
+                    (click)="toggleCubeOptions(item, $event)"
+                    >
+                    <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                  </button>
+                }
+              </div>
+              @if (expandedCubeId === item.id && hasChildren(item)) {
+                <div class="cube-mini">
+                  @for (child of item.opciones; track child) {
+                    <!-- Nivel 2 con hijos → muestra también nivel 3 -->
+                    @if (hasChildren(child)) {
+                      <div class="cube-mini-group">
+                        <button
+                          type="button"
+                          class="cube-mini-item cube-mini-item--group"
+                          (click)="toggleSubCubeOptions(child, $event)"
+                          >
+                          <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                            ><i [class]="iconOf(child)"></i
+                          ></span>
+                          <span class="cube-body">
+                            <strong>{{ child.titulo }}</strong>
+                            <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
+                          </span>
+                          <i
+                            class="ti cube-mini-go"
+                            [class.ti-chevron-down]="expandedSubCubeId === child.id"
+                            [class.ti-chevron-right]="expandedSubCubeId !== child.id"
+                            aria-hidden="true"
+                          ></i>
+                        </button>
+                        @if (expandedSubCubeId === child.id) {
+                          <div class="cube-mini-nested">
+                            @for (grand of child.opciones; track grand) {
+                              <button
+                                type="button"
+                                class="cube-mini-item cube-mini-item--leaf"
+                                (click)="onOptionClick(grand, child)"
+                                >
+                                <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                                  ><i [class]="iconOf(grand)"></i
+                                ></span>
+                                <span class="cube-body">
+                                  <strong>{{ grand.titulo }}</strong>
+                                  @if (grand.descripcion) {
+                                    <small>{{ grand.descripcion }}</small>
+                                  }
+                                </span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                    <!-- Nivel 2 hoja (sin 3.er nivel) -->
+                    @if (!hasChildren(child)) {
+                      <button
+                        type="button"
+                        class="cube-mini-item"
+                        (click)="onOptionClick(child, item)"
+                        >
+                        <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                          ><i [class]="iconOf(child)"></i
+                        ></span>
+                        <span class="cube-body">
+                          <strong>{{ child.titulo }}</strong>
+                          @if (child.descripcion) {
+                            <small>{{ child.descripcion }}</small>
+                          }
+                        </span>
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </article>
+          }
         </section>
       </div>
-    </ng-container>
+    }
 
     <!-- SECCIÓN: cubos del nivel activo (sin panel) -->
-    <ng-container *ngIf="!moduleUrl && portalView === 'section'">
+    @if (!moduleUrl && portalView === 'section') {
       <div
         class="home-board home-board--section"
         data-particles
@@ -317,7 +346,7 @@
         data-speed="1"
         data-color="#c9a227"
         data-link="#d4af37"
-      >
+        >
         <div class="page-head home-head">
           <div>
             <h1>{{ activeSection?.titulo }}</h1>
@@ -327,117 +356,130 @@
             ← Volver
           </button>
         </div>
-
         <div class="cube-board" [class.cube-board--section]="showSide">
-          <article
-            class="cube"
-            *ngFor="let item of sectionChildren()"
-            [class.is-open]="expandedCubeId === item.id"
-            [class.has-options]="hasChildren(item)"
-          >
-            <div class="cube-main">
-              <button type="button" class="cube-hit" (click)="onCubeClick(item)">
-                <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
-                <span class="cube-body">
-                  <strong>{{ item.titulo }}</strong>
-                  <small>{{
-                    item.descripcion ||
-                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
-                  }}</small>
-                </span>
-              </button>
-              <button
-                *ngIf="hasChildren(item)"
-                type="button"
-                class="cube-chevron"
-                [class.is-open]="expandedCubeId === item.id"
-                (click)="toggleCubeOptions(item, $event)"
+          @for (item of sectionChildren(); track item) {
+            <article
+              class="cube"
+              [class.is-open]="expandedCubeId === item.id"
+              [class.has-options]="hasChildren(item)"
               >
-                <i class="ti ti-chevron-down" aria-hidden="true"></i>
-              </button>
-            </div>
-            <div class="cube-mini" *ngIf="expandedCubeId === item.id && hasChildren(item)">
-              <ng-container *ngFor="let child of item.opciones">
-                <div class="cube-mini-group" *ngIf="hasChildren(child)">
-                  <button
-                    type="button"
-                    class="cube-mini-item cube-mini-item--group"
-                    (click)="toggleSubCubeOptions(child, $event)"
-                  >
-                    <span class="cube-icon cube-icon--sm"><i [class]="iconOf(child)"></i></span>
-                    <span class="cube-body">
-                      <strong>{{ child.titulo }}</strong>
-                      <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
-                    </span>
-                    <i
-                      class="ti cube-mini-go"
-                      [class.ti-chevron-down]="expandedSubCubeId === child.id"
-                      [class.ti-chevron-right]="expandedSubCubeId !== child.id"
-                    ></i>
-                  </button>
-                  <div class="cube-mini-nested" *ngIf="expandedSubCubeId === child.id">
-                    <button
-                      type="button"
-                      class="cube-mini-item cube-mini-item--leaf"
-                      *ngFor="let grand of child.opciones"
-                      (click)="onOptionClick(grand, child)"
-                    >
-                      <span class="cube-icon cube-icon--sm"><i [class]="iconOf(grand)"></i></span>
-                      <span class="cube-body">
-                        <strong>{{ grand.titulo }}</strong>
-                        <small *ngIf="grand.descripcion">{{ grand.descripcion }}</small>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-                <button
-                  *ngIf="!hasChildren(child)"
-                  type="button"
-                  class="cube-mini-item"
-                  (click)="onOptionClick(child, item)"
-                >
-                  <span class="cube-icon cube-icon--sm"><i [class]="iconOf(child)"></i></span>
+              <div class="cube-main">
+                <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                  <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
                   <span class="cube-body">
-                    <strong>{{ child.titulo }}</strong>
-                    <small *ngIf="child.descripcion">{{ child.descripcion }}</small>
+                    <strong>{{ item.titulo }}</strong>
+                    <small>{{
+                      item.descripcion ||
+                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
+                    }}</small>
                   </span>
                 </button>
-              </ng-container>
-            </div>
-          </article>
+                @if (hasChildren(item)) {
+                  <button
+                    type="button"
+                    class="cube-chevron"
+                    [class.is-open]="expandedCubeId === item.id"
+                    (click)="toggleCubeOptions(item, $event)"
+                    >
+                    <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                  </button>
+                }
+              </div>
+              @if (expandedCubeId === item.id && hasChildren(item)) {
+                <div class="cube-mini">
+                  @for (child of item.opciones; track child) {
+                    @if (hasChildren(child)) {
+                      <div class="cube-mini-group">
+                        <button
+                          type="button"
+                          class="cube-mini-item cube-mini-item--group"
+                          (click)="toggleSubCubeOptions(child, $event)"
+                          >
+                          <span class="cube-icon cube-icon--sm"><i [class]="iconOf(child)"></i></span>
+                          <span class="cube-body">
+                            <strong>{{ child.titulo }}</strong>
+                            <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
+                          </span>
+                          <i
+                            class="ti cube-mini-go"
+                            [class.ti-chevron-down]="expandedSubCubeId === child.id"
+                            [class.ti-chevron-right]="expandedSubCubeId !== child.id"
+                          ></i>
+                        </button>
+                        @if (expandedSubCubeId === child.id) {
+                          <div class="cube-mini-nested">
+                            @for (grand of child.opciones; track grand) {
+                              <button
+                                type="button"
+                                class="cube-mini-item cube-mini-item--leaf"
+                                (click)="onOptionClick(grand, child)"
+                                >
+                                <span class="cube-icon cube-icon--sm"><i [class]="iconOf(grand)"></i></span>
+                                <span class="cube-body">
+                                  <strong>{{ grand.titulo }}</strong>
+                                  @if (grand.descripcion) {
+                                    <small>{{ grand.descripcion }}</small>
+                                  }
+                                </span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                    @if (!hasChildren(child)) {
+                      <button
+                        type="button"
+                        class="cube-mini-item"
+                        (click)="onOptionClick(child, item)"
+                        >
+                        <span class="cube-icon cube-icon--sm"><i [class]="iconOf(child)"></i></span>
+                        <span class="cube-body">
+                          <strong>{{ child.titulo }}</strong>
+                          @if (child.descripcion) {
+                            <small>{{ child.descripcion }}</small>
+                          }
+                        </span>
+                      </button>
+                    }
+                  }
+                </div>
+              }
+            </article>
+          }
         </div>
       </div>
-    </ng-container>
+    }
 
     <!-- MÓDULO / panel (mismo estilo auth-full que /login/registro/habituales) -->
-    <div
-      class="pub-panel"
-      *ngIf="!moduleUrl && portalView === 'module' && activeLeaf"
-      data-particles
-      data-density="1.05"
-      data-speed="1"
-      data-color="#c9a227"
-      data-link="#d4af37"
-    >
-      <section class="auth-full auth-full--compact pub-auth">
-        <div class="auth-full__inner">
-          <header class="auth-full__head auth-full__head--simple">
-            <div class="kc-head kc-head--compact">
-              <span class="kc-logo kc-logo--sm" aria-hidden="true">{{ panelBadge }}</span>
-              <div>
-                <h2>{{ activeLeaf.titulo }}</h2>
-                <p class="sub">{{ activeLeaf.descripcion }}</p>
+    @if (!moduleUrl && portalView === 'module' && activeLeaf) {
+      <div
+        class="pub-panel"
+        data-particles
+        data-density="1.05"
+        data-speed="1"
+        data-color="#c9a227"
+        data-link="#d4af37"
+        >
+        <section class="auth-full auth-full--compact pub-auth">
+          <div class="auth-full__inner">
+            <header class="auth-full__head auth-full__head--simple">
+              <div class="kc-head kc-head--compact">
+                <span class="kc-logo kc-logo--sm" aria-hidden="true">{{ panelBadge }}</span>
+                <div>
+                  <h2>{{ activeLeaf.titulo }}</h2>
+                  <p class="sub">{{ activeLeaf.descripcion }}</p>
+                </div>
               </div>
-            </div>
-          </header>
-
-          <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
-          <p class="section-note" *ngIf="loading" role="status">Procesando…</p>
-
-          <!-- OPS: documento + tipo -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="
+            </header>
+            @if (error) {
+              <p class="otp-error" role="alert">{{ error }}</p>
+            }
+            @if (loading) {
+              <p class="section-note" role="status">Procesando…</p>
+            }
+            <!-- OPS: documento + tipo -->
+            @if (
               activePanel === 'imp-dims' ||
               activePanel === 'exp-nh' ||
               activePanel === 'imp-oca' ||
@@ -448,69 +490,76 @@
               activePanel === 'exp-air' ||
               activePanel === 'imp-valija' ||
               activePanel === 'exp-valija'
-            "
-            (ngSubmit)="submitOpsPanel()"
-          >
-            <p class="nh-desc field--span" *ngIf="activePanel === 'imp-dims'">
-              Despachos de Importación a Consumo por propios medios de Menor Cuantía (FOB ≤ USD
-              2.000) y equipaje de viajeros.
-            </p>
-            <p class="nh-desc field--span" *ngIf="activePanel === 'exp-nh'">
-              Exportación definitiva o Reexportación RITEX de Menor Cuantía (FOB ≤ USD 1.000),
-              menaje, vehículos sin fines comerciales y equipaje de viajeros.
-            </p>
-
-            <ng-container *ngIf="activePanel === 'imp-dims'">
-              <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                <mat-label>Tipo de Aduana de Despacho</mat-label>
-                <mat-select [(ngModel)]="form['tipoAduana']" name="tipoAduana">
-                  <mat-option value="">— Seleccione —</mat-option>
-                  <mat-option value="Frontera">Frontera</mat-option>
-                  <mat-option value="Interior">Interior</mat-option>
-                  <mat-option value="Aeropuerto">Aeropuerto</mat-option>
-                </mat-select>
-                <mat-icon matPrefix>warehouse</mat-icon>
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                <mat-label>Aduana de Despacho</mat-label>
-                <input matInput [(ngModel)]="form['aduana']" name="aduana" />
-                <mat-icon matPrefix>place</mat-icon>
-              </mat-form-field>
-            </ng-container>
-
-            <p
-              class="nh-desc field--span"
-              *ngIf="activePanel === 'imp-oca' || activePanel === 'exp-oca'"
-            >
-              Permiso ocasional (OCA): tras validar el operador se abre el portal
-              SUMA de este proyecto (menú Salida / Ingreso / Porteo) con el diseño
-              nuevo; CRT, manifiestos y porteo se abren embebidos.
-            </p>
-            <p
-              class="nh-desc field--span"
-              *ngIf="activePanel === 'imp-valija' || activePanel === 'exp-valija'"
-            >
-              Valija diplomática: tras validar el documento se abre en el hub el
-              formulario de retiro (portal → ingreso). Use PAS o IED.
-            </p>
-
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDoc" required>
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of opsDocTipos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Documento de Identificación</mat-label>
-              <input
-                matInput
-                [(ngModel)]="form['documento']"
-                name="documento"
-                required
+              ) {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitOpsPanel()"
+                >
+                @if (activePanel === 'imp-dims') {
+                  <p class="nh-desc field--span">
+                    Despachos de Importación a Consumo por propios medios de Menor Cuantía (FOB ≤ USD
+                    2.000) y equipaje de viajeros.
+                  </p>
+                }
+                @if (activePanel === 'exp-nh') {
+                  <p class="nh-desc field--span">
+                    Exportación definitiva o Reexportación RITEX de Menor Cuantía (FOB ≤ USD 1.000),
+                    menaje, vehículos sin fines comerciales y equipaje de viajeros.
+                  </p>
+                }
+                @if (activePanel === 'imp-dims') {
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label>Tipo de Aduana de Despacho</mat-label>
+                    <mat-select [(ngModel)]="form['tipoAduana']" name="tipoAduana">
+                      <mat-option value="">— Seleccione —</mat-option>
+                      <mat-option value="Frontera">Frontera</mat-option>
+                      <mat-option value="Interior">Interior</mat-option>
+                      <mat-option value="Aeropuerto">Aeropuerto</mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>warehouse</mat-icon>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label>Aduana de Despacho</mat-label>
+                    <input matInput [(ngModel)]="form['aduana']" name="aduana" />
+                    <mat-icon matPrefix>place</mat-icon>
+                  </mat-form-field>
+                }
+                @if (activePanel === 'imp-oca' || activePanel === 'exp-oca') {
+                  <p
+                    class="nh-desc field--span"
+                    >
+                    Permiso ocasional (OCA): tras validar el operador se abre el portal
+                    SUMA de este proyecto (menú Salida / Ingreso / Porteo) con el diseño
+                    nuevo; CRT, manifiestos y porteo se abren embebidos.
+                  </p>
+                }
+                @if (activePanel === 'imp-valija' || activePanel === 'exp-valija') {
+                  <p
+                    class="nh-desc field--span"
+                    >
+                    Valija diplomática: tras validar el documento se abre en el hub el
+                    formulario de retiro (portal → ingreso). Use PAS o IED.
+                  </p>
+                }
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label><span class="req">*</span> Tipo Documento</mat-label>
+                  <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDoc" required>
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (t of opsDocTipos; track t) {
+                      <mat-option [value]="t.codigo">{{
+                        t.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>badge</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label><span class="req">*</span> Documento de Identificación</mat-label>
+                  <input
+                    matInput
+                    [(ngModel)]="form['documento']"
+                    name="documento"
+                    required
                 [placeholder]="
                   activePanel.includes('air')
                     ? 'Ej.: 60000XXXXX'
@@ -518,613 +567,658 @@
                       ? 'Ej.: 90000XXXXX'
                       : 'Número de documento'
                 "
-              />
-              <mat-icon matPrefix>person</mat-icon>
-            </mat-form-field>
-
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>login</mat-icon>
-                {{ loading ? 'Ingresando…' : 'Ingresar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- Imprimir -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'imp-print' || activePanel === 'exp-print'"
-            (ngSubmit)="submitOpsPanel()"
-          >
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Tipo de documento</mat-label>
-              <input matInput [(ngModel)]="form['tipoDoc']" name="printTipo" />
-              <mat-icon matPrefix>description</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Número de documento</mat-label>
-              <input matInput [(ngModel)]="form['nroDoc']" name="nroDoc" />
-              <mat-icon matPrefix>tag</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Número de identificación</mat-label>
-              <input matInput [(ngModel)]="form['nroId']" name="nroId" />
-              <mat-icon matPrefix>person</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoId']" name="tipoId">
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of docTipos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>print</mat-icon>
-                {{ loading ? 'Ingresando…' : 'Ingresar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- Socorro -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'imp-socorro' || activePanel === 'exp-socorro'"
-            (ngSubmit)="submitOpsPanel()"
-          >
-            <p class="nh-desc field--span">
-              Registre un formulario para retiro de Envíos de Socorro.
-            </p>
-            <div class="field field--span">
-              <div class="captcha-row captcha-row--compact">
-                <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="120" height="40" />
-                <button
-                  mat-icon-button
-                  type="button"
-                  class="captcha-refresh"
-                  (click)="refreshCaptcha()"
-                  title="Otro captcha"
-                  aria-label="Generar otro captcha"
+                    />
+                  <mat-icon matPrefix>person</mat-icon>
+                </mat-form-field>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>login</mat-icon>
+                    {{ loading ? 'Ingresando…' : 'Ingresar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- Imprimir -->
+            @if (activePanel === 'imp-print' || activePanel === 'exp-print') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitOpsPanel()"
                 >
-                  <mat-icon>refresh</mat-icon>
-                </button>
                 <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                  <mat-label><span class="req">*</span> Código</mat-label>
+                  <mat-label>Tipo de documento</mat-label>
+                  <input matInput [(ngModel)]="form['tipoDoc']" name="printTipo" />
+                  <mat-icon matPrefix>description</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Número de documento</mat-label>
+                  <input matInput [(ngModel)]="form['nroDoc']" name="nroDoc" />
+                  <mat-icon matPrefix>tag</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Número de identificación</mat-label>
+                  <input matInput [(ngModel)]="form['nroId']" name="nroId" />
+                  <mat-icon matPrefix>person</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Tipo Documento</mat-label>
+                  <mat-select [(ngModel)]="form['tipoId']" name="tipoId">
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (t of docTipos; track t) {
+                      <mat-option [value]="t.codigo">{{
+                        t.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>badge</mat-icon>
+                </mat-form-field>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>print</mat-icon>
+                    {{ loading ? 'Ingresando…' : 'Ingresar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- Socorro -->
+            @if (activePanel === 'imp-socorro' || activePanel === 'exp-socorro') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitOpsPanel()"
+                >
+                <p class="nh-desc field--span">
+                  Registre un formulario para retiro de Envíos de Socorro.
+                </p>
+                <div class="field field--span">
+                  <div class="captcha-row captcha-row--compact">
+                    <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="120" height="40" />
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="captcha-refresh"
+                      (click)="refreshCaptcha()"
+                      title="Otro captcha"
+                      aria-label="Generar otro captcha"
+                      >
+                      <mat-icon>refresh</mat-icon>
+                    </button>
+                    <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                      <mat-label><span class="req">*</span> Código</mat-label>
+                      <input
+                        matInput
+                        [(ngModel)]="form['captcha']"
+                        name="captchaSoc"
+                        maxlength="5"
+                        autocomplete="off"
+                        />
+                      <mat-icon matPrefix>pin</mat-icon>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>login</mat-icon>
+                    {{ loading ? 'Ingresando…' : 'Ingresar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- Consulta Estado del Operador -->
+            @if (activePanel === 'oce-estado') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label><span class="req">*</span> Código de Operador</mat-label>
                   <input
                     matInput
-                    [(ngModel)]="form['captcha']"
-                    name="captchaSoc"
-                    maxlength="5"
-                    autocomplete="off"
-                  />
-                  <mat-icon matPrefix>pin</mat-icon>
+                    [(ngModel)]="form['documento']"
+                    name="codigoOperador"
+                    required
+                    placeholder="Número de documento"
+                    />
+                  <mat-icon matPrefix>badge</mat-icon>
                 </mat-form-field>
-              </div>
-            </div>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>login</mat-icon>
-                {{ loading ? 'Ingresando…' : 'Ingresar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- Consulta Estado del Operador -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'oce-estado'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Código de Operador</mat-label>
-              <input
-                matInput
-                [(ngModel)]="form['documento']"
-                name="codigoOperador"
-                required
-                placeholder="Número de documento"
-              />
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDocEstado" required>
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of docTipos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>folder_shared</mat-icon>
-            </mat-form-field>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-button type="button" (click)="resetPanelForm()">
-                <mat-icon>restart_alt</mat-icon>
-                Limpiar
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>search</mat-icon>
-                {{ loading ? 'Consultando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- 2) Datos del Operador de Comercio -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'oce-datos'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Número de documento</mat-label>
-              <input matInput [(ngModel)]="form['documento']" name="nitOce" />
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDocOce">
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of docTiposOceDatos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>folder_shared</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Razón Social</mat-label>
-              <input matInput [(ngModel)]="form['razonsocial']" name="razonOce" />
-              <mat-icon matPrefix>business</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label>Tipo de Operador</mat-label>
-              <mat-select
-                [(ngModel)]="form['tipoOperador']"
-                name="tipoOpOce"
-                (selectionChange)="onOperadorChange()"
-              >
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let o of operadores" [value]="o.codigo">{{
-                  o.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>category</mat-icon>
-            </mat-form-field>
-            <mat-form-field
-              *ngIf="showPais"
-              appearance="outline"
-              class="mat-auth-field"
-              subscriptSizing="dynamic"
-            >
-              <mat-label>País</mat-label>
-              <mat-select [(ngModel)]="form['pais']" name="paisOce">
-                <mat-option value="">TODOS</mat-option>
-                <mat-option *ngFor="let x of paises" [value]="x.codigo">{{
-                  x.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>public</mat-icon>
-            </mat-form-field>
-            <ng-container *ngIf="!showPais">
-              <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                <mat-label>Departamento (Domicilio Fiscal)</mat-label>
-                <mat-select
-                  [(ngModel)]="form['departamento']"
-                  name="depOce"
-                  (selectionChange)="onDepartamentoChange()"
-                >
-                  <mat-option value="">TODOS</mat-option>
-                  <mat-option *ngFor="let d of departamentos" [value]="d.codigo">{{
-                    d.descripcion
-                  }}</mat-option>
-                </mat-select>
-                <mat-icon matPrefix>map</mat-icon>
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                <mat-label>Ciudad/Municipio del Domicilio Fiscal</mat-label>
-                <mat-select [(ngModel)]="form['municipio']" name="munOce">
-                  <mat-option value="">TODOS</mat-option>
-                  <mat-option *ngFor="let m of municipios" [value]="m.codigo">{{
-                    m.descripcion
-                  }}</mat-option>
-                </mat-select>
-                <mat-icon matPrefix>location_city</mat-icon>
-              </mat-form-field>
-            </ng-container>
-            <p class="nh-desc field--span">Se generará el reporte PDF en una nueva pestaña.</p>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>picture_as_pdf</mat-icon>
-                {{ loading ? 'Generando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- 3) Datos Medios de Transporte -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'oce-medios'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field
-              appearance="outline"
-              class="mat-auth-field field--span"
-              subscriptSizing="dynamic"
-            >
-              <mat-label><span class="req">*</span> Placa</mat-label>
-              <input matInput [(ngModel)]="form['placa']" name="placa" required />
-              <mat-icon matPrefix>directions_car</mat-icon>
-            </mat-form-field>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>picture_as_pdf</mat-icon>
-                {{ loading ? 'Generando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- 4) Lista Agencias Despachantes -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'oce-agencias'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <div class="field field--span">
-              <div class="captcha-row captcha-row--compact">
-                <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="120" height="40" />
-                <button
-                  mat-icon-button
-                  type="button"
-                  class="captcha-refresh"
-                  (click)="refreshCaptcha()"
-                  aria-label="Otro captcha"
-                >
-                  <mat-icon>refresh</mat-icon>
-                </button>
                 <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-                  <mat-label><span class="req">*</span> Código de verificación</mat-label>
-                  <input
-                    matInput
-                    [(ngModel)]="form['captcha']"
-                    name="captchaAge"
-                    maxlength="5"
-                    autocomplete="off"
-                  />
-                  <mat-icon matPrefix>pin</mat-icon>
+                  <mat-label><span class="req">*</span> Tipo Documento</mat-label>
+                  <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDocEstado" required>
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (t of docTipos; track t) {
+                      <mat-option [value]="t.codigo">{{
+                        t.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>folder_shared</mat-icon>
                 </mat-form-field>
-              </div>
-            </div>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>picture_as_pdf</mat-icon>
-                {{ loading ? 'Generando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- 5) Estado trámite de Registro -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'oce-tramite'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Código de Operador (CI o NIT)</mat-label>
-              <input matInput [(ngModel)]="form['documento']" name="tramiteDoc" required />
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoDoc']" name="tramiteTipo" required>
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of docTipos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>folder_shared</mat-icon>
-            </mat-form-field>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-button type="button" (click)="resetPanelForm()">
-                <mat-icon>restart_alt</mat-icon>
-                Limpiar
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>search</mat-icon>
-                {{ loading ? 'Consultando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- DAM / DIM -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'con-dam' || activePanel === 'con-dim'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label
-                ><span class="req">*</span>
-                {{ activePanel === 'con-dam' ? 'Número de DAM' : 'Número de DIM' }}</mat-label
-              >
-              <input
-                matInput
-                [(ngModel)]="form['numero']"
-                name="numDecl"
-                required
-                [placeholder]="activePanel === 'con-dam' ? 'Número de DAM' : 'Número de Dim'"
-              />
-              <mat-icon matPrefix>tag</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> NIT del Importador</mat-label>
-              <input matInput [(ngModel)]="form['documento']" name="nitImp" required />
-              <mat-icon matPrefix>person</mat-icon>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-              <mat-label><span class="req">*</span> Tipo Documento</mat-label>
-              <mat-select [(ngModel)]="form['tipoDoc']" name="tipoImp" required>
-                <mat-option value="">— Seleccione —</mat-option>
-                <mat-option *ngFor="let t of docTipos" [value]="t.codigo">{{
-                  t.descripcion
-                }}</mat-option>
-              </mat-select>
-              <mat-icon matPrefix>badge</mat-icon>
-            </mat-form-field>
-            <div class="field field--span">
-              <div id="pub-recaptcha" class="pub-recaptcha"></div>
-            </div>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>search</mat-icon>
-                {{ loading ? 'Consultando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- PRM -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'con-prm'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <p class="nh-desc field--span">
-              Acceso a consulta PRM (depósito) mediante SSO · usuario/login/DEP.
-            </p>
-            <div class="field field--span">
-              <div id="pub-recaptcha" class="pub-recaptcha"></div>
-            </div>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>login</mat-icon>
-                {{ loading ? 'Ingresando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- MIC -->
-          <form
-            class="auth-full__form auth-full__form--grid mat-auth-form"
-            *ngIf="activePanel === 'con-mic'"
-            (ngSubmit)="submitConsulta()"
-          >
-            <mat-form-field
-              appearance="outline"
-              class="mat-auth-field field--span"
-              subscriptSizing="dynamic"
-            >
-              <mat-label><span class="req">*</span> Número de MIC</mat-label>
-              <input
-                matInput
-                [(ngModel)]="form['numero']"
-                name="numMic"
-                required
-                placeholder="Número de MIC"
-              />
-              <mat-icon matPrefix>local_shipping</mat-icon>
-            </mat-form-field>
-            <div class="auth-actions-mat auth-actions-mat--row field--span">
-              <button mat-button type="button" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                Volver
-              </button>
-              <button mat-button type="button" (click)="resetPanelForm()">
-                <mat-icon>restart_alt</mat-icon>
-                Limpiar
-              </button>
-              <button mat-flat-button color="primary" type="submit" [disabled]="loading">
-                <mat-icon>search</mat-icon>
-                {{ loading ? 'Consultando…' : 'Consultar' }}
-              </button>
-            </div>
-          </form>
-
-          <!-- Resultados -->
-          <div class="pub-estado" *ngIf="estadoRows.length">
-            <p class="pub-estado__intro">Usted es un Operador:</p>
-            <div class="pub-estado__table-wrap">
-              <table class="pub-estado__table">
-                <thead>
-                  <tr>
-                    <th>Tipo Operador</th>
-                    <th>Estado</th>
-                    <th>Fecha</th>
-                    <th>Observación</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let row of estadoRows">
-                    <td>{{ row.tipoOperador }}</td>
-                    <td>{{ row.estadoOperador }}</td>
-                    <td>desde {{ row.fecha }}</td>
-                    <td class="pub-estado__obs">{{ row.observacion }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="pub-estado" *ngIf="tramiteRows.length">
-            <p class="pub-estado__intro">
-              Con el número ingresado, se ha identificado los siguientes trámites
-            </p>
-            <div class="pub-estado__table-wrap" *ngFor="let t of tramiteRows">
-              <table class="pub-estado__table">
-                <tbody>
-                  <tr>
-                    <td>
-                      <strong>{{ t.estado }}</strong>
-                      <table class="pub-estado__table" *ngIf="t.actividades.length">
-                        <thead>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-button type="button" (click)="resetPanelForm()">
+                    <mat-icon>restart_alt</mat-icon>
+                    Limpiar
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>search</mat-icon>
+                    {{ loading ? 'Consultando…' : 'Consultar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- 2) Datos del Operador de Comercio -->
+            @if (activePanel === 'oce-datos') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Número de documento</mat-label>
+                  <input matInput [(ngModel)]="form['documento']" name="nitOce" />
+                  <mat-icon matPrefix>badge</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Tipo Documento</mat-label>
+                  <mat-select [(ngModel)]="form['tipoDoc']" name="tipoDocOce">
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (t of docTiposOceDatos; track t) {
+                      <mat-option [value]="t.codigo">{{
+                        t.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>folder_shared</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Razón Social</mat-label>
+                  <input matInput [(ngModel)]="form['razonsocial']" name="razonOce" />
+                  <mat-icon matPrefix>business</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label>Tipo de Operador</mat-label>
+                  <mat-select
+                    [(ngModel)]="form['tipoOperador']"
+                    name="tipoOpOce"
+                    (selectionChange)="onOperadorChange()"
+                    >
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (o of operadores; track o) {
+                      <mat-option [value]="o.codigo">{{
+                        o.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>category</mat-icon>
+                </mat-form-field>
+                @if (showPais) {
+                  <mat-form-field
+                    appearance="outline"
+                    class="mat-auth-field"
+                    subscriptSizing="dynamic"
+                    >
+                    <mat-label>País</mat-label>
+                    <mat-select [(ngModel)]="form['pais']" name="paisOce">
+                      <mat-option value="">TODOS</mat-option>
+                      @for (x of paises; track x) {
+                        <mat-option [value]="x.codigo">{{
+                          x.descripcion
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>public</mat-icon>
+                  </mat-form-field>
+                }
+                @if (!showPais) {
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label>Departamento (Domicilio Fiscal)</mat-label>
+                    <mat-select
+                      [(ngModel)]="form['departamento']"
+                      name="depOce"
+                      (selectionChange)="onDepartamentoChange()"
+                      >
+                      <mat-option value="">TODOS</mat-option>
+                      @for (d of departamentos; track d) {
+                        <mat-option [value]="d.codigo">{{
+                          d.descripcion
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>map</mat-icon>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label>Ciudad/Municipio del Domicilio Fiscal</mat-label>
+                    <mat-select [(ngModel)]="form['municipio']" name="munOce">
+                      <mat-option value="">TODOS</mat-option>
+                      @for (m of municipios; track m) {
+                        <mat-option [value]="m.codigo">{{
+                          m.descripcion
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>location_city</mat-icon>
+                  </mat-form-field>
+                }
+                <p class="nh-desc field--span">Se generará el reporte PDF en una nueva pestaña.</p>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                    {{ loading ? 'Generando…' : 'Consultar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- 3) Datos Medios de Transporte -->
+            @if (activePanel === 'oce-medios') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <mat-form-field
+                  appearance="outline"
+                  class="mat-auth-field field--span"
+                  subscriptSizing="dynamic"
+                  >
+                  <mat-label><span class="req">*</span> Placa</mat-label>
+                  <input matInput [(ngModel)]="form['placa']" name="placa" required />
+                  <mat-icon matPrefix>directions_car</mat-icon>
+                </mat-form-field>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                    {{ loading ? 'Generando…' : 'Consultar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- 4) Lista Agencias Despachantes -->
+            @if (activePanel === 'oce-agencias') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <div class="field field--span">
+                  <div class="captcha-row captcha-row--compact">
+                    <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="120" height="40" />
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="captcha-refresh"
+                      (click)="refreshCaptcha()"
+                      aria-label="Otro captcha"
+                      >
+                      <mat-icon>refresh</mat-icon>
+                    </button>
+                    <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                      <mat-label><span class="req">*</span> Código de verificación</mat-label>
+                      <input
+                        matInput
+                        [(ngModel)]="form['captcha']"
+                        name="captchaAge"
+                        maxlength="5"
+                        autocomplete="off"
+                        />
+                      <mat-icon matPrefix>pin</mat-icon>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                    {{ loading ? 'Generando…' : 'Consultar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- 5) Estado trámite de Registro -->
+            @if (activePanel === 'oce-tramite') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label><span class="req">*</span> Código de Operador (CI o NIT)</mat-label>
+                  <input matInput [(ngModel)]="form['documento']" name="tramiteDoc" required />
+                  <mat-icon matPrefix>badge</mat-icon>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label><span class="req">*</span> Tipo Documento</mat-label>
+                  <mat-select [(ngModel)]="form['tipoDoc']" name="tramiteTipo" required>
+                    <mat-option value="">— Seleccione —</mat-option>
+                    @for (t of docTipos; track t) {
+                      <mat-option [value]="t.codigo">{{
+                        t.descripcion
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-icon matPrefix>folder_shared</mat-icon>
+                </mat-form-field>
+                <div class="auth-actions-mat auth-actions-mat--row field--span">
+                  <button mat-button type="button" (click)="goBack()">
+                    <mat-icon>arrow_back</mat-icon>
+                    Volver
+                  </button>
+                  <button mat-button type="button" (click)="resetPanelForm()">
+                    <mat-icon>restart_alt</mat-icon>
+                    Limpiar
+                  </button>
+                  <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                    <mat-icon>search</mat-icon>
+                    {{ loading ? 'Consultando…' : 'Consultar' }}
+                  </button>
+                </div>
+              </form>
+            }
+            <!-- DAM / DIM -->
+            @if (activePanel === 'con-dam' || activePanel === 'con-dim') {
+              <form
+                class="auth-full__form auth-full__form--grid mat-auth-form"
+                (ngSubmit)="submitConsulta()"
+                >
+                <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                  <mat-label
+                    ><span class="req">*</span>
+                    {{ activePanel === 'con-dam' ? 'Número de DAM' : 'Número de DIM' }}</mat-label
+                    >
+                    <input
+                      matInput
+                      [(ngModel)]="form['numero']"
+                      name="numDecl"
+                      required
+                      [placeholder]="activePanel === 'con-dam' ? 'Número de DAM' : 'Número de Dim'"
+                      />
+                    <mat-icon matPrefix>tag</mat-icon>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label><span class="req">*</span> NIT del Importador</mat-label>
+                    <input matInput [(ngModel)]="form['documento']" name="nitImp" required />
+                    <mat-icon matPrefix>person</mat-icon>
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+                    <mat-label><span class="req">*</span> Tipo Documento</mat-label>
+                    <mat-select [(ngModel)]="form['tipoDoc']" name="tipoImp" required>
+                      <mat-option value="">— Seleccione —</mat-option>
+                      @for (t of docTipos; track t) {
+                        <mat-option [value]="t.codigo">{{
+                          t.descripcion
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>badge</mat-icon>
+                  </mat-form-field>
+                  <div class="field field--span">
+                    <div id="pub-recaptcha" class="pub-recaptcha"></div>
+                  </div>
+                  <div class="auth-actions-mat auth-actions-mat--row field--span">
+                    <button mat-button type="button" (click)="goBack()">
+                      <mat-icon>arrow_back</mat-icon>
+                      Volver
+                    </button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>search</mat-icon>
+                      {{ loading ? 'Consultando…' : 'Consultar' }}
+                    </button>
+                  </div>
+                </form>
+              }
+              <!-- PRM -->
+              @if (activePanel === 'con-prm') {
+                <form
+                  class="auth-full__form auth-full__form--grid mat-auth-form"
+                  (ngSubmit)="submitConsulta()"
+                  >
+                  <p class="nh-desc field--span">
+                    Acceso a consulta PRM (depósito) mediante SSO · usuario/login/DEP.
+                  </p>
+                  <div class="field field--span">
+                    <div id="pub-recaptcha" class="pub-recaptcha"></div>
+                  </div>
+                  <div class="auth-actions-mat auth-actions-mat--row field--span">
+                    <button mat-button type="button" (click)="goBack()">
+                      <mat-icon>arrow_back</mat-icon>
+                      Volver
+                    </button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>login</mat-icon>
+                      {{ loading ? 'Ingresando…' : 'Consultar' }}
+                    </button>
+                  </div>
+                </form>
+              }
+              <!-- MIC -->
+              @if (activePanel === 'con-mic') {
+                <form
+                  class="auth-full__form auth-full__form--grid mat-auth-form"
+                  (ngSubmit)="submitConsulta()"
+                  >
+                  <mat-form-field
+                    appearance="outline"
+                    class="mat-auth-field field--span"
+                    subscriptSizing="dynamic"
+                    >
+                    <mat-label><span class="req">*</span> Número de MIC</mat-label>
+                    <input
+                      matInput
+                      [(ngModel)]="form['numero']"
+                      name="numMic"
+                      required
+                      placeholder="Número de MIC"
+                      />
+                    <mat-icon matPrefix>local_shipping</mat-icon>
+                  </mat-form-field>
+                  <div class="auth-actions-mat auth-actions-mat--row field--span">
+                    <button mat-button type="button" (click)="goBack()">
+                      <mat-icon>arrow_back</mat-icon>
+                      Volver
+                    </button>
+                    <button mat-button type="button" (click)="resetPanelForm()">
+                      <mat-icon>restart_alt</mat-icon>
+                      Limpiar
+                    </button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="loading">
+                      <mat-icon>search</mat-icon>
+                      {{ loading ? 'Consultando…' : 'Consultar' }}
+                    </button>
+                  </div>
+                </form>
+              }
+              <!-- Resultados -->
+              @if (estadoRows.length) {
+                <div class="pub-estado">
+                  <p class="pub-estado__intro">Usted es un Operador:</p>
+                  <div class="pub-estado__table-wrap">
+                    <table class="pub-estado__table">
+                      <thead>
+                        <tr>
+                          <th>Tipo Operador</th>
+                          <th>Estado</th>
+                          <th>Fecha</th>
+                          <th>Observación</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of estadoRows; track row) {
                           <tr>
-                            <th style="width: 2%">Nro.</th>
-                            <th>Título</th>
-                            <th>Observación</th>
+                            <td>{{ row.tipoOperador }}</td>
+                            <td>{{ row.estadoOperador }}</td>
+                            <td>desde {{ row.fecha }}</td>
+                            <td class="pub-estado__obs">{{ row.observacion }}</td>
                           </tr>
-                        </thead>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+              @if (tramiteRows.length) {
+                <div class="pub-estado">
+                  <p class="pub-estado__intro">
+                    Con el número ingresado, se ha identificado los siguientes trámites
+                  </p>
+                  @for (t of tramiteRows; track t) {
+                    <div class="pub-estado__table-wrap">
+                      <table class="pub-estado__table">
                         <tbody>
-                          <tr *ngFor="let a of t.actividades">
-                            <td>{{ a.nro }}</td>
-                            <td>{{ a.titulo }}</td>
-                            <td>{{ a.observacion }}</td>
+                          <tr>
+                            <td>
+                              <strong>{{ t.estado }}</strong>
+                              @if (t.actividades.length) {
+                                <table class="pub-estado__table">
+                                  <thead>
+                                    <tr>
+                                      <th style="width: 2%">Nro.</th>
+                                      <th>Título</th>
+                                      <th>Observación</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    @for (a of t.actividades; track a) {
+                                      <tr>
+                                        <td>{{ a.nro }}</td>
+                                        <td>{{ a.titulo }}</td>
+                                        <td>{{ a.observacion }}</td>
+                                      </tr>
+                                    }
+                                  </tbody>
+                                </table>
+                              }
+                              @if (t.observacion) {
+                                <p>{{ t.observacion }}</p>
+                              }
+                            </td>
                           </tr>
                         </tbody>
                       </table>
-                      <p *ngIf="t.observacion">{{ t.observacion }}</p>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                    </div>
+                  }
+                </div>
+              }
+              @if (damRows.length) {
+                <div class="pub-estado__table-wrap">
+                  <table class="pub-estado__table">
+                    <thead>
+                      <tr>
+                        <th>Nº DAM</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Importador</th>
+                        <th>Declarante</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of damRows; track item) {
+                        <tr>
+                          <td>{{ item.num }}</td>
+                          <td>{{ item.estAct }}</td>
+                          <td>{{ formatDateTime(item.fecTra) }}</td>
+                          <td>{{ item.imp?.nomRazSoc }}</td>
+                          <td>{{ item.dec?.nomRazSoc }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (dimRows.length) {
+                <div class="pub-estado__table-wrap">
+                  <table class="pub-estado__table">
+                    <thead>
+                      <tr>
+                        <th>Nº DIM</th>
+                        <th>Estado</th>
+                        <th>Fecha de aceptación</th>
+                        <th>Fecha de pago</th>
+                        <th>Canal</th>
+                        <th>Importador</th>
+                        <th>Declarante</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of dimRows; track item) {
+                        <tr>
+                          <td>{{ item.num }}</td>
+                          <td>{{ item.estAct }}</td>
+                          <td>{{ formatDateTime(item.fecTra) }}</td>
+                          <td>{{ formatDateTime(item.fecPago) }}</td>
+                          <td>{{ item.sel?.can }}</td>
+                          <td>{{ item.imp?.nomRazSoc }}</td>
+                          <td>{{ item.dec?.nomRazSoc }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (micInfo) {
+                <div class="pub-mic">
+                  @if (micOk()) {
+                    <div class="pub-mic__banner pub-mic__banner--ok">
+                      <strong>AVISO</strong>
+                      <span>{{ micInfo.mensaje }}</span>
+                    </div>
+                  }
+                  @if (micAlert()) {
+                    <div class="pub-mic__banner pub-mic__banner--alert">
+                      <strong>ALERTA</strong>
+                      <span>{{ micInfo.mensaje }}</span>
+                    </div>
+                  }
+                  <div class="pub-mic__detail">
+                    <h3>Detalle de información del Manifiesto de Carga</h3>
+                    <dl>
+                      <dt>Número de manifiesto</dt>
+                      <dd>{{ micInfo.numReg }}</dd>
+                      <dt>Número de registro</dt>
+                      <dd>{{ micInfo.num }}</dd>
+                      <dt>Empresa de Transporte emisora</dt>
+                      <dd>{{ micInfo.razSocEmi }}</dd>
+                      <dt>Empresa de Transporte efectiva</dt>
+                      <dd>{{ micInfo.razSocTra }}</dd>
+                      <dt>Estado de manifiesto de carga</dt>
+                      <dd [class.pub-mic__est-ok]="micOk()" [class.pub-mic__est-alert]="micAlert()">
+                        {{ micInfo.est }}
+                      </dd>
+                      <dt>Placa</dt>
+                      <dd>{{ micInfo.placa }}</dd>
+                    </dl>
+                  </div>
+                </div>
+              }
+              @if (micNotFound) {
+                <p class="otp-error" role="status">
+                  No existen datos del manifiesto en la base de la Aduana Nacional
+                </p>
+              }
+              @if (resultText) {
+                <pre class="pub-result">{{ resultText }}</pre>
+              }
             </div>
-          </div>
-
-          <div class="pub-estado__table-wrap" *ngIf="damRows.length">
-            <table class="pub-estado__table">
-              <thead>
-                <tr>
-                  <th>Nº DAM</th>
-                  <th>Estado</th>
-                  <th>Fecha</th>
-                  <th>Importador</th>
-                  <th>Declarante</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let item of damRows">
-                  <td>{{ item.num }}</td>
-                  <td>{{ item.estAct }}</td>
-                  <td>{{ formatDateTime(item.fecTra) }}</td>
-                  <td>{{ item.imp?.nomRazSoc }}</td>
-                  <td>{{ item.dec?.nomRazSoc }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="pub-estado__table-wrap" *ngIf="dimRows.length">
-            <table class="pub-estado__table">
-              <thead>
-                <tr>
-                  <th>Nº DIM</th>
-                  <th>Estado</th>
-                  <th>Fecha de aceptación</th>
-                  <th>Fecha de pago</th>
-                  <th>Canal</th>
-                  <th>Importador</th>
-                  <th>Declarante</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let item of dimRows">
-                  <td>{{ item.num }}</td>
-                  <td>{{ item.estAct }}</td>
-                  <td>{{ formatDateTime(item.fecTra) }}</td>
-                  <td>{{ formatDateTime(item.fecPago) }}</td>
-                  <td>{{ item.sel?.can }}</td>
-                  <td>{{ item.imp?.nomRazSoc }}</td>
-                  <td>{{ item.dec?.nomRazSoc }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="pub-mic" *ngIf="micInfo">
-            <div class="pub-mic__banner pub-mic__banner--ok" *ngIf="micOk()">
-              <strong>AVISO</strong>
-              <span>{{ micInfo.mensaje }}</span>
-            </div>
-            <div class="pub-mic__banner pub-mic__banner--alert" *ngIf="micAlert()">
-              <strong>ALERTA</strong>
-              <span>{{ micInfo.mensaje }}</span>
-            </div>
-            <div class="pub-mic__detail">
-              <h3>Detalle de información del Manifiesto de Carga</h3>
-              <dl>
-                <dt>Número de manifiesto</dt>
-                <dd>{{ micInfo.numReg }}</dd>
-                <dt>Número de registro</dt>
-                <dd>{{ micInfo.num }}</dd>
-                <dt>Empresa de Transporte emisora</dt>
-                <dd>{{ micInfo.razSocEmi }}</dd>
-                <dt>Empresa de Transporte efectiva</dt>
-                <dd>{{ micInfo.razSocTra }}</dd>
-                <dt>Estado de manifiesto de carga</dt>
-                <dd [class.pub-mic__est-ok]="micOk()" [class.pub-mic__est-alert]="micAlert()">
-                  {{ micInfo.est }}
-                </dd>
-                <dt>Placa</dt>
-                <dd>{{ micInfo.placa }}</dd>
-              </dl>
-            </div>
-          </div>
-
-          <p class="otp-error" *ngIf="micNotFound" role="status">
-            No existen datos del manifiesto en la base de la Aduana Nacional
-          </p>
-
-          <pre class="pub-result" *ngIf="resultText">{{ resultText }}</pre>
+          </section>
         </div>
-      </section>
-    </div>
-  </main>
-</div>
+      }
+    </main>
+  </div>

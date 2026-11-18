@@ -15,11 +15,6 @@ export const environment = {
    * Local apunta a suma-dev (mismo backend del proxy).
    */
   legacyPortalHome: 'https://suma-dev.aduana.gob.bo/portal/index.html#/home',
-  keycloak: {
-    url: 'https://desa-login.aduana.gob.bo',
-    realm: 'login',
-    clientId: 'app-inicio',
-  },
   /** Clave para ofuscar deep-links del hub (/hub/p/:token). */
   linkCryptoKey: 'suma-portal-link-v1',
 };

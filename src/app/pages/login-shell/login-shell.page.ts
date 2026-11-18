@@ -9,9 +9,10 @@ import { ThemeService } from '../../services/theme.service';
 type PortalEdition = 'v1' | 'v2';
 
 @Component({
-  selector: 'app-login-shell',
-  templateUrl: './login-shell.page.html',
-  styleUrls: ['./login-shell.page.scss'],
+    selector: 'app-login-shell',
+    templateUrl: './login-shell.page.html',
+    styleUrls: ['./login-shell.page.scss'],
+    standalone: false
 })
 export class LoginShellPage implements AfterViewInit, OnDestroy {
   @ViewChild('particlesHost') particlesHost?: ElementRef<HTMLElement>;

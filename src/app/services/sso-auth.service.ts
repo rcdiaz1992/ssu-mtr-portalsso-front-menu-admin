@@ -57,13 +57,12 @@ export interface SsoPortalSession {
  * Emisión / canje del token SUMA (b-sso).
  *
  * Estrategia del portal nuevo (híbrido, como SIAN residual):
- * - Identidad y Bearer: Keycloak (an-core / keycloak-js).
- * - Token de sesión SUMA: se mantiene (listener, menús y APIs legacy).
+ * - Token de sesión SUMA: listener, menús y APIs legacy.
  *
  * EXTERNO: usuario OCE corto.
  * INTERNO: usuario corto; backend resuelve @aduana.gob.bo.
  *
- * Mock local o POST {ssoApi}/autenticar-captcha/portal (o canje post-Keycloak).
+ * Mock local o POST {ssoApi}/autenticar-captcha/portal.
  */
 @Injectable({ providedIn: 'root' })
 export class SsoAuthService {

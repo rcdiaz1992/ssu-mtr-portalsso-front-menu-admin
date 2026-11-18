@@ -70,9 +70,10 @@ export interface TramiteRow {
 const RECAPTCHA_SITE_KEY = '6Lf5f6QUAAAAAFQs34VIbewv201DpZxxwVXBIDnI';
 
 @Component({
-  selector: 'app-public-hub',
-  templateUrl: './public-hub.page.html',
-  styleUrls: ['./public-hub.page.scss'],
+    selector: 'app-public-hub',
+    templateUrl: './public-hub.page.html',
+    styleUrls: ['./public-hub.page.scss'],
+    standalone: false
 })
 export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   readonly menus = PUBLIC_OCE_MENU;

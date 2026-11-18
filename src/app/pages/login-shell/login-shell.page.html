@@ -2,19 +2,20 @@
   class="auth-shell auth-shell--centered"
   [class.auth-shell--full]="fullBleed && portalEdition === 'v2'"
   [class.auth-shell--legacy]="portalEdition === 'v1'"
->
-  <button
-    type="button"
-    class="theme-fab"
-    *ngIf="portalEdition === 'v2'"
-    (click)="toggleTheme()"
-    [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
-    [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
   >
-    {{ theme === 'oscuro' ? '☀' : '☾' }}
-  </button>
+  @if (portalEdition === 'v2') {
+    <button
+      type="button"
+      class="theme-fab"
+      (click)="toggleTheme()"
+      [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
+      >
+      {{ theme === 'oscuro' ? '☀' : '☾' }}
+    </button>
+  }
 
-  <ng-container *ngIf="portalEdition === 'v2'; else legacyOce">
+  @if (portalEdition === 'v2') {
     <div
       #particlesHost
       class="auth-stage-bg"
@@ -25,7 +26,6 @@
       [attr.data-link]="particleLink"
       aria-hidden="true"
     ></div>
-
     <div class="auth-stage">
       <header class="auth-stage-brand" aria-label="SUMA · Aduana Nacional">
         <div class="auth-stage-brand-text">
@@ -41,14 +41,12 @@
             width="180"
             height="220"
             draggable="false"
-          />
+            />
         </div>
       </header>
-
       <main class="auth-panel auth-panel--centered" [class.auth-panel--full]="fullBleed">
         <router-outlet></router-outlet>
       </main>
-
       <div class="portal-edition-bar portal-edition-bar--centered" role="group" aria-label="Versión del portal">
         <button
           type="button"
@@ -56,7 +54,7 @@
           (click)="setPortalEdition('v1')"
           title="Portal SUMA anterior"
           aria-label="Versión 1 · Portal SUMA anterior"
-        >
+          >
           <span class="portal-edition-tag">V1</span>
         </button>
         <button
@@ -66,14 +64,12 @@
           title="Portal nuevo"
           aria-label="Versión 2 · Portal nuevo"
           aria-current="page"
-        >
+          >
           <span class="portal-edition-tag">V2</span>
         </button>
       </div>
     </div>
-  </ng-container>
-
-  <ng-template #legacyOce>
+  } @else {
     <div class="legacy-oce-stage">
       <iframe
         class="legacy-oce-frame"
@@ -88,10 +84,11 @@
           (click)="setPortalEdition('v2')"
           title="Volver al portal nuevo"
           aria-label="Versión 2 · Volver al portal nuevo"
-        >
+          >
           <span class="portal-edition-tag">V2</span>
         </button>
       </div>
     </div>
-  </ng-template>
+  }
+
 </div>

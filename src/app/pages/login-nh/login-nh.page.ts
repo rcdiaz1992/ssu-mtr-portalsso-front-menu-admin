@@ -8,9 +8,10 @@ import { SsoAuthService } from '../../services/sso-auth.service';
  * Entra a OCE embebido en el hub (banner), no con navegación full-page.
  */
 @Component({
-  selector: 'app-login-nh-page',
-  templateUrl: './login-nh.page.html',
-  styleUrls: ['./login-nh.page.scss'],
+    selector: 'app-login-nh-page',
+    templateUrl: './login-nh.page.html',
+    styleUrls: ['./login-nh.page.scss'],
+    standalone: false
 })
 export class LoginNhPage implements OnInit {
   loading = false;

@@ -732,9 +732,8 @@ html[data-portal-theme="oscuro"] .auth-alt a:hover {
 /* router-outlet + page host no deben romper el centrado del card */
 .auth-panel > router-outlet + *,
 .auth-panel app-login-page,
-.auth-panel app-login-mfa-page,
 .auth-panel app-login-charter-page,
-.auth-panel app-registro-hub-page {
+.auth-panel app-login-nh-page {
   display: block;
   width: min(100%, 520px);
   max-width: 100%;
@@ -1705,10 +1704,8 @@ button.captcha-refresh.mat-mdc-icon-button {
 
 .auth-panel > router-outlet + *:not(.portal-edition-bar),
 .auth-panel > app-login-page,
-.auth-panel > app-login-mfa-page,
 .auth-panel > app-login-charter-page,
 .auth-panel > app-login-nh-page,
-.auth-panel > app-registro-hub-page,
 .auth-panel > app-registro-ope-page,
 .auth-panel > app-forgot-password-page,
 .auth-panel > app-reset-password-page {
@@ -1724,10 +1721,8 @@ button.captcha-refresh.mat-mdc-icon-button {
 
 .auth-panel--centered > router-outlet + *:not(.portal-edition-bar),
 .auth-panel--centered > app-login-page,
-.auth-panel--centered > app-login-mfa-page,
 .auth-panel--centered > app-login-charter-page,
 .auth-panel--centered > app-login-nh-page,
-.auth-panel--centered > app-registro-hub-page,
 .auth-panel--centered > app-registro-ope-page,
 .auth-panel--centered > app-forgot-password-page,
 .auth-panel--centered > app-reset-password-page {

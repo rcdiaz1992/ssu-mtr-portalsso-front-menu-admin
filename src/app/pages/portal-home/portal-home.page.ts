@@ -12,9 +12,10 @@ const FAV_SLOTS = 12;
 const FAV_EMPTY_HINT = 2;
 
 @Component({
-  selector: 'app-portal-home',
-  templateUrl: './portal-home.page.html',
-  styleUrls: ['./portal-home.page.scss'],
+    selector: 'app-portal-home',
+    templateUrl: './portal-home.page.html',
+    styleUrls: ['./portal-home.page.scss'],
+    standalone: false
 })
 export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   usuario = '';

@@ -6,14 +6,14 @@
       alt="Aduana Nacional"
       width="280"
       height="94"
-    />
+      />
     <img
       class="aduana-login-logo__img aduana-login-logo__img--blanco"
       src="assets/img/logo-aduana-blanco.png"
       alt="Aduana Nacional"
       width="280"
       height="113"
-    />
+      />
   </div>
 
   <h2 class="auth-card-title">Iniciar sesión</h2>
@@ -28,7 +28,7 @@
         formControlName="nombreUsuario"
         autocomplete="username"
         (blur)="onUserBlur()"
-      />
+        />
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
@@ -39,42 +39,50 @@
         formControlName="password"
         [type]="showPass ? 'text' : 'password'"
         autocomplete="current-password"
-      />
+        />
       <button
         mat-icon-button
         matSuffix
         type="button"
         (click)="showPass = !showPass"
         [attr.aria-label]="showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-      >
+        >
         <span class="auth-eye" aria-hidden="true">{{ showPass ? '🙈' : '👁' }}</span>
       </button>
     </mat-form-field>
 
-    <div class="captcha-row" *ngIf="showCaptcha">
-      <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
-      <button
-        mat-icon-button
-        type="button"
-        class="captcha-refresh"
-        (click)="refreshCaptcha()"
-        title="Otro captcha"
-        aria-label="Generar otro captcha"
-      >
-        <span aria-hidden="true">↻</span>
-      </button>
-      <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-        <mat-label>Código de verificación</mat-label>
-        <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
-      </mat-form-field>
-    </div>
+    @if (showCaptcha) {
+      <div class="captcha-row">
+        <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
+        <button
+          mat-icon-button
+          type="button"
+          class="captcha-refresh"
+          (click)="refreshCaptcha()"
+          title="Otro captcha"
+          aria-label="Generar otro captcha"
+          >
+          <span aria-hidden="true">↻</span>
+        </button>
+        <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+          <mat-label>Código de verificación</mat-label>
+          <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
+        </mat-form-field>
+      </div>
+    }
 
-    <p class="otp-error" *ngIf="sessionNotice && !error" role="status">{{ sessionNotice }}</p>
-    <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
+    @if (sessionNotice && !error) {
+      <p class="otp-error" role="status">{{ sessionNotice }}</p>
+    }
+    @if (error) {
+      <p class="otp-error" role="alert">{{ error }}</p>
+    }
 
-    <div class="demo-hint" *ngIf="useMock">
-      Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
-    </div>
+    @if (useMock) {
+      <div class="demo-hint">
+        Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
+      </div>
+    }
 
     <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
       <span class="auth-submit-label">{{ loading ? 'Ingresando…' : 'Ingresar' }}</span>
@@ -85,14 +93,20 @@
     <a mat-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
       ¿Olvidó su contraseña?
     </a>
-    <a mat-stroked-button color="primary" class="auth-link-btn" *ngIf="showRegistrar" [routerLink]="registroLink">
-      Registrar nuevo usuario
-    </a>
-    <a mat-button class="auth-link-btn" *ngIf="showRegistrar" routerLink="/hub">
-      Volver al acceso público
-    </a>
-    <a mat-stroked-button color="primary" class="auth-link-btn" *ngIf="!showRegistrar" routerLink="/hub">
-      Acceso público SUMA
-    </a>
+    @if (showRegistrar) {
+      <a mat-stroked-button color="primary" class="auth-link-btn" [routerLink]="registroLink">
+        Registrar nuevo usuario
+      </a>
+    }
+    @if (showRegistrar) {
+      <a mat-button class="auth-link-btn" routerLink="/hub">
+        Volver al acceso público
+      </a>
+    }
+    @if (!showRegistrar) {
+      <a mat-stroked-button color="primary" class="auth-link-btn" routerLink="/hub">
+        Acceso público SUMA
+      </a>
+    }
   </div>
 </section>

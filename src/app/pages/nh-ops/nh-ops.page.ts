@@ -9,9 +9,10 @@ type NhTab = 'import' | 'export';
 const DOC_TIPOS = ['CI', 'NIT', 'CEX', 'PAS'] as const;
 
 @Component({
-  selector: 'app-nh-ops',
-  templateUrl: './nh-ops.page.html',
-  styleUrls: ['./nh-ops.page.scss'],
+    selector: 'app-nh-ops',
+    templateUrl: './nh-ops.page.html',
+    styleUrls: ['./nh-ops.page.scss'],
+    standalone: false
 })
 export class NhOpsPage implements OnInit {
   tab: NhTab = 'import';

@@ -5,9 +5,10 @@ import { SsoAuthService } from '../../services/sso-auth.service';
 
 /** Nueva contraseña desde el enlace del correo · APIs b-sso existentes. */
 @Component({
-  selector: 'app-reset-password-page',
-  templateUrl: './reset-password.page.html',
-  styleUrls: ['./reset-password.page.scss'],
+    selector: 'app-reset-password-page',
+    templateUrl: './reset-password.page.html',
+    styleUrls: ['./reset-password.page.scss'],
+    standalone: false
 })
 export class ResetPasswordPage implements OnInit {
   user = '';
