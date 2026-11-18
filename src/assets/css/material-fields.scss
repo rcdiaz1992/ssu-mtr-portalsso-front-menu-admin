@@ -67,6 +67,50 @@ html[data-portal-theme="oscuro"] .mat-auth-field {
   --mat-form-field-outlined-focus-label-text-color: #90caf9;
 }
 
+html[data-portal-theme="claro"] .mat-auth-field {
+  --mdc-outlined-text-field-outline-color: rgba(11, 39, 72, 0.38);
+  --mdc-outlined-text-field-hover-outline-color: rgba(19, 87, 166, 0.65);
+  --mdc-outlined-text-field-focus-outline-color: #1357a6;
+  --mdc-outlined-text-field-label-text-color: rgba(11, 39, 72, 0.72);
+  --mdc-outlined-text-field-hover-label-text-color: #0b2748;
+  --mdc-outlined-text-field-focus-label-text-color: #1357a6;
+  --mdc-outlined-text-field-input-text-color: #12233a;
+  --mdc-outlined-text-field-caret-color: #1357a6;
+  --mat-form-field-container-text-color: #12233a;
+  --mat-form-field-outlined-label-text-color: rgba(11, 39, 72, 0.72);
+  --mat-form-field-outlined-focus-label-text-color: #1357a6;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label,
+html[data-portal-theme="claro"] .mat-auth-field label.mat-mdc-floating-label,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label--float-above {
+  color: rgba(11, 39, 72, 0.72) !important;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
+  border-color: rgba(11, 39, 72, 0.38);
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: #1357a6;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-input-element,
+html[data-portal-theme="claro"] .mat-auth-field input.mat-mdc-input-element {
+  color: #12233a !important;
+  -webkit-text-fill-color: #12233a !important;
+  caret-color: #1357a6 !important;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-suffix,
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-icon-button {
+  color: #1357a6;
+}
+
 html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-infix,
 html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-input-element,
 html[data-portal-theme="oscuro"] .mat-auth-field input.mat-mdc-input-element,

@@ -3,11 +3,12 @@
   "version": "0.0.15",
   "description": "Portal SUMA UX — login unificado y shell SSO",
   "engines": {
-    "node": "20.20.2"
+    "node": ">=20.20.2 <23"
   },
   "scripts": {
     "ng": "ng",
-    "start": "ng serve --port 4200 --disable-host-check",
+    "postinstall": "node scripts/patch-http-proxy-deprecation.cjs",
+    "start": "node --disable-warning=DEP0060 ./node_modules/@angular/cli/bin/ng.js serve --port 4200",
     "build": "ng build --base-href /suma-portal/ --deploy-url /suma-portal/",
     "build:ci": "node scripts/build-ci.cjs",
     "build:desa": "ng build --configuration desa",

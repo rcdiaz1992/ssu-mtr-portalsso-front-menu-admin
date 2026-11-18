@@ -1,8 +1,11 @@
 :host {
   display: block;
-  height: 100%;
+  min-height: 100%;
+  height: auto;
 }
 
-:host ::ng-deep .auth-shell {
-  height: 100%;
+:host ::ng-deep .auth-shell.auth-shell--centered {
+  height: auto !important;
+  min-height: 100%;
+  min-height: 100dvh;
 }

@@ -1,4 +1,4 @@
-<section class="auth-card">
+<section class="auth-card auth-card--siat">
   <div class="aduana-login-logo" aria-label="Aduana Nacional">
     <img
       class="aduana-login-logo__img aduana-login-logo__img--color"
@@ -16,14 +16,8 @@
     />
   </div>
 
-  <div class="kc-head">
-    <span class="kc-logo" aria-hidden="true">KC</span>
-    <div>
-      <h2>Iniciar sesión</h2>
-      <p class="sub">{{ subtitle }}</p>
-      <p class="sub sub--entry" *ngIf="!showRegistrar">Entrada al Portal SUMA</p>
-    </div>
-  </div>
+  <h2 class="auth-card-title">Iniciar sesión</h2>
+  <p class="sub auth-card-sub">{{ subtitle }}</p>
 
   <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" class="mat-auth-form">
     <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
@@ -35,7 +29,6 @@
         autocomplete="username"
         (blur)="onUserBlur()"
       />
-      <mat-icon matPrefix>person</mat-icon>
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
@@ -47,7 +40,6 @@
         [type]="showPass ? 'text' : 'password'"
         autocomplete="current-password"
       />
-      <mat-icon matPrefix>lock</mat-icon>
       <button
         mat-icon-button
         matSuffix
@@ -55,7 +47,7 @@
         (click)="showPass = !showPass"
         [attr.aria-label]="showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'"
       >
-        <mat-icon>{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <span class="auth-eye" aria-hidden="true">{{ showPass ? '🙈' : '👁' }}</span>
       </button>
     </mat-form-field>
 
@@ -69,12 +61,11 @@
         title="Otro captcha"
         aria-label="Generar otro captcha"
       >
-        <mat-icon>refresh</mat-icon>
+        <span aria-hidden="true">↻</span>
       </button>
       <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
         <mat-label>Código de verificación</mat-label>
         <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
-        <mat-icon matPrefix>pin</mat-icon>
       </mat-form-field>
     </div>
 
@@ -85,27 +76,22 @@
       Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
     </div>
 
-    <button mat-flat-button color="primary" class="auth-submit" type="submit" [disabled]="loading">
-      <mat-icon>login</mat-icon>
-      {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
+    <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
+      <span class="auth-submit-label">{{ loading ? 'Ingresando…' : 'Ingresar' }}</span>
     </button>
   </form>
 
-  <div class="auth-actions-mat" role="group" aria-label="Opciones de acceso">
-    <a mat-button color="primary" routerLink="/login/olvidar-clave">
-      <mat-icon>lock_reset</mat-icon>
+  <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
+    <a mat-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
       ¿Olvidó su contraseña?
     </a>
-    <a mat-stroked-button color="primary" *ngIf="showRegistrar" [routerLink]="registroLink">
-      <mat-icon>person_add</mat-icon>
+    <a mat-stroked-button color="primary" class="auth-link-btn" *ngIf="showRegistrar" [routerLink]="registroLink">
       Registrar nuevo usuario
     </a>
-    <a mat-button *ngIf="showRegistrar" routerLink="/hub">
-      <mat-icon>apps</mat-icon>
+    <a mat-button class="auth-link-btn" *ngIf="showRegistrar" routerLink="/hub">
       Volver al acceso público
     </a>
-    <a mat-stroked-button color="primary" *ngIf="!showRegistrar" routerLink="/hub">
-      <mat-icon>badge</mat-icon>
+    <a mat-stroked-button color="primary" class="auth-link-btn" *ngIf="!showRegistrar" routerLink="/hub">
       Acceso público SUMA
     </a>
   </div>

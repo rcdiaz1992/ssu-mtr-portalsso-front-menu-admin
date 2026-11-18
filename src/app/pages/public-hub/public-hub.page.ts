@@ -1009,11 +1009,7 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private normalizeOceHref(raw: string): string {
-    let href = String(raw || '').trim();
-    if (!href) return '';
-    href = href.replace(/^https?:\/\/[^/]+/i, '');
-    if (!href.startsWith('/')) href = `/${href}`;
-    return href;
+    return this.sso.toEmbedSrc(raw);
   }
 
   private withCacheBust(href: string): string {

@@ -471,6 +471,10 @@ export class SsoAuthService {
   /**
    * El SSO deja %ip + ruta del módulo + opción + código + token + rol.
    * Igual que OCE/portal: en local hostIp vacío → mismo origen vía proxy.
+   *
+   * En DESA/CALI/PRE/PROD (hostIp seteado) NO se debe strippear el host:
+   * en desa-suma2 `/sso` es otra app y `/oce` 404; el SSO real está en hostIp
+   * (p.ej. suma-dev).
    */
   resolveMenuUrl(raw: string): string {
     const host = String((environment as { hostIp?: string }).hostIp ?? '').replace(/\/$/, '');
@@ -491,6 +495,46 @@ export class SsoAuthService {
     }
     url = this.fixLegacyModulePath(url);
     return host && !url.startsWith('http') ? host + url : url;
+  }
+
+  /**
+   * URL lista para iframe / navegación a legado (indexOce, OCE, portal).
+   * - local (hostIp ''): path relativo → proxy ng serve
+   * - ambiente con hostIp: absoluta al SSO de ese ambiente
+   */
+  toEmbedSrc(raw: string): string {
+    const host = String((environment as { hostIp?: string }).hostIp ?? '').replace(/\/$/, '');
+    let href = String(raw || '').trim();
+    if (!href) return '';
+
+    if (/^https?:\/\//i.test(href)) {
+      if (!host) {
+        try {
+          const u = new URL(href);
+          href = u.pathname + u.search + u.hash;
+        } catch {
+          return href;
+        }
+      } else {
+        // Re-apunta al host del ambiente si vino otro origen SUMA.
+        try {
+          const u = new URL(href);
+          href = `${host}${u.pathname}${u.search}${u.hash}`;
+        } catch {
+          return href;
+        }
+        return this.fixLegacyModulePath(href);
+      }
+    }
+
+    if (!href.startsWith('/')) href = `/${href}`;
+    href = this.fixLegacyModulePath(href);
+    return host ? `${host}${href}` : href;
+  }
+
+  /** indexOce del ambiente (V1 / contraste con SSO). */
+  legacyIndexOceUrl(): string {
+    return this.toEmbedSrc('/sso/indexOce.html');
   }
 
   /**
