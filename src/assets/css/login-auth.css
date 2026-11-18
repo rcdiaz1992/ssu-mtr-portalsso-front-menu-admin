@@ -1185,3 +1185,271 @@ button.captcha-refresh.mat-mdc-icon-button {
     overflow: auto;
   }
 }
+
+/* —— Conmutador V1 / V2 (login) —— */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
+  align-content: stretch;
+}
+
+.auth-panel > router-outlet + *:not(.portal-edition-bar),
+.auth-panel > app-login-page,
+.auth-panel > app-login-mfa-page,
+.auth-panel > app-login-charter-page,
+.auth-panel > app-login-nh-page,
+.auth-panel > app-registro-hub-page,
+.auth-panel > app-registro-ope-page,
+.auth-panel > app-forgot-password-page,
+.auth-panel > app-reset-password-page {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin-inline: auto;
+  min-height: 0;
+}
+
+.portal-edition-bar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: stretch;
+  align-items: stretch;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0.25rem auto 0;
+  padding: 0.85rem 0 0.35rem;
+  z-index: 5;
+}
+
+@keyframes portal-edition-shine {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes portal-edition-pulse-v1 {
+  0%,
+  100% {
+    box-shadow: 0 10px 22px rgba(11, 39, 72, 0.32), 0 0 0 0 rgba(31, 122, 212, 0.45);
+  }
+  50% {
+    box-shadow: 0 14px 28px rgba(11, 39, 72, 0.4), 0 0 0 10px rgba(31, 122, 212, 0);
+  }
+}
+
+@keyframes portal-edition-pulse-v2 {
+  0%,
+  100% {
+    box-shadow: 0 10px 22px rgba(201, 162, 39, 0.4), 0 0 0 0 rgba(226, 193, 90, 0.55);
+  }
+  50% {
+    box-shadow: 0 16px 32px rgba(201, 162, 39, 0.5), 0 0 0 10px rgba(226, 193, 90, 0);
+  }
+}
+
+@keyframes portal-edition-gradient-v1 {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes portal-edition-gradient-v2 {
+  0%,
+  100% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+}
+
+@keyframes portal-edition-tag-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+.portal-edition-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--font-display);
+  text-align: left;
+  background-size: 200% 200%;
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease),
+    border-color 0.28s var(--ease), filter 0.28s var(--ease);
+}
+
+.portal-edition-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.portal-edition-btn::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portal-edition-btn:hover::before,
+.portal-edition-btn:focus-visible::before {
+  animation: portal-edition-shine 0.85s var(--ease) 1;
+}
+
+.portal-edition-btn--v1 {
+  color: #fff;
+  background-image: linear-gradient(125deg, #061526 0%, #0b2748 35%, #1357a6 70%, #1f7ad4 100%);
+  box-shadow: 0 10px 24px rgba(11, 39, 72, 0.32);
+  animation: portal-edition-gradient-v1 7s ease-in-out infinite;
+}
+
+.portal-edition-btn--v2 {
+  color: #0b2748;
+  background-image: linear-gradient(125deg, #8f6f12 0%, #c9a227 32%, #f0d56a 58%, #b8921f 100%);
+  box-shadow: 0 10px 24px rgba(201, 162, 39, 0.38);
+  animation: portal-edition-gradient-v2 6s ease-in-out infinite;
+}
+
+.portal-edition-btn:hover {
+  transform: translateY(-4px) scale(1.02);
+  filter: brightness(1.06);
+}
+
+.portal-edition-btn:active {
+  transform: translateY(-1px) scale(0.98);
+  filter: brightness(0.98);
+}
+
+.portal-edition-btn--v1:hover {
+  box-shadow: 0 16px 34px rgba(19, 87, 166, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.portal-edition-btn--v2:hover {
+  box-shadow: 0 16px 34px rgba(201, 162, 39, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.portal-edition-btn.is-active {
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.portal-edition-btn--v1.is-active {
+  animation: portal-edition-gradient-v1 7s ease-in-out infinite,
+    portal-edition-pulse-v1 2.2s ease-out infinite;
+}
+
+.portal-edition-btn--v2.is-active {
+  animation: portal-edition-gradient-v2 6s ease-in-out infinite,
+    portal-edition-pulse-v2 2.2s ease-out infinite;
+}
+
+.portal-edition-tag,
+.portal-edition-label {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-edition-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.92;
+  animation: portal-edition-tag-bob 2.8s ease-in-out infinite;
+}
+
+.portal-edition-label {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-edition-btn,
+  .portal-edition-btn--v1,
+  .portal-edition-btn--v2,
+  .portal-edition-btn.is-active,
+  .portal-edition-tag,
+  .portal-edition-btn:hover::before {
+    animation: none !important;
+  }
+
+  .portal-edition-btn:hover {
+    transform: none;
+  }
+}
+
+/* V1: iframe indexOce a pantalla completa, sin banner */
+.auth-shell--legacy {
+  display: flex !important;
+  grid-template-columns: none;
+  grid-template-areas: none;
+  flex-direction: column;
+}
+
+.legacy-oce-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b2748;
+}
+
+.legacy-oce-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+.portal-edition-bar--legacy {
+  background: #0b2748;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.portal-edition-bar--legacy .portal-edition-btn {
+  max-width: 28rem;
+  margin-inline: auto;
+}

@@ -1,9 +1,13 @@
 import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { ThemeService } from '../../services/theme.service';
 
 type BannerTab = 'firma' | 'soporte' | 'seguimiento';
+/** V2 = login nuevo · V1 = portal SUMA anterior (indexOce) en iframe. */
+type PortalEdition = 'v1' | 'v2';
 
 @Component({
   selector: 'app-login-shell',
@@ -15,17 +19,38 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
   bannerTab: BannerTab = 'firma';
   /** Registro / olvidé clave: pantalla completa (sin columna visual). */
   fullBleed = false;
+  /** Edición del login: v2 (nuevo) por defecto. */
+  portalEdition: PortalEdition = 'v2';
+  /** indexOce del ambiente (hostIp). */
+  readonly legacyOceUrl: SafeResourceUrl;
 
   private readonly bannerTabs: BannerTab[] = ['firma', 'soporte', 'seguimiento'];
   private readonly bannerRotateMs = 8500;
   private bannerRotateTimer: ReturnType<typeof setInterval> | null = null;
   private routeSub?: Subscription;
 
-  constructor(private themeSvc: ThemeService, private router: Router) {
+  constructor(
+    private themeSvc: ThemeService,
+    private router: Router,
+    private sanitizer: DomSanitizer
+  ) {
+    const host = String(environment.hostIp || '').replace(/\/$/, '');
+    const raw = host ? `${host}/sso/indexOce.html` : '/sso/indexOce.html';
+    this.legacyOceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(raw);
     this.updateBleed(this.router.url);
     this.routeSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => this.updateBleed(e.urlAfterRedirects || e.url));
+  }
+
+  setPortalEdition(edition: PortalEdition): void {
+    if (this.portalEdition === edition) return;
+    this.portalEdition = edition;
+    if (edition === 'v1') {
+      this.stopBannerRotate();
+    } else {
+      queueMicrotask(() => void this.mountEffects());
+    }
   }
 
   get theme() {
@@ -69,6 +94,10 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
   }
 
   private async mountEffects(): Promise<void> {
+    if (this.portalEdition === 'v1') {
+      this.stopBannerRotate();
+      return;
+    }
     this.replayBannerSvg();
     if (this.fullBleed) {
       this.stopBannerRotate();
@@ -104,7 +133,7 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
 
   private startBannerRotate(): void {
     this.stopBannerRotate();
-    if (this.fullBleed) return;
+    if (this.fullBleed || this.portalEdition === 'v1') return;
     this.bannerRotateTimer = setInterval(() => this.advanceBannerTab(), this.bannerRotateMs);
   }
 
