@@ -9,13 +9,19 @@
   "directAccessGrantsEnabled": true,
   "serviceAccountsEnabled": false,
   "frontchannelLogout": true,
-  "rootUrl": "http://localhost:4200",
+  "rootUrl": "https://desa-suma2.aduana.gob.bo/suma-portal",
   "baseUrl": "/portal",
-  "redirectUris": ["http://localhost:4200/*"],
-  "webOrigins": ["http://localhost:4200"],
+  "redirectUris": [
+    "https://desa-suma2.aduana.gob.bo/suma-portal/*",
+    "http://localhost:4200/*"
+  ],
+  "webOrigins": [
+    "https://desa-suma2.aduana.gob.bo",
+    "http://localhost:4200"
+  ],
   "attributes": {
     "pkce.code.challenge.method": "S256",
-    "post.logout.redirect.uris": "http://localhost:4200/*"
+    "post.logout.redirect.uris": "https://desa-suma2.aduana.gob.bo/suma-portal/*##http://localhost:4200/*"
   },
   "protocolMappers": [
     {
