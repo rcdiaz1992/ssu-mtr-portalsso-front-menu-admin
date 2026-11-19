@@ -7,7 +7,7 @@
   },
   "scripts": {
     "ng": "ng",
-    "postinstall": "node scripts/patch-http-proxy-deprecation.cjs",
+    "postinstall": "node -e \"const fs=require('fs');const p='scripts/patch-http-proxy-deprecation.cjs';if(fs.existsSync(p)) require('child_process').execFileSync(process.execPath,[p],{stdio:'inherit'});\"",
     "start": "node --disable-warning=DEP0060 ./node_modules/@angular/cli/bin/ng.js serve --port 4200",
     "build": "ng build --base-href /suma-portal/ --deploy-url /suma-portal/",
     "build:ci": "node scripts/build-ci.cjs",
