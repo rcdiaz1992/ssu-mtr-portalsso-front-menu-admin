@@ -1120,29 +1120,7 @@ html[data-portal-embed="1"] .module-frame {
   background: rgba(201, 162, 39, 0.55);
 }
 
-.home-board::after {
-  content: "";
-  position: absolute;
-  inset: auto -20% -30% 20%;
-  height: 55%;
-  background: radial-gradient(circle at 30% 30%, rgba(201, 162, 39, 0.28), transparent 55%);
-  filter: blur(12px);
-  animation: portal-pulse 6s ease-in-out infinite;
-  z-index: 0;
-  pointer-events: none;
-}
-
-@keyframes portal-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.9;
-    transform: scale(1.05);
-  }
-}
+/* Sin halo/sombra dorada inferior (.home-board::after eliminado) */
 
 .home-board > .tsparticles-bg {
   position: absolute !important;
@@ -1169,10 +1147,6 @@ html[data-portal-theme="claro"] .home-board {
     radial-gradient(720px 420px at 12% 8%, rgba(31, 122, 212, 0.12), transparent 58%),
     radial-gradient(560px 380px at 92% 82%, rgba(15, 157, 138, 0.1), transparent 55%),
     linear-gradient(165deg, #f8fbfe 0%, #eaf3fa 48%, #dceaf5 100%);
-}
-
-html[data-portal-theme="claro"] .home-board::after {
-  background: radial-gradient(circle at 30% 30%, rgba(31, 122, 212, 0.12), transparent 55%);
 }
 
 html[data-portal-theme="claro"] .home-board > .tsparticles-bg {
