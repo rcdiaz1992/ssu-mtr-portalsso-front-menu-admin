@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { SsoAuthService } from '../../services/sso-auth.service';
 import { SumaSessionService } from '../../services/suma-session.service';
 
 /**
- * Charter: captcha → REG_CHARTER → iframe en hub (banner + opción Charter).
- * No deja sesión Angular abierta (el token viaja en la URL del embed).
+ * Charter: captcha → REG_CHARTER → redirect absoluto a oceCharter del ambiente.
+ * No deja sesión Angular abierta (el token viaja en la URL).
  */
 @Component({
-  selector: 'app-login-charter-page',
-  templateUrl: './login-charter.page.html',
-  styleUrls: ['./login-charter.page.scss'],
+    selector: 'app-login-charter-page',
+    templateUrl: './login-charter.page.html',
+    styleUrls: ['./login-charter.page.scss'],
+    standalone: false
 })
 export class LoginCharterPage implements OnInit {
   loading = false;
@@ -26,8 +26,7 @@ export class LoginCharterPage implements OnInit {
   constructor(
     private fb: FormBuilder,
     private sso: SsoAuthService,
-    private session: SumaSessionService,
-    private router: Router
+    private session: SumaSessionService
   ) {}
 
   ngOnInit(): void {
@@ -61,12 +60,7 @@ export class LoginCharterPage implements OnInit {
             this.loading = false;
             // No persistir REG_CHARTER en el shell Angular (quedaba sesión abierta).
             this.session.clearLocal();
-            this.session.seedCharterEntryCookies();
-            const abs = this.charterAbsoluteUrl(res);
-            const embed = abs.replace(/^https?:\/\/[^/]+/i, '') || `/oce/oceCharter/${res.token}`;
-            void this.router.navigate(['/hub'], {
-              queryParams: { embed },
-            });
+            window.location.href = this.charterAbsoluteUrl(res);
           },
           error: (err) => {
             this.loading = false;

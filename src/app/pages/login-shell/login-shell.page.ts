@@ -1,55 +1,73 @@
-import { AfterViewInit, Component, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { SsoAuthService } from '../../services/sso-auth.service';
 import { ThemeService } from '../../services/theme.service';
 
-type BannerTab = 'firma' | 'soporte' | 'seguimiento';
 /** V2 = login nuevo · V1 = portal SUMA anterior (indexOce) en iframe. */
 type PortalEdition = 'v1' | 'v2';
 
 @Component({
-  selector: 'app-login-shell',
-  templateUrl: './login-shell.page.html',
-  styleUrls: ['./login-shell.page.scss'],
+    selector: 'app-login-shell',
+    templateUrl: './login-shell.page.html',
+    styleUrls: ['./login-shell.page.scss'],
+    standalone: false
 })
 export class LoginShellPage implements AfterViewInit, OnDestroy {
-  /** Tab del panel visual: firma | soporte | seguimiento. */
-  bannerTab: BannerTab = 'firma';
-  /** Registro / olvidé clave: pantalla completa (sin columna visual). */
-  fullBleed = false;
-  /** Edición del login: v2 (nuevo) por defecto. */
-  portalEdition: PortalEdition = 'v2';
-  /** indexOce del ambiente (hostIp). */
-  readonly legacyOceUrl: SafeResourceUrl;
+  @ViewChild('particlesHost') particlesHost?: ElementRef<HTMLElement>;
 
-  private readonly bannerTabs: BannerTab[] = ['firma', 'soporte', 'seguimiento'];
-  private readonly bannerRotateMs = 8500;
-  private bannerRotateTimer: ReturnType<typeof setInterval> | null = null;
+  fullBleed = false;
+  portalEdition: PortalEdition = 'v2';
+  readonly legacyOceUrl: SafeResourceUrl;
+  private mapTick = Date.now();
+
   private routeSub?: Subscription;
+  private themeSub?: Subscription;
+  private mapReplayTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     private themeSvc: ThemeService,
     private router: Router,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private sso: SsoAuthService
   ) {
-    const host = String(environment.hostIp || '').replace(/\/$/, '');
-    const raw = host ? `${host}/sso/indexOce.html` : '/sso/indexOce.html';
-    this.legacyOceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(raw);
+    this.legacyOceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
+      this.sso.legacyIndexOceUrl()
+    );
     this.updateBleed(this.router.url);
     this.routeSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => this.updateBleed(e.urlAfterRedirects || e.url));
+    this.themeSub = this.themeSvc.changes$.subscribe(() => {
+      if (this.portalEdition !== 'v2') return;
+      queueMicrotask(() => void this.mountEffects());
+      setTimeout(() => void this.mountEffects(), 160);
+    });
+  }
+
+  /** Un solo Bolivia con stroke animation (reinicio periódico). */
+  get boliviaSvgSrc(): string {
+    return `assets/img/bolivia-departments-outline.svg?v=stroke&t=${this.mapTick}`;
+  }
+
+  /** Acento Aduana: oro logo en nocturno · azul institucional en claro. */
+  get particleColor(): string {
+    return this.theme === 'oscuro' ? '#c5a04d' : '#1357a6';
+  }
+
+  get particleLink(): string {
+    return this.theme === 'oscuro' ? '#939598' : '#1f7ad4';
   }
 
   setPortalEdition(edition: PortalEdition): void {
     if (this.portalEdition === edition) return;
     this.portalEdition = edition;
     if (edition === 'v1') {
-      this.stopBannerRotate();
+      this.stopMapReplay();
     } else {
       queueMicrotask(() => void this.mountEffects());
+      setTimeout(() => void this.mountEffects(), 200);
     }
   }
 
@@ -61,24 +79,30 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     this.themeSvc.toggle();
   }
 
-  setBannerTab(tab: BannerTab): void {
-    if (this.bannerTab === tab) {
-      this.replayBannerSvg();
-      this.startBannerRotate();
-      return;
-    }
-    this.bannerTab = tab;
-    queueMicrotask(() => this.replayBannerSvg());
-    this.startBannerRotate();
-  }
-
   ngAfterViewInit(): void {
-    queueMicrotask(() => this.mountEffects());
+    queueMicrotask(() => void this.mountEffects());
+    setTimeout(() => void this.mountEffects(), 120);
+    setTimeout(() => void this.mountEffects(), 400);
   }
 
   ngOnDestroy(): void {
-    this.stopBannerRotate();
+    this.stopMapReplay();
     this.routeSub?.unsubscribe();
+    this.themeSub?.unsubscribe();
+  }
+
+  private startMapReplay(): void {
+    this.stopMapReplay();
+    this.mapReplayTimer = setInterval(() => {
+      this.mapTick = Date.now();
+    }, 8500);
+  }
+
+  private stopMapReplay(): void {
+    if (this.mapReplayTimer) {
+      clearInterval(this.mapReplayTimer);
+      this.mapReplayTimer = null;
+    }
   }
 
   private updateBleed(url: string): void {
@@ -94,72 +118,27 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
   }
 
   private async mountEffects(): Promise<void> {
-    if (this.portalEdition === 'v1') {
-      this.stopBannerRotate();
-      return;
-    }
-    this.replayBannerSvg();
-    if (this.fullBleed) {
-      this.stopBannerRotate();
-    } else {
-      this.startBannerRotate();
-    }
+    if (this.portalEdition === 'v1') return;
+    this.startMapReplay();
+    const host =
+      this.particlesHost?.nativeElement ||
+      document.querySelector<HTMLElement>('.auth-shell--centered .auth-stage-bg');
+    if (!host) return;
+
     try {
-      const hosts = Array.from(
-        document.querySelectorAll<HTMLElement & { __particles?: { destroy?: () => void } }>(
-          '.auth-shell [data-particles]'
-        )
-      );
-      for (const host of hosts) {
-        try {
-          host.__particles?.destroy?.();
-        } catch {
-          /* ignore */
-        }
-        delete host.__particles;
-        host.querySelectorAll(':scope > .tsparticles-bg').forEach((n) => n.remove());
+      const api = window.ParticlesBg;
+      if (!api?.mount) return;
+      const prev = host as HTMLElement & { __particles?: { destroy?: () => void } };
+      try {
+        prev.__particles?.destroy?.();
+      } catch {
+        /* ignore */
       }
-      if (window.ParticlesBg?.autoMount) {
-        await window.ParticlesBg.autoMount();
-      } else {
-        for (const el of hosts) {
-          void window.ParticlesBg?.mount?.(el);
-        }
-      }
+      delete prev.__particles;
+      host.querySelectorAll(':scope > .tsparticles-bg').forEach((n) => n.remove());
+      await api.mount(host);
     } catch (e) {
       console.warn('[login-shell] particles', e);
     }
-  }
-
-  private startBannerRotate(): void {
-    this.stopBannerRotate();
-    if (this.fullBleed || this.portalEdition === 'v1') return;
-    this.bannerRotateTimer = setInterval(() => this.advanceBannerTab(), this.bannerRotateMs);
-  }
-
-  private stopBannerRotate(): void {
-    if (this.bannerRotateTimer) {
-      clearInterval(this.bannerRotateTimer);
-      this.bannerRotateTimer = null;
-    }
-  }
-
-  private advanceBannerTab(): void {
-    const i = this.bannerTabs.indexOf(this.bannerTab);
-    const next = this.bannerTabs[(i + 1) % this.bannerTabs.length];
-    this.bannerTab = next;
-    queueMicrotask(() => this.replayBannerSvg());
-  }
-
-  private replayBannerSvg(): void {
-    document
-      .querySelectorAll<HTMLObjectElement>(
-        'object.bolivia-svg, object.soporte-svg, object.seguimiento-svg'
-      )
-      .forEach((obj) => {
-        const base = (obj.getAttribute('data') || obj.data || '').split('?')[0];
-        if (!base) return;
-        obj.data = `${base}?t=${Date.now()}`;
-      });
   }
 }

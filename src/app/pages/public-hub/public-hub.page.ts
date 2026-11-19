@@ -17,6 +17,7 @@ import { SumaSessionService } from '../../services/suma-session.service';
 import { ThemeService } from '../../services/theme.service';
 import { LinkCryptoService } from '../../services/link-crypto.service';
 import { environment } from 'src/environments/environment';
+//import { PublicConsultasService } from 'src/app/services/public-consultas.service';
 
 declare const grecaptcha: {
   render: (el: HTMLElement, opts: Record<string, unknown>) => number;
@@ -70,9 +71,10 @@ export interface TramiteRow {
 const RECAPTCHA_SITE_KEY = '6Lf5f6QUAAAAAFQs34VIbewv201DpZxxwVXBIDnI';
 
 @Component({
-  selector: 'app-public-hub',
-  templateUrl: './public-hub.page.html',
-  styleUrls: ['./public-hub.page.scss'],
+    selector: 'app-public-hub',
+    templateUrl: './public-hub.page.html',
+    styleUrls: ['./public-hub.page.scss'],
+    standalone: false
 })
 export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   readonly menus = PUBLIC_OCE_MENU;
@@ -1009,11 +1011,7 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private normalizeOceHref(raw: string): string {
-    let href = String(raw || '').trim();
-    if (!href) return '';
-    href = href.replace(/^https?:\/\/[^/]+/i, '');
-    if (!href.startsWith('/')) href = `/${href}`;
-    return href;
+    return this.sso.toEmbedSrc(raw);
   }
 
   private withCacheBust(href: string): string {

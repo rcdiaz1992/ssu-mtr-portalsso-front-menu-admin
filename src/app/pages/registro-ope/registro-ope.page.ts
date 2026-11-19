@@ -39,9 +39,10 @@ const COPY: Record<OpeKind, OpeCopy> = {
 
 /** Alta de usuario 100% en este portal (API b-sso, sin indexLogin). */
 @Component({
-  selector: 'app-registro-ope-page',
-  templateUrl: './registro-ope.page.html',
-  styleUrls: ['./registro-ope.page.scss'],
+    selector: 'app-registro-ope-page',
+    templateUrl: './registro-ope.page.html',
+    styleUrls: ['./registro-ope.page.scss'],
+    standalone: false
 })
 export class RegistroOpePage implements OnInit {
   copy: OpeCopy = COPY.habituales;

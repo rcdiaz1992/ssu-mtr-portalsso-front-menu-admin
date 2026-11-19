@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "48c794c0-c349-4793-83b6-655fcf13a7b9",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/sequence-auth-formulario-20261116-102317/candidate.json",
+  "output": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/sequence-auth-formulario-20261116-102317/auth-formulario.html",
+  "specification": {
+    "sha256": "a6f4fb8c73a7388c6c49450a1a901fc285ae2f53b6564051075c24d3068afa74",
+    "bytes": 5148
+  },
+  "artifact": {
+    "sha256": "b7b6caf28d463e724f5932acb8ec664e103e5770277ff12debb1f647eb3743bb",
+    "bytes": 823854
+  }
+}

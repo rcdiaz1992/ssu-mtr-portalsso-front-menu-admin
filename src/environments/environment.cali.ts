@@ -7,10 +7,13 @@ export const environment = {
   ssoApi: 'https://suma-test.aduana.gob.bo/b-sso/rest',
   hostIp: 'https://suma-test.aduana.gob.bo',
   legacyPortalHome: 'https://suma-test.aduana.gob.bo/portal/index.html#/home',
+  linkCryptoKey: 'suma-portal-link-v1',
+  keycloakLogin: false,
+  keycloakSumaSession: 'ninguna',
   keycloak: {
     url: 'http://cali-login.aduana.gob.bo:8083',
     realm: 'login',
     clientId: 'angular-test',
   },
-  linkCryptoKey: 'suma-portal-link-v1',
 };
+

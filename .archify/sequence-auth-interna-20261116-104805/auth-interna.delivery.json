@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b4a418bc-3771-418e-8d0f-ef33dc4aeb44",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/sequence-auth-interna-20261116-104805/candidate.json",
+  "output": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/sequence-auth-interna-20261116-104805/auth-interna.html",
+  "specification": {
+    "sha256": "9a2788417e32858c143164311e69510eac678c6cfb3c018c73b9cbcbb9f9f2e0",
+    "bytes": 3985
+  },
+  "artifact": {
+    "sha256": "a76cb4c7e8ca1a023b3a6b33097e301d06cbb382a12c595cfe4086bf2a798262",
+    "bytes": 821753
+  }
+}

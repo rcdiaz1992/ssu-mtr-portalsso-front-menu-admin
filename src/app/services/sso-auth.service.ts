@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, delay, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
@@ -57,13 +57,12 @@ export interface SsoPortalSession {
  * Emisión / canje del token SUMA (b-sso).
  *
  * Estrategia del portal nuevo (híbrido, como SIAN residual):
- * - Identidad y Bearer: Keycloak (an-core / keycloak-js).
- * - Token de sesión SUMA: se mantiene (listener, menús y APIs legacy).
+ * - Token de sesión SUMA: listener, menús y APIs legacy.
  *
  * EXTERNO: usuario OCE corto.
  * INTERNO: usuario corto; backend resuelve @aduana.gob.bo.
  *
- * Mock local o POST {ssoApi}/autenticar-captcha/portal (o canje post-Keycloak).
+ * Mock local o POST {ssoApi}/autenticar-captcha/portal.
  */
 @Injectable({ providedIn: 'root' })
 export class SsoAuthService {
@@ -374,6 +373,82 @@ export class SsoAuthService {
   }
 
   /**
+   * Login con el tipo ya conocido (ingreso por el formulario con Keycloak, que da suma_tipo).
+   * EXTERNO repite la regla de operador de loginAuto: ip y, si el SSO pide el Registro de
+   * Operadores, OPE2 (que exige captcha).
+   */
+  loginAs(
+    nombreUsuario: string,
+    tipo: UserKind,
+    password: string,
+    captcha?: string,
+    captchaToken?: string
+  ): Observable<LoginResult> {
+    const attempt = (operador: string) =>
+      this.login({ nombreUsuario, password, tipo, captcha, captchaToken, operador });
+    if (tipo !== 'EXTERNO') {
+      return attempt('');
+    }
+    return attempt('ip').pipe(
+      catchError((err) => {
+        const msg = String(err?.message || err?.error?.result || '');
+        if (!/registro de operadores/i.test(msg)) {
+          return throwError(() => err);
+        }
+        if (!captchaToken) {
+          return throwError(() => new Error('Se requiere código de verificación'));
+        }
+        return attempt('OPE2');
+      })
+    );
+  }
+
+  /**
+   * Canje del ingreso con Keycloak por la sesión SUMA (contrato en docs/canje-keycloak/README.md).
+   * b-sso valida el access token (firma, iss, aud b-sso, azp) y crea la sesión igual que el login
+   * clásico, sin contraseña. EXTERNO repite la regla de operador de loginAuto: ip y, si el SSO
+   * pide el Registro de Operadores, OPE2.
+   */
+  exchangeKeycloakToken(accessToken: string, tipo: string): Observable<LoginResult> {
+    if (tipo !== 'EXTERNO') {
+      return this.exchangeOnce(accessToken, '');
+    }
+    return this.exchangeOnce(accessToken, 'ip').pipe(
+      catchError((err) =>
+        /registro de operadores/i.test(String(err?.message || ''))
+          ? this.exchangeOnce(accessToken, 'OPE2')
+          : throwError(() => err)
+      )
+    );
+  }
+
+  private exchangeOnce(accessToken: string, operador: string): Observable<LoginResult> {
+    const url =
+      `${environment.ssoApi}/keycloak/sesion/portal` +
+      (operador ? `?operador=${encodeURIComponent(operador)}` : '');
+    const headers = new HttpHeaders({ Authorization: `Bearer ${accessToken}` });
+    return this.http.post<any>(url, null, { headers }).pipe(
+      catchError((err: HttpErrorResponse) => {
+        const detail = typeof err?.error?.result === 'string' ? err.error.result : '';
+        return throwError(() => new Error(detail || `HTTP ${err?.status || 0}`));
+      }),
+      map((data) => {
+        const result = data?.result;
+        if (!data?.success || !result?.token) {
+          throw new Error(typeof result === 'string' ? result : 'Respuesta de canje inválida');
+        }
+        return {
+          token: String(result.token),
+          url: '/portal',
+          jwt: result.jwt || undefined,
+          tipo: result.tipo === 'INTERNO' ? 'INTERNO' : 'EXTERNO',
+          usuario: String(result.nombreUsuario || ''),
+        } as LoginResult;
+      })
+    );
+  }
+
+  /**
    * Menú del portal, el mismo que usa el SSO:
    * roles de la sesión → menus de modulo_role_menu → opciones con URL %ip.
    */
@@ -471,6 +546,10 @@ export class SsoAuthService {
   /**
    * El SSO deja %ip + ruta del módulo + opción + código + token + rol.
    * Igual que OCE/portal: en local hostIp vacío → mismo origen vía proxy.
+   *
+   * En DESA/CALI/PRE/PROD (hostIp seteado) NO se debe strippear el host:
+   * en desa-suma2 `/sso` es otra app y `/oce` 404; el SSO real está en hostIp
+   * (p.ej. suma-dev).
    */
   resolveMenuUrl(raw: string): string {
     const host = String((environment as { hostIp?: string }).hostIp ?? '').replace(/\/$/, '');
@@ -491,6 +570,46 @@ export class SsoAuthService {
     }
     url = this.fixLegacyModulePath(url);
     return host && !url.startsWith('http') ? host + url : url;
+  }
+
+  /**
+   * URL lista para iframe / navegación a legado (indexOce, OCE, portal).
+   * - local (hostIp ''): path relativo → proxy ng serve
+   * - ambiente con hostIp: absoluta al SSO de ese ambiente
+   */
+  toEmbedSrc(raw: string): string {
+    const host = String((environment as { hostIp?: string }).hostIp ?? '').replace(/\/$/, '');
+    let href = String(raw || '').trim();
+    if (!href) return '';
+
+    if (/^https?:\/\//i.test(href)) {
+      if (!host) {
+        try {
+          const u = new URL(href);
+          href = u.pathname + u.search + u.hash;
+        } catch {
+          return href;
+        }
+      } else {
+        // Re-apunta al host del ambiente si vino otro origen SUMA.
+        try {
+          const u = new URL(href);
+          href = `${host}${u.pathname}${u.search}${u.hash}`;
+        } catch {
+          return href;
+        }
+        return this.fixLegacyModulePath(href);
+      }
+    }
+
+    if (!href.startsWith('/')) href = `/${href}`;
+    href = this.fixLegacyModulePath(href);
+    return host ? `${host}${href}` : href;
+  }
+
+  /** indexOce del ambiente (V1 / contraste con SSO). */
+  legacyIndexOceUrl(): string {
+    return this.toEmbedSrc('/sso/indexOce.html');
   }
 
   /**

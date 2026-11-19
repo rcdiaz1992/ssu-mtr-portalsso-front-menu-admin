@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Ingreso formulario: Keycloak + b-sso",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/sequence-auth-formulario-20261116-102317/auth-formulario.html"
+  },
+  "participants": [
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "navegador"
+    },
+    {
+      "id": "login",
+      "type": "frontend",
+      "label": "LoginPage",
+      "sublabel": "/login"
+    },
+    {
+      "id": "kc-direct",
+      "type": "security",
+      "label": "KeycloakDirect",
+      "sublabel": "direct grant"
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "realm suma"
+    },
+    {
+      "id": "correo",
+      "type": "external",
+      "label": "Correo",
+      "sublabel": "OTP"
+    },
+    {
+      "id": "sso-auth",
+      "type": "frontend",
+      "label": "SsoAuth",
+      "sublabel": "cliente b-sso"
+    },
+    {
+      "id": "bsso",
+      "type": "backend",
+      "label": "b-sso",
+      "sublabel": "sesión SUMA"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 300,
+      "label": "1. Credenciales"
+    },
+    {
+      "from": 310,
+      "to": 520,
+      "label": "2. Código del correo"
+    },
+    {
+      "from": 540,
+      "to": 720,
+      "label": "3. Sesión SUMA"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "usuario",
+      "to": "login",
+      "y": 170,
+      "label": "usuario + contraseña",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "login",
+      "to": "kc-direct",
+      "y": 205,
+      "label": "submitCredentials",
+      "variant": "security",
+      "note": "modo formulario"
+    },
+    {
+      "id": "m3",
+      "from": "kc-direct",
+      "to": "keycloak",
+      "y": 255,
+      "label": "POST /token (password)",
+      "variant": "security"
+    },
+    {
+      "id": "m4",
+      "from": "keycloak",
+      "to": "correo",
+      "y": 285,
+      "label": "envía código",
+      "variant": "dashed"
+    },
+    {
+      "id": "m5",
+      "from": "keycloak",
+      "to": "kc-direct",
+      "y": 330,
+      "label": "401 email_otp_required",
+      "variant": "return",
+      "note": "masked_email + ttl"
+    },
+    {
+      "id": "m6",
+      "from": "correo",
+      "to": "usuario",
+      "y": 380,
+      "label": "correo con código",
+      "variant": "dashed"
+    },
+    {
+      "id": "m7",
+      "from": "usuario",
+      "to": "login",
+      "y": 415,
+      "label": "código OTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m8",
+      "from": "login",
+      "to": "kc-direct",
+      "y": 450,
+      "label": "verifyCode",
+      "variant": "security"
+    },
+    {
+      "id": "m9",
+      "from": "kc-direct",
+      "to": "keycloak",
+      "y": 480,
+      "label": "POST /token + email_otp",
+      "variant": "security"
+    },
+    {
+      "id": "m10",
+      "from": "keycloak",
+      "to": "kc-direct",
+      "y": 515,
+      "label": "tokens + claims",
+      "variant": "return",
+      "note": "suma_nombreUsuario / suma_tipo"
+    },
+    {
+      "id": "m11",
+      "from": "login",
+      "to": "sso-auth",
+      "y": 575,
+      "label": "loginAs",
+      "variant": "emphasis",
+      "note": "después del código"
+    },
+    {
+      "id": "m12",
+      "from": "sso-auth",
+      "to": "bsso",
+      "y": 620,
+      "label": "POST autenticar-captcha/portal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m13",
+      "from": "bsso",
+      "to": "sso-auth",
+      "y": 655,
+      "label": "TokenBean {token, jwt}",
+      "variant": "return"
+    },
+    {
+      "id": "m14",
+      "from": "login",
+      "to": "usuario",
+      "y": 690,
+      "label": "navega a /portal",
+      "variant": "return",
+      "note": "establish + menú"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "login",
+      "from": 165,
+      "to": 695,
+      "type": "frontend"
+    },
+    {
+      "participant": "kc-direct",
+      "from": 200,
+      "to": 525,
+      "type": "security"
+    },
+    {
+      "participant": "keycloak",
+      "from": 250,
+      "to": 525,
+      "type": "security"
+    },
+    {
+      "participant": "correo",
+      "from": 280,
+      "to": 390,
+      "type": "external"
+    },
+    {
+      "participant": "sso-auth",
+      "from": 570,
+      "to": 665,
+      "type": "frontend"
+    },
+    {
+      "participant": "bsso",
+      "from": 615,
+      "to": 665,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Orden deliberado",
+      "items": [
+        "b-sso se llama solo después del código: sin segundo factor no hay sesión SUMA",
+        "La misma contraseña sirve para Keycloak y para autenticar-captcha",
+        "Si b-sso pide captcha, se reintenta solo ese paso"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Seguridad",
+      "items": [
+        "El direct grant del realm exige sso-suma-email-otp-direct-grant",
+        "admin-cli también queda sujeto al código",
+        "El portal ve la contraseña (como el ingreso clásico); no hay SSO Keycloak entre apps"
+      ]
+    }
+  ]
+}

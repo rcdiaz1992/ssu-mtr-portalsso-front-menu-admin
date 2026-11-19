@@ -1,16 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { SsoAuthService } from '../../services/sso-auth.service';
 
 /**
  * Registro · No Habituales (indexOce): captcha → usuario/login/NP.
- * Entra a OCE embebido en el hub (banner), no con navegación full-page.
  */
 @Component({
-  selector: 'app-login-nh-page',
-  templateUrl: './login-nh.page.html',
-  styleUrls: ['./login-nh.page.scss'],
+    selector: 'app-login-nh-page',
+    templateUrl: './login-nh.page.html',
+    styleUrls: ['./login-nh.page.scss'],
+    standalone: false
 })
 export class LoginNhPage implements OnInit {
   loading = false;
@@ -24,8 +23,7 @@ export class LoginNhPage implements OnInit {
 
   constructor(
     private fb: FormBuilder,
-    private sso: SsoAuthService,
-    private router: Router
+    private sso: SsoAuthService
   ) {}
 
   ngOnInit(): void {
@@ -59,9 +57,7 @@ export class LoginNhPage implements OnInit {
             this.loading = false;
             document.cookie = 'tipoIngreso=2; path=/oce/oceImpExpNp/; SameSite=Lax';
             document.cookie = 'tipoIngreso=2; path=/oce/oceImpExpNp; SameSite=Lax';
-            const abs = this.sso.absoluteModuleUrl(res, '/oce/oceImpExpNp');
-            const embed = abs.replace(/^https?:\/\/[^/]+/i, '') || '/oce/oceImpExpNp';
-            void this.router.navigate(['/hub'], { queryParams: { embed } });
+            window.location.href = this.sso.absoluteModuleUrl(res, '/oce/oceImpExpNp');
           },
           error: (err) => {
             this.loading = false;
