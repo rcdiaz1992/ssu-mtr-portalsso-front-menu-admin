@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Autenticación del portal SUMA",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-auth-componentes-20261116-102317/auth-componentes.html"
+  },
+  "components": [
+    {
+      "id": "usuario",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "Navegador",
+      "pos": [40, 80],
+      "size": [120, 64]
+    },
+    {
+      "id": "login",
+      "type": "frontend",
+      "label": "LoginPage",
+      "sublabel": "/login · pasos",
+      "pos": [240, 80],
+      "size": [140, 64],
+      "tag": "credenciales → código"
+    },
+    {
+      "id": "kc-direct",
+      "type": "security",
+      "label": "KeycloakDirectLogin",
+      "sublabel": "direct grant",
+      "pos": [460, 80],
+      "size": [170, 64],
+      "tag": "email_otp"
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak",
+      "sublabel": "realm suma + SPI",
+      "pos": [720, 80],
+      "size": [160, 64],
+      "tag": "suma-portal-ux"
+    },
+    {
+      "id": "correo",
+      "type": "external",
+      "label": "Correo",
+      "sublabel": "código OTP",
+      "pos": [720, 250],
+      "size": [160, 64]
+    },
+    {
+      "id": "sso-auth",
+      "type": "frontend",
+      "label": "SsoAuthService",
+      "sublabel": "cliente b-sso",
+      "pos": [460, 250],
+      "size": [170, 64],
+      "tag": "loginAs"
+    },
+    {
+      "id": "session",
+      "type": "frontend",
+      "label": "SumaSession",
+      "sublabel": "token + cookies",
+      "pos": [240, 250],
+      "size": [140, 64]
+    },
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "PortalHome",
+      "sublabel": "/portal · menú",
+      "pos": [240, 420],
+      "size": [140, 64]
+    },
+    {
+      "id": "bsso",
+      "type": "backend",
+      "label": "b-sso",
+      "sublabel": "SSO SUMA",
+      "pos": [720, 420],
+      "size": [160, 64],
+      "tag": "sin cambios"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Portal Angular (navegador)",
+      "wraps": ["login", "kc-direct", "sso-auth", "session", "portal"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Keycloak realm suma",
+      "wraps": ["keycloak"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-login",
+      "from": "usuario",
+      "to": "login",
+      "label": "formulario",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login-kcd",
+      "from": "login",
+      "to": "kc-direct",
+      "label": "clave / código",
+      "variant": "security"
+    },
+    {
+      "id": "kcd-kc",
+      "from": "kc-direct",
+      "to": "keycloak",
+      "label": "POST /token",
+      "variant": "security"
+    },
+    {
+      "id": "kc-mail",
+      "from": "keycloak",
+      "to": "correo",
+      "label": "envía OTP",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "login-sso",
+      "from": "login",
+      "to": "sso-auth",
+      "label": "loginAs",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "sso-bsso",
+      "from": "sso-auth",
+      "to": "bsso",
+      "label": "autenticar-captcha",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login-session",
+      "from": "login",
+      "to": "session",
+      "label": "establish",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "session-portal",
+      "from": "session",
+      "to": "portal",
+      "label": "token SUMA",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "portal-menu",
+      "from": "portal",
+      "to": "bsso",
+      "label": "credentialPortal",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Modo activo (local)",
+      "items": [
+        "keycloakSumaSession = 'formulario': la contraseña se escribe una sola vez",
+        "Keycloak valida al usuario (SPI sso-suma) y envía el código al correo del usuario",
+        "Después, b-sso abre la sesión SUMA con autenticar-captcha (sin cambios en b-sso)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Dos credenciales",
+      "items": [
+        "Tokens de Keycloak: identidad y claims suma_nombreUsuario / suma_tipo",
+        "Token SUMA de b-sso: menú, roles, cookies y módulos legacy",
+        "El refresh token de Keycloak queda en memoria; Cerrar sesión también cierra Keycloak"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Otros modos",
+      "items": [
+        "'canje': redirección a Keycloak + POST keycloak/sesion/portal (endpoint aún no en b-sso)",
+        "'ninguna': solo identidad Keycloak, sin menú",
+        "Canales OPE2/OPE3/OPE8 siguen con el ingreso clásico"
+      ]
+    }
+  ]
+}

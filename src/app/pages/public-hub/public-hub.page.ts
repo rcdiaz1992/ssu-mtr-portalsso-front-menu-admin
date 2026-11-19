@@ -18,6 +18,7 @@ import { SumaSessionService } from '../../services/suma-session.service';
 import { ThemeService } from '../../services/theme.service';
 import { LinkCryptoService } from '../../services/link-crypto.service';
 import { environment } from 'src/environments/environment';
+//import { PublicConsultasService } from 'src/app/services/public-consultas.service';
 
 declare const grecaptcha: {
   render: (el: HTMLElement, opts: Record<string, unknown>) => number;

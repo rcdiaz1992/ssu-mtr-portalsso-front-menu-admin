@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Formulario: SPI + OTP + b-sso",
+    "locale": "es",
+    "quality_profile": "showcase",
+    "output": ".archify/sequence-auth-interna-20261116-104805/auth-interna.html"
+  },
+  "participants": [
+    { "id": "usuario", "type": "external", "label": "Usuario", "sublabel": "navegador" },
+    { "id": "portal", "type": "frontend", "label": "Portal", "sublabel": "Login + SsoAuth" },
+    { "id": "otp", "type": "security", "label": "OTP DG", "sublabel": "direct grant" },
+    { "id": "spi", "type": "security", "label": "SPI sso-suma", "sublabel": "federación" },
+    { "id": "correo", "type": "external", "label": "Correo", "sublabel": "OTP" },
+    { "id": "bsso", "type": "backend", "label": "b-sso", "sublabel": "sesión SUMA" }
+  ],
+  "segments": [
+    { "from": 150, "to": 330, "label": "1. Clave en Keycloak" },
+    { "from": 340, "to": 520, "label": "2. Código por correo" },
+    { "from": 530, "to": 680, "label": "3. Sesión SUMA" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "usuario", "to": "portal", "y": 170, "label": "usuario + contraseña", "variant": "emphasis" },
+    { "id": "m2", "from": "portal", "to": "otp", "y": 205, "label": "POST /token", "variant": "security", "note": "sin email_otp" },
+    { "id": "m3", "from": "otp", "to": "spi", "y": 250, "label": "Password → SPI", "variant": "security" },
+    { "id": "m4", "from": "spi", "to": "bsso", "y": 285, "label": "REST valida clave", "variant": "dashed", "note": "LEGACY_AUTENTICAR en dev" },
+    { "id": "m5", "from": "spi", "to": "otp", "y": 325, "label": "clave OK", "variant": "return" },
+    { "id": "m6", "from": "otp", "to": "correo", "y": 360, "label": "envía código", "variant": "dashed" },
+    { "id": "m7", "from": "otp", "to": "portal", "y": 395, "label": "401 email_otp_required", "variant": "return" },
+    { "id": "m8", "from": "correo", "to": "usuario", "y": 430, "label": "correo OTP", "variant": "dashed" },
+    { "id": "m9", "from": "usuario", "to": "portal", "y": 465, "label": "código", "variant": "emphasis" },
+    { "id": "m10", "from": "portal", "to": "otp", "y": 500, "label": "POST /token + email_otp", "variant": "security" },
+    { "id": "m11", "from": "otp", "to": "portal", "y": 535, "label": "tokens + suma_*", "variant": "return" },
+    { "id": "m12", "from": "portal", "to": "bsso", "y": 575, "label": "autenticar-captcha/portal", "variant": "emphasis", "note": "misma contraseña" },
+    { "id": "m13", "from": "bsso", "to": "portal", "y": 615, "label": "TokenBean", "variant": "return" },
+    { "id": "m14", "from": "portal", "to": "bsso", "y": 650, "label": "credentialPortal", "variant": "dashed" },
+    { "id": "m15", "from": "portal", "to": "usuario", "y": 685, "label": "menú y módulos", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "portal", "from": 165, "to": 690, "type": "frontend" },
+    { "participant": "otp", "from": 200, "to": 545, "type": "security" },
+    { "participant": "spi", "from": 245, "to": 335, "type": "security" },
+    { "participant": "correo", "from": 355, "to": 440, "type": "external" },
+    { "participant": "bsso", "from": 280, "to": 300, "type": "backend" },
+    { "participant": "bsso", "from": 570, "to": 665, "type": "backend" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Interno Keycloak",
+      "items": [
+        "SPI sso-suma valida la contraseña contra b-sso por REST (sin JDBC a SGA_AUTH)",
+        "OTP direct grant guarda solo el hash del código en memoria de Keycloak",
+        "Sin código no se emiten tokens ni se llama a autenticar-captcha"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Sin el pom del canje",
+      "items": [
+        "Este flujo no usa docs/canje-keycloak/referencia-java",
+        "Esa referencia sirve para un segundo camino: Bearer → loginFederado",
+        "Hoy el portal reutiliza autenticar-captcha con la contraseña ya verificada"
+      ]
+    }
+  ]
+}

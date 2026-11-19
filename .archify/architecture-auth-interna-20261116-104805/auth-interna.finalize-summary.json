@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/architecture-auth-interna-20261116-104805/candidate.json",
+    "sha256": "8553b16edff094eb81dc39f785e31fef3e33307dbf21a090a70f3813b155f2de",
+    "bytes": 6317
+  },
+  "artifact": {
+    "path": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/architecture-auth-interna-20261116-104805/auth-interna.html",
+    "sha256": "9e1fa6b1e7d0818c1a62de4fa189617f468ae32fcca3dabb8d1de620c2b07cb1",
+    "bytes": 838989
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/architecture-auth-interna-20261116-104805/auth-interna.finalize.json",
+    "summaryReceipt": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/architecture-auth-interna-20261116-104805/auth-interna.finalize-summary.json",
+    "browserCheckReceipt": "/home/rcondori/DEV/PROJECTS/SUMA/keycloak-sso-suma/suma-portal-ux-master/.archify/architecture-auth-interna-20261116-104805/auth-interna.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.1.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.2.0",
+    "severity": "normal",
+    "checkedAt": "2026-11-16T14:25:29.717Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.1.0 → 3.2.0. A previous check at 2026-11-16T14:25:29.717Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.2.0. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:70e210265c59f24dcbdf2a502ff671104b5454e7ee7d3554aecd86bad32384f5"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7234,
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 4,
+      "routesOverSuggestedBends": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "spi-kc",
+            "from": "spi",
+            "to": "keycloak",
+            "label": "usuario federado",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "right": {
+            "id": "otp-mail",
+            "from": "otp-dg",
+            "to": "correo",
+            "label": "envía código",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "point": [
+            784,
+            200
+          ]
+        },
+        {
+          "left": {
+            "id": "login-sso",
+            "from": "portal-login",
+            "to": "sso-auth",
+            "label": "loginAs",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "home-menu",
+            "from": "portal-home",
+            "to": "bsso",
+            "label": "credentialPortal",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "point": [
+            475,
+            226
+          ]
+        },
+        {
+          "left": {
+            "id": "login-sso",
+            "from": "portal-login",
+            "to": "sso-auth",
+            "label": "loginAs",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "portal-kcs",
+            "from": "portal-login",
+            "to": "kc-session",
+            "label": "modo canje",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            282,
+            200
+          ],
+          "sharedNode": "portal-login"
+        },
+        {
+          "left": {
+            "id": "home-menu",
+            "from": "portal-home",
+            "to": "bsso",
+            "label": "credentialPortal",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "portal-kcs",
+            "from": "portal-login",
+            "to": "kc-session",
+            "label": "modo canje",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            275,
+            246.93333333333334
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "home-menu",
+            "from": "portal-home",
+            "to": "bsso",
+            "label": "credentialPortal",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 3,
+          "stretch": 1.134,
+          "directCorridorBlockers": [
+            {
+              "id": "sso-auth",
+              "label": "SsoAuthService",
+              "box": [
+                400,
+                250,
+                150,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "kcs-canje",
+            "from": "kc-session",
+            "to": "canje-ref",
+            "label": "Bearer access token",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1.318
+        },
+        {
+          "relationship": {
+            "id": "portal-kcs",
+            "from": "portal-login",
+            "to": "kc-session",
+            "label": "modo canje",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "bends": 4,
+          "stretch": 1.339
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "spi → keycloak crosses otp-dg → correo: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "portal-login → sso-auth crosses portal-home → bsso: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "portal-login → sso-auth and portal-login → kc-session cross next to portal-login: move node sso-auth or kc-session so the two reach portal-login from different sides (for example one level with it, one directly above or below it).",
+      "portal-home → bsso crosses portal-login → kc-session: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "kc-session → canje-ref needs 3 bends: move node kc-session or canje-ref so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "portal-login → kc-session needs 4 bends: move node portal-login or kc-session so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

@@ -84,7 +84,7 @@ export const PUBLIC_OCE_MENU: PublicMenuNode[] = [
           {
             id: 'imp-oca',
             titulo: 'Empresas de transporte extranjeras con permiso ocasional',
-            descripcion: 'Portal OCA · Salida / Ingreso / Porteo',
+            descripcion: 'Manifiestos y documentos de embarque',
             opciones: [],
             action: { kind: 'panel', panel: 'imp-oca' },
           },
@@ -147,7 +147,7 @@ export const PUBLIC_OCE_MENU: PublicMenuNode[] = [
           {
             id: 'exp-oca',
             titulo: 'Empresas de transporte extranjeras con permiso ocasional',
-            descripcion: 'Portal OCA · Salida / Ingreso / Porteo',
+            descripcion: 'Manifiestos y documentos de embarque',
             opciones: [],
             action: { kind: 'panel', panel: 'exp-oca' },
           },

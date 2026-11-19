@@ -79,9 +79,9 @@ html[data-portal-theme="claro"] {
 
 .shell > .suma-banner-slot {
   grid-area: banner;
-  min-height: 168px;
-  height: 168px;
-  max-height: 180px;
+  min-height: 250px;
+  height: 250px;
+  max-height: 280px;
   overflow: hidden;
   z-index: 2;
 }
@@ -437,106 +437,6 @@ html[data-portal-theme="claro"] {
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.side-collapse-btn,
-.side-expand-top {
-  flex-shrink: 0;
-  width: 2.1rem;
-  height: 2.1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 10px;
-  background: rgba(7, 26, 46, 0.45);
-  color: inherit;
-  cursor: pointer;
-  padding: 0;
-}
-
-.side-collapse-btn:hover,
-.side-expand-top:hover {
-  background: rgba(201, 162, 39, 0.18);
-  border-color: rgba(201, 162, 39, 0.45);
-}
-
-.side-expand-top {
-  border-color: var(--ux-line, rgba(255, 255, 255, 0.18));
-  background: var(--ux-panel, rgba(7, 26, 46, 0.45));
-}
-
-.side-back-icon {
-  display: none;
-}
-
-/* Lateral retraído (rail de iconos) */
-.shell.side-collapsed {
-  --side: 76px;
-}
-
-.shell.side-collapsed .shell-side {
-  padding-left: 0.45rem;
-  padding-right: 0.45rem;
-}
-
-.shell.side-collapsed .side-brand {
-  flex-direction: column;
-  gap: 0.45rem;
-  padding-bottom: 0.55rem;
-}
-
-.shell.side-collapsed .side-brand-text,
-.shell.side-collapsed .nav-search,
-.shell.side-collapsed .nav-label,
-.shell.side-collapsed .side-foot,
-.shell.side-collapsed .side-back-text,
-.shell.side-collapsed .fav-btn,
-.shell.side-collapsed .nav-group > summary::after {
-  display: none;
-}
-
-.shell.side-collapsed .nav-group > summary {
-  justify-content: center;
-  padding: 0.65rem 0.35rem;
-}
-
-.shell.side-collapsed .nav-children {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.shell.side-collapsed .side-back-icon {
-  display: inline-flex;
-}
-
-.shell.side-collapsed .side-back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.55rem;
-  min-height: 2.4rem;
-}
-
-.shell.side-collapsed .nav-link {
-  justify-content: center;
-  padding: 0.65rem 0.35rem;
-}
-
-.shell.side-collapsed .icon-dot {
-  margin: 0;
-}
-
-.shell.side-collapsed .side-collapse-btn {
-  width: 100%;
-}
-
-.shell.side-collapsed .nav-row {
-  justify-content: center;
-}
-
-.shell.side-collapsed .section-note {
-  display: none;
-}
-
 .side-brand .brand-mark {
   width: 38px;
   height: 38px;
@@ -581,24 +481,9 @@ html[data-portal-theme="claro"] {
   gap: 0.2rem;
   flex: 1 1 auto;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(201, 162, 39, 0.4) transparent;
   align-content: start;
-}
-
-.side-nav::-webkit-scrollbar {
-  width: 6px;
-}
-
-.side-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.side-nav::-webkit-scrollbar-thumb {
-  background: rgba(201, 162, 39, 0.35);
-  border-radius: 6px;
 }
 
 .nav-link,
@@ -694,29 +579,9 @@ html[data-portal-theme="claro"] {
 }
 
 html[data-portal-view="home"] .shell-main,
-html[data-portal-view="section"] .shell-main,
-.shell[data-view="home"] .shell-main,
-.shell[data-view="section"] .shell-main {
+html[data-portal-view="section"] .shell-main {
   max-width: none;
   padding: 0;
-  background: transparent;
-  /* Evita doble barra: el scroll vive en .home-board */
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-/* Módulo/formulario: ancho completo del área main (sin max-width que deja la barra al medio) */
-html[data-portal-view="module"] .shell-main,
-.shell[data-view="module"] .shell-main {
-  max-width: none;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
   background: transparent;
 }
 
@@ -961,13 +826,11 @@ html[data-portal-view="module"] .shell-main,
 
 /* Inicio = solo cubos (sin lateral). Sección/módulo = mini menú lateral. */
 html[data-portal-view="home"] .shell,
-.shell[data-view="home"] ,
 html[data-portal-embed="1"] .shell {
   grid-template-columns: 0 1fr;
 }
 
 html[data-portal-view="home"] .shell-side,
-.shell[data-view="home"] .shell-side,
 html[data-portal-embed="1"] .shell-side {
   display: none;
 }
@@ -1086,8 +949,10 @@ html[data-portal-embed="1"] .module-frame {
   --cube-glow: var(--ux-glow);
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   margin: 0;
   padding: 1.25rem clamp(1rem, 2.8vw, 2rem) 2.25rem;
+  min-height: 100%;
   box-sizing: border-box;
   flex: 1 1 auto;
   min-height: 0;
@@ -1101,23 +966,6 @@ html[data-portal-embed="1"] .module-frame {
     radial-gradient(520px 360px at 88% 78%, rgba(18, 28, 40, 0.85), transparent 55%),
     linear-gradient(160deg, #0a0e14, #10161e 55%, #121820);
   color: var(--cube-ink);
-}
-
-.home-board::-webkit-scrollbar {
-  width: 8px;
-}
-
-.home-board::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.home-board::-webkit-scrollbar-thumb {
-  background: rgba(201, 162, 39, 0.35);
-  border-radius: 8px;
-}
-
-.home-board::-webkit-scrollbar-thumb:hover {
-  background: rgba(201, 162, 39, 0.55);
 }
 
 .home-board::after {
@@ -2488,9 +2336,9 @@ button.hub-card {
   }
 
   .shell > .suma-banner-slot {
-    min-height: 132px;
-    height: 132px;
-    max-height: 140px;
+    min-height: 160px;
+    height: 160px;
+    max-height: 180px;
   }
 
   .shell-top {

@@ -227,7 +227,6 @@
 .suma-banner-aduana-logo__img {
   display: block;
   width: clamp(240px, 30vw, 400px);
-  max-height: 148px;
   height: auto;
   object-fit: contain;
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
@@ -305,9 +304,9 @@ html[data-portal-theme="oscuro"] .suma-banner-slot > .suma-banner-aduana-logo .s
   overflow: hidden !important;
   isolation: isolate;
   /* Altura propia: logo/mapa/particles viven en absolute y si no, el slot colapsa a 0 */
-  min-height: 168px;
-  height: 168px;
-  max-height: 180px;
+  min-height: 250px;
+  height: 250px;
+  max-height: 280px;
   z-index: 3;
   /* Oscuro (default): carbón institucional — sin halo dorado */
   background: linear-gradient(115deg, #0a0e14 0%, #121820 48%, #161d27 100%);
@@ -340,15 +339,15 @@ html[data-portal-theme="claro"] .suma-banner-wordmark {
 .suma-banner-slot [data-suma-banner],
 .suma-banner-slot .suma-hps {
   overflow: hidden !important;
-  max-height: 180px;
-  min-height: 168px;
-  height: 168px;
+  max-height: 280px;
+  min-height: 250px;
+  height: 250px;
 }
 
 .suma-hps--compact {
-  min-height: 168px;
-  max-height: 180px;
-  height: 168px;
+  min-height: 250px;
+  max-height: 280px;
+  height: 250px;
 }
 
 .suma-banner-slot > .tsparticles-bg,
@@ -384,7 +383,7 @@ html[data-portal-theme="claro"] .suma-banner-wordmark {
   }
 
   .suma-banner-slot > .suma-banner-brand--shell .suma-banner-title {
-    font-size: clamp(1.7rem, 7vw, 2.5rem);
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
     letter-spacing: 0.08em;
   }
 
