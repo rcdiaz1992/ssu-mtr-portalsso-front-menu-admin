@@ -9,37 +9,44 @@
     data-particles
     data-density="0.85"
     data-speed="1"
-    data-color="#c9a227"
-    data-link="#d4af37"
+    [attr.data-color]="theme === 'oscuro' ? '#d4af37' : '#1357a6'"
+    [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
     >
     <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
       <span class="suma-banner-eyebrow">Aduana Nacional</span>
-      <h1 class="suma-banner-title">SUMA</h1>
+      <h1 class="suma-banner-title">
+        <span class="visually-hidden">SUMA</span>
+        <img
+          class="suma-banner-wordmark"
+          [src]="sumaBannerSvgSrc"
+          alt=""
+          width="420"
+          height="105"
+          draggable="false"
+          aria-hidden="true"
+        />
+      </h1>
       <p class="suma-banner-sub">Sistema Único de Modernización Aduanera</p>
     </div>
     <div class="bolivia-map-frame bolivia-map-frame--portal" aria-hidden="true">
-      <object
+      <img
         class="bolivia-svg"
-        data="assets/img/bolivia-departments-outline.svg?v=1"
-        type="image/svg+xml"
-        tabindex="-1"
-      ></object>
+        [src]="boliviaBannerSvgSrc"
+        alt=""
+        width="170"
+        height="140"
+        draggable="false"
+      />
     </div>
     <div class="suma-banner-aduana-logo" aria-label="Aduana Nacional">
       <img
-        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--color"
-        src="assets/img/logo-aduana-color.png"
+        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--banner"
+        src="assets/img/logo-aduana-banner.png"
         alt="Aduana Nacional"
-        width="220"
-        height="74"
-        />
-      <img
-        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--blanco"
-        src="assets/img/logo-aduana-blanco.png"
-        alt="Aduana Nacional"
-        width="220"
-        height="89"
-        />
+        width="368"
+        height="84"
+        draggable="false"
+      />
     </div>
   </div>
 
@@ -165,7 +172,7 @@
       }
       @if (!activeSection && !activeLeaf && !moduleUrl) {
         <div class="crumb crumb--home">
-          Acceso público SUMA
+          Acceso a operadores · Acceso público
         </div>
       }
     </div>
@@ -210,7 +217,7 @@
       </div>
     }
 
-    <!-- HOME: 4 cubos -->
+    <!-- HOME: Acceso a operadores + Acceso público -->
     @if (!moduleUrl && portalView === 'home') {
       <div
         class="home-board"
@@ -222,118 +229,171 @@
         >
         <div class="page-head home-head">
           <div>
-            <h1>Portal público SUMA</h1>
+            <h1>Portal SUMA</h1>
             <p>
-              Registro de operadores, operaciones no habituales, consultas públicas y utilitarios —
-              mismo acceso que el SSO indexOce.
+              Acceso a operadores (registro y operaciones) y acceso público (consultas y utilitarios).
             </p>
           </div>
-          <label class="nav-search home-search">
-            <input type="search" placeholder="Buscar…" [(ngModel)]="homeFilter" />
+        </div>
+        <div class="home-toolbar">
+          <label class="search search--home">
+            <input
+              type="search"
+              placeholder="Buscar opción, sección o descripción…"
+              [(ngModel)]="homeFilter"
+            />
+            <span class="search-ico" aria-hidden="true">⌕</span>
           </label>
         </div>
-        <section class="cube-board" aria-label="Menú principal">
-          @for (item of rootCubes(); track item) {
-            <article
-              class="cube"
-              [class.is-open]="expandedCubeId === item.id"
-              [class.has-options]="hasChildren(item)"
-              >
-              <div class="cube-main">
-                <button type="button" class="cube-hit" (click)="enterFromHome(item)">
-                  <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
+        @if (homeFilter.trim() && searchHits().length) {
+          <section class="search-hits" aria-label="Resultados">
+            <h2>Resultados</h2>
+            <div class="cube-list">
+              @for (hit of searchHits(); track hit.node.id) {
+                <button type="button" class="cube-row" (click)="openFromSearch(hit.node)">
+                  <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(hit.node)"></i></span>
                   <span class="cube-body">
-                    <strong>{{ item.titulo }}</strong>
-                    <small>{{
-                      item.descripcion ||
-                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
-                    }}</small>
+                    <strong>{{ hit.node.titulo }}</strong>
+                    <small>{{ hit.path }}{{ hit.node.descripcion ? ' · ' + hit.node.descripcion : '' }}</small>
                   </span>
                 </button>
-                @if (hasChildren(item)) {
-                  <button
-                    type="button"
-                    class="cube-chevron"
-                    [class.is-open]="expandedCubeId === item.id"
-                    [attr.aria-expanded]="expandedCubeId === item.id"
-                    (click)="toggleCubeOptions(item, $event)"
+              }
+            </div>
+          </section>
+        }
+        @if (homeFilter.trim() && !searchHits().length) {
+          <p class="home-note">Sin resultados para “{{ homeFilter.trim() }}”.</p>
+        }
+        @for (group of homeGroups(); track group.id) {
+          <section class="home-access-group" [attr.aria-label]="group.titulo">
+            <h2 class="home-access-title">{{ group.titulo }}</h2>
+            <div class="cube-board cube-board--pair cube-board--v2style">
+              @for (item of group.items; track item) {
+                <article
+                  class="cube cube--v2style"
+                  [class.is-open]="expandedCubeId === item.id"
+                  [class.has-options]="hasChildren(item)"
+                  [style.--c]="cubeColor(item.id)"
+                  >
+                  <svg
+                    class="v2-circ"
+                    viewBox="0 0 118 120"
+                    preserveAspectRatio="xMinYMid slice"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    aria-hidden="true"
                     >
-                    <i class="ti ti-chevron-down" aria-hidden="true"></i>
-                  </button>
-                }
-              </div>
-              @if (expandedCubeId === item.id && hasChildren(item)) {
-                <div class="cube-mini">
-                  @for (child of item.opciones; track child) {
-                    <!-- Nivel 2 con hijos → muestra también nivel 3 -->
-                    @if (hasChildren(child)) {
-                      <div class="cube-mini-group">
-                        <button
-                          type="button"
-                          class="cube-mini-item cube-mini-item--group"
-                          (click)="toggleSubCubeOptions(child, $event)"
-                          >
-                          <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                            ><i [class]="iconOf(child)"></i
-                          ></span>
-                          <span class="cube-body">
-                            <strong>{{ child.titulo }}</strong>
-                            <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
-                          </span>
-                          <i
-                            class="ti cube-mini-go"
-                            [class.ti-chevron-down]="expandedSubCubeId === child.id"
-                            [class.ti-chevron-right]="expandedSubCubeId !== child.id"
-                            aria-hidden="true"
-                          ></i>
-                        </button>
-                        @if (expandedSubCubeId === child.id) {
-                          <div class="cube-mini-nested">
-                            @for (grand of child.opciones; track grand) {
-                              <button
-                                type="button"
-                                class="cube-mini-item cube-mini-item--leaf"
-                                (click)="onOptionClick(grand, child)"
-                                >
-                                <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                                  ><i [class]="iconOf(grand)"></i
-                                ></span>
-                                <span class="cube-body">
-                                  <strong>{{ grand.titulo }}</strong>
-                                  @if (grand.descripcion) {
-                                    <small>{{ grand.descripcion }}</small>
-                                  }
-                                </span>
-                              </button>
+                    <path
+                      d="M30 0v18l6 6M44 0v14M58 0v18l-6 6M0 34h12l6 6M0 60h14M0 86h12l6-6M30 120v-18l6-6M44 120v-14M58 120v-18l-6-6"
+                    />
+                    <g fill="currentColor" stroke="none">
+                      <circle class="v2-circ-node" cx="44" cy="15" r="2.2" />
+                      <circle class="v2-circ-node" cx="15" cy="60" r="2.2" />
+                      <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
+                    </g>
+                  </svg>
+                  <div class="cube-main">
+                    <button type="button" class="cube-hit" (click)="enterFromHome(item)">
+                      <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
+                      <span class="cube-body">
+                        <strong>{{ item.titulo }}</strong>
+                        <small>{{
+                          item.descripcion ||
+                          (hasChildren(item) ? 'Menú del portal' : 'Abrir')
+                        }}</small>
+                        <span class="cube-meta">{{
+                          hasChildren(item) ? cubeOptionsLabel(childCount(item)) : 'Abrir'
+                        }}</span>
+                      </span>
+                    </button>
+                    @if (hasChildren(item)) {
+                      <button
+                        type="button"
+                        class="cube-chevron"
+                        [class.is-open]="expandedCubeId === item.id"
+                        [attr.aria-expanded]="expandedCubeId === item.id"
+                        [attr.aria-label]="
+                          expandedCubeId === item.id ? 'Ocultar opciones' : 'Mostrar opciones'
+                        "
+                        (click)="toggleCubeOptions(item, $event)"
+                        >
+                        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                      </button>
+                    }
+                  </div>
+                  @if (expandedCubeId === item.id && hasChildren(item)) {
+                    <div class="cube-mini">
+                      @for (child of item.opciones; track child) {
+                        @if (hasChildren(child)) {
+                          <div class="cube-mini-group">
+                            <button
+                              type="button"
+                              class="cube-mini-item cube-mini-item--group"
+                              (click)="toggleSubCubeOptions(child, $event)"
+                              >
+                              <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                                ><i [class]="iconOf(child)"></i
+                              ></span>
+                              <span class="cube-body">
+                                <strong>{{ child.titulo }}</strong>
+                                <small>{{ child.descripcion || childCount(child) + ' opciones' }}</small>
+                              </span>
+                              <i
+                                class="ti cube-mini-go"
+                                [class.ti-chevron-down]="expandedSubCubeId === child.id"
+                                [class.ti-chevron-right]="expandedSubCubeId !== child.id"
+                                aria-hidden="true"
+                              ></i>
+                            </button>
+                            @if (expandedSubCubeId === child.id) {
+                              <div class="cube-mini-nested">
+                                @for (grand of child.opciones; track grand) {
+                                  <button
+                                    type="button"
+                                    class="cube-mini-item cube-mini-item--leaf"
+                                    (click)="onOptionClick(grand, child)"
+                                    >
+                                    <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                                      ><i [class]="iconOf(grand)"></i
+                                    ></span>
+                                    <span class="cube-body">
+                                      <strong>{{ grand.titulo }}</strong>
+                                      @if (grand.descripcion) {
+                                        <small>{{ grand.descripcion }}</small>
+                                      }
+                                    </span>
+                                  </button>
+                                }
+                              </div>
                             }
                           </div>
                         }
-                      </div>
-                    }
-                    <!-- Nivel 2 hoja (sin 3.er nivel) -->
-                    @if (!hasChildren(child)) {
-                      <button
-                        type="button"
-                        class="cube-mini-item"
-                        (click)="onOptionClick(child, item)"
-                        >
-                        <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                          ><i [class]="iconOf(child)"></i
-                        ></span>
-                        <span class="cube-body">
-                          <strong>{{ child.titulo }}</strong>
-                          @if (child.descripcion) {
-                            <small>{{ child.descripcion }}</small>
-                          }
-                        </span>
-                      </button>
-                    }
+                        @if (!hasChildren(child)) {
+                          <button
+                            type="button"
+                            class="cube-mini-item"
+                            (click)="onOptionClick(child, item)"
+                            >
+                            <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                              ><i [class]="iconOf(child)"></i
+                            ></span>
+                            <span class="cube-body">
+                              <strong>{{ child.titulo }}</strong>
+                              @if (child.descripcion) {
+                                <small>{{ child.descripcion }}</small>
+                              }
+                            </span>
+                          </button>
+                        }
+                      }
+                    </div>
                   }
-                </div>
+                </article>
               }
-            </article>
-          }
-        </section>
+            </div>
+          </section>
+        }
       </div>
     }
 
@@ -356,13 +416,35 @@
             ← Volver
           </button>
         </div>
-        <div class="cube-board" [class.cube-board--section]="showSide">
-          @for (item of sectionChildren(); track item) {
+        <div
+          class="cube-board cube-board--v2style"
+          [class.cube-board--section]="showSide"
+          >
+          @for (item of sectionChildren(); track item; let i = $index) {
             <article
-              class="cube"
+              class="cube cube--v2style"
               [class.is-open]="expandedCubeId === item.id"
               [class.has-options]="hasChildren(item)"
+              [style.--c]="cubeColor(i)"
               >
+              <svg
+                class="v2-circ"
+                viewBox="0 0 118 120"
+                preserveAspectRatio="xMinYMid slice"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                aria-hidden="true"
+                >
+                <path
+                  d="M30 0v18l6 6M44 0v14M58 0v18l-6 6M0 34h12l6 6M0 60h14M0 86h12l6-6M30 120v-18l6-6M44 120v-14M58 120v-18l-6-6"
+                />
+                <g fill="currentColor" stroke="none">
+                  <circle class="v2-circ-node" cx="44" cy="15" r="2.2" />
+                  <circle class="v2-circ-node" cx="15" cy="60" r="2.2" />
+                  <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
+                </g>
+              </svg>
               <div class="cube-main">
                 <button type="button" class="cube-hit" (click)="onCubeClick(item)">
                   <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
@@ -370,8 +452,11 @@
                     <strong>{{ item.titulo }}</strong>
                     <small>{{
                       item.descripcion ||
-                      (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir')
+                      (hasChildren(item) ? 'Menú del portal' : 'Abrir')
                     }}</small>
+                    <span class="cube-meta">{{
+                      hasChildren(item) ? cubeOptionsLabel(childCount(item)) : 'Abrir'
+                    }}</span>
                   </span>
                 </button>
                 @if (hasChildren(item)) {
@@ -379,6 +464,10 @@
                     type="button"
                     class="cube-chevron"
                     [class.is-open]="expandedCubeId === item.id"
+                    [attr.aria-expanded]="expandedCubeId === item.id"
+                    [attr.aria-label]="
+                      expandedCubeId === item.id ? 'Ocultar opciones' : 'Mostrar opciones'
+                    "
                     (click)="toggleCubeOptions(item, $event)"
                     >
                     <i class="ti ti-chevron-down" aria-hidden="true"></i>

@@ -1,0 +1,9 @@
+{
+  "_comment": "Ejemplo para copiar dentro de families[].menus[].options[] en menu-v2-catalog.json. No se carga en runtime.",
+  "id": "control:ejemplo:opcion",
+  "name": "Nombre visible en V2",
+  "orden": 99,
+  "ssoId": "12345",
+  "matchNames": ["Nombre en SSO", "Otro alias"],
+  "matchUrl": "/ruta-del-modulo"
+}

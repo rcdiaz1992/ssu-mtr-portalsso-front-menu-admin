@@ -24,7 +24,7 @@ const DOC = 'Documento + tipo · ingreso SSO';
 export const PUBLIC_OCE_MENU: PublicMenuNode[] = [
   {
     id: 'registro',
-    titulo: 'Registro nuevos operadores',
+    titulo: 'Registro de nuevos operadores',
     descripcion: 'Alta de operadores en el padrón SUMA',
     opciones: [
       {
@@ -66,8 +66,8 @@ export const PUBLIC_OCE_MENU: PublicMenuNode[] = [
   },
   {
     id: 'ops',
-    titulo: 'Operaciones no habituales',
-    descripcion: 'Importación y exportación simplificada',
+    titulo: 'Operaciones',
+    descripcion: 'Operaciones no habituales · importación y exportación',
     opciones: [
       {
         id: 'ops-imp',

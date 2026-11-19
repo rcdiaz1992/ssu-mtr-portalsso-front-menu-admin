@@ -9,37 +9,44 @@
     data-particles
     data-density="0.85"
     data-speed="1"
-    data-color="#c9a227"
-    data-link="#d4af37"
+    [attr.data-color]="theme === 'oscuro' ? '#d4af37' : '#1357a6'"
+    [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
     >
     <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
       <span class="suma-banner-eyebrow">Aduana Nacional</span>
-      <h1 class="suma-banner-title">SUMA</h1>
+      <h1 class="suma-banner-title">
+        <span class="visually-hidden">SUMA</span>
+        <img
+          class="suma-banner-wordmark"
+          [src]="sumaBannerSvgSrc"
+          alt=""
+          width="420"
+          height="105"
+          draggable="false"
+          aria-hidden="true"
+        />
+      </h1>
       <p class="suma-banner-sub">Sistema Único de Modernización Aduanera</p>
     </div>
     <div class="bolivia-map-frame bolivia-map-frame--portal" aria-hidden="true">
-      <object
+      <img
         class="bolivia-svg"
-        data="assets/img/bolivia-departments-outline.svg?v=1"
-        type="image/svg+xml"
-        tabindex="-1"
-      ></object>
+        [src]="boliviaBannerSvgSrc"
+        alt=""
+        width="170"
+        height="140"
+        draggable="false"
+      />
     </div>
     <div class="suma-banner-aduana-logo" aria-label="Aduana Nacional">
       <img
-        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--color"
-        src="assets/img/logo-aduana-color.png"
+        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--banner"
+        src="assets/img/logo-aduana-banner.png"
         alt="Aduana Nacional"
-        width="220"
-        height="74"
-        />
-      <img
-        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--blanco"
-        src="assets/img/logo-aduana-blanco.png"
-        alt="Aduana Nacional"
-        width="220"
-        height="89"
-        />
+        width="368"
+        height="84"
+        draggable="false"
+      />
     </div>
   </div>
 
@@ -69,11 +76,21 @@
       ></div>
       <div class="side-brand">
         <div class="brand-mark brand-mark--icon" aria-hidden="true">
-          <i [class]="activeSection ? iconOf(activeSection) : 'ti ti-layout-grid-filled'"></i>
+          @if (menuEdition === 'v2' && v2ActiveFamily) {
+            <i [class]="v2IconOf(v2ActiveFamily)"></i>
+          } @else {
+            <i [class]="activeSection ? iconOf(activeSection) : 'ti ti-layout-grid-filled'"></i>
+          }
         </div>
         <div class="side-brand-text">
-          <strong>{{ activeSection?.titulo || 'SUMA' }}</strong>
-          <small>Mini menú de la sección</small>
+          <strong>{{
+            menuEdition === 'v2' && v2ActiveFamily
+              ? v2ActiveFamily.name
+              : activeSection?.titulo || 'SUMA'
+          }}</strong>
+          <small>{{
+            menuEdition === 'v2' && v2ActiveFamily ? 'Menú del grupo' : 'Mini menú de la sección'
+          }}</small>
         </div>
         <button
           type="button"
@@ -109,13 +126,52 @@
         @if (error) {
           <p class="section-note" role="alert">{{ error }}</p>
         }
-        @for (item of sideMenu(); track item) {
-          <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: item }"></ng-container>
-        }
-        @if (!loading && !error && !sideMenu().length) {
-          <p class="section-note">
-            Esta sección no tiene opciones hijas.
-          </p>
+        @if (menuEdition === 'v2' && v2ActiveFamily) {
+          @for (card of v2SideMenus(); track card.id) {
+            <details class="nav-group" open>
+              <summary [attr.title]="card.name">
+                <span class="icon-dot icon-dot--ti"><i class="ti ti-folder"></i></span>
+                <span class="nav-label">{{ card.name }}</span>
+              </summary>
+              <div class="nav-children">
+                @for (opt of card.options; track opt.id) {
+                  @if (opt.node) {
+                    <div class="nav-row">
+                      <button
+                        type="button"
+                        class="nav-link"
+                        [class.active]="isActive(opt.node)"
+                        [attr.title]="opt.name"
+                        (click)="openV2Option(opt.node, v2ActiveFamily, $event)"
+                        >
+                        <span class="icon-dot icon-dot--ti"><i [class]="iconOf(opt.node)"></i></span>
+                        <span class="nav-label">{{ opt.name }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="fav-btn"
+                        [class.is-on]="isFavorite(opt.node)"
+                        (click)="toggleFavorite(opt.node, $event)"
+                        >★</button
+                        >
+                    </div>
+                  }
+                }
+              </div>
+            </details>
+          }
+          @if (!loading && !error && !v2SideMenus().length) {
+            <p class="section-note">Este grupo no tiene opciones visibles.</p>
+          }
+        } @else {
+          @for (item of sideMenu(); track item) {
+            <ng-container *ngTemplateOutlet="menuNode; context: { $implicit: item }"></ng-container>
+          }
+          @if (!loading && !error && !sideMenu().length) {
+            <p class="section-note">
+              Esta sección no tiene opciones hijas.
+            </p>
+          }
         }
       </nav>
       <ng-template #menuNode let-item>
@@ -301,13 +357,38 @@
           class="fav-strip"
           aria-label="Acceso rápido"
           [class.is-drop-target]="favDropActive"
+          [class.fav-strip--v2]="menuEdition === 'v2'"
+          [class.is-off]="menuEdition === 'v2' && !v2QuickAccessOn"
           (dragover)="onFavDragOver($event)"
           (dragleave)="onFavDragLeave($event)"
           (drop)="onFavDrop($event)"
           >
           <div class="fav-strip-head">
-            <h2>Acceso rápido</h2>
-            <span class="fav-hint">Hasta {{ favSlots }} · ★ o mantené y soltá aquí</span>
+            @if (menuEdition === 'v2') {
+              <span class="qa-star" aria-hidden="true">★</span>
+              <h2>Acceso rápido</h2>
+              <label class="qa-sw" title="Mostrar u ocultar el acceso rápido">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  [checked]="v2QuickAccessOn"
+                  (change)="toggleV2QuickAccess()"
+                  aria-label="Mostrar acceso rápido"
+                  />
+                <span></span>
+              </label>
+              <span class="qa-sp"></span>
+              <button
+                type="button"
+                class="qa-i"
+                title="Guarda aquí las opciones que más usas para abrirlas con un clic."
+                aria-label="Qué es el acceso rápido"
+                >i</button
+                >
+            } @else {
+              <h2>Acceso rápido</h2>
+              <span class="fav-hint">Hasta {{ favSlots }} · ★ o mantené y soltá aquí</span>
+            }
           </div>
           <div class="fav-grid">
             @for (fav of favoriteNodes(); track fav) {
@@ -332,35 +413,60 @@
                   (keydown.enter)="toggleFavorite(fav, $event)"
                   >★</span
                   >
-                </button>
-              }
-              @for (_ of emptyFavSlots(); track _) {
-                <div
-                  class="fav-slot is-empty"
-                  (dragover)="onFavDragOver($event)"
-                  (drop)="onFavDrop($event)"
-                  >
-                  <span class="fav-slot-star">★</span>
-                  <span>Soltá aquí</span>
-                </div>
-              }
-            </div>
-          </section>
+              </button>
+            }
+            @for (_ of emptyFavSlots(); track _) {
+              <div
+                class="fav-slot is-empty"
+                (dragover)="onFavDragOver($event)"
+                (drop)="onFavDrop($event)"
+                >
+                <span class="fav-slot-star">★</span>
+                <span>Soltá aquí</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <div class="home-toolbar">
           <label class="search search--home">
             <input type="search" placeholder="Buscar" [(ngModel)]="homeFilter" />
             <span class="search-ico" aria-hidden="true">⌕</span>
           </label>
-          @if (loading) {
-            <p class="home-note">Cargando menú del SSO…</p>
+          @if (showMenuEditionToggle) {
+            <div class="portal-edition-bar portal-edition-bar--menu" role="group" aria-label="Estructura del menú">
+              <button
+                type="button"
+                class="portal-edition-btn portal-edition-btn--round portal-edition-btn--v1"
+                [class.is-active]="menuEdition === 'v1'"
+                (click)="setMenuEdition('v1')"
+                title="Menú V1 · estructura actual"
+                >
+                <span class="portal-edition-tag">V1</span>
+              </button>
+              <button
+                type="button"
+                class="portal-edition-btn portal-edition-btn--round portal-edition-btn--v2"
+                [class.is-active]="menuEdition === 'v2'"
+                (click)="setMenuEdition('v2')"
+                title="Menú V2 · grupos del bosquejo"
+                >
+                <span class="portal-edition-tag">V2</span>
+              </button>
+            </div>
           }
-          @if (error) {
-            <p class="home-note is-error" role="alert">{{ error }}</p>
-          }
+        </div>
+
+        @if (loading) {
+          <p class="home-note">Cargando menú del SSO…</p>
+        }
+        @if (error) {
+          <p class="home-note is-error" role="alert">{{ error }}</p>
+        }
+
+        @if (menuEdition === 'v1') {
           @if (homeFilter.trim() && searchLeaves().length) {
-            <section
-              class="search-hits"
-              aria-label="Resultados"
-              >
+            <section class="search-hits" aria-label="Resultados">
               <h2>Resultados</h2>
               <div class="cube-list">
                 @for (leaf of searchLeaves(); track leaf) {
@@ -384,104 +490,277 @@
                       (click)="toggleFavorite(leaf, $event)"
                       >★</span
                       >
+                  </button>
+                }
+              </div>
+            </section>
+          }
+          <section class="cube-board cube-board--v2style" aria-label="Menú principal">
+            @for (item of rootCubes(); track item; let i = $index) {
+              <article
+                class="cube cube--v2style"
+                [class.is-open]="expandedCubeId === item.id"
+                [class.has-options]="hasChildren(item)"
+                [style.--c]="cubeColor(i)"
+                >
+                    <svg
+                      class="v2-circ"
+                      viewBox="0 0 118 120"
+                      preserveAspectRatio="xMinYMid slice"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      aria-hidden="true"
+                      >
+                      <path
+                        d="M30 0v18l6 6M44 0v14M58 0v18l-6 6M0 34h12l6 6M0 60h14M0 86h12l6-6M30 120v-18l6-6M44 120v-14M58 120v-18l-6-6"
+                      />
+                      <g fill="currentColor" stroke="none">
+                        <circle class="v2-circ-node" cx="44" cy="15" r="2.2" />
+                        <circle class="v2-circ-node" cx="15" cy="60" r="2.2" />
+                        <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
+                      </g>
+                    </svg>
+                <div
+                  class="cube-main"
+                  [attr.draggable]="canDragToFav(item)"
+                  (dragstart)="onFavDragStart(item, $event)"
+                  (dragend)="onFavDragEnd()"
+                  (touchstart)="onFavTouchStart(item, $event)"
+                  >
+                  <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                    <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
+                    <span class="cube-body">
+                      <strong>{{ item.titulo }}</strong>
+                      <small>{{
+                        item.descripcion ||
+                        (hasChildren(item) ? 'Menú del portal' : 'Abrir módulo')
+                      }}</small>
+                      <span class="cube-meta">{{
+                        hasChildren(item) ? cubeOptionsLabel(childCount(item)) : 'Módulo'
+                      }}</span>
+                    </span>
+                  </button>
+                  @if (hasChildren(item)) {
+                    <button
+                      type="button"
+                      class="cube-chevron"
+                      [class.is-open]="expandedCubeId === item.id"
+                      [attr.aria-expanded]="expandedCubeId === item.id"
+                      [attr.aria-label]="
+                        expandedCubeId === item.id ? 'Ocultar opciones' : 'Mostrar opciones'
+                      "
+                      (click)="toggleCubeOptions(item, $event)"
+                      >
+                      <i class="ti ti-chevron-down" aria-hidden="true"></i>
                     </button>
+                  }
+                  @if (!hasChildren(item)) {
+                    <span
+                      class="fav-btn"
+                      [class.is-on]="isFavorite(item)"
+                      (click)="toggleFavorite(item, $event)"
+                      >★</span
+                      >
                   }
                 </div>
-              </section>
-            }
-            <section class="cube-board" aria-label="Menú principal">
-              @for (item of rootCubes(); track item) {
-                <article
-                  class="cube"
-                  [class.is-open]="expandedCubeId === item.id"
-                  [class.has-options]="hasChildren(item)"
-                  >
-                  <div
-                    class="cube-main"
-                    [attr.draggable]="canDragToFav(item)"
-                    (dragstart)="onFavDragStart(item, $event)"
-                    (dragend)="onFavDragEnd()"
-                    (touchstart)="onFavTouchStart(item, $event)"
-                    >
-                    <button type="button" class="cube-hit" (click)="onCubeClick(item)">
-                      <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
-                      <span class="cube-body">
-                        <strong>{{ item.titulo }}</strong>
-                        <small>{{
-                          item.descripcion ||
-                          (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir módulo')
-                        }}</small>
-                      </span>
-                    </button>
-                    @if (hasChildren(item)) {
+                @if (expandedCubeId === item.id && hasChildren(item)) {
+                  <div class="cube-mini">
+                    @for (child of item.opciones; track child) {
                       <button
                         type="button"
-                        class="cube-chevron"
-                        [class.is-open]="expandedCubeId === item.id"
-                        [attr.aria-expanded]="expandedCubeId === item.id"
-                [attr.aria-label]="
-                  expandedCubeId === item.id ? 'Ocultar opciones' : 'Mostrar opciones'
-                "
-                        (click)="toggleCubeOptions(item, $event)"
+                        class="cube-mini-item"
+                        [attr.draggable]="canDragToFav(child)"
+                        (dragstart)="onFavDragStart(child, $event)"
+                        (dragend)="onFavDragEnd()"
+                        (touchstart)="onFavTouchStart(child, $event)"
+                        (click)="onOptionClick(child, item)"
                         >
-                        <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                        <span class="cube-icon cube-icon--sm" aria-hidden="true"
+                          ><i [class]="iconOf(child)"></i
+                        ></span>
+                        <span class="cube-body">
+                          <strong>{{ child.titulo }}</strong>
+                          @if (child.descripcion) {
+                            <small>{{ child.descripcion }}</small>
+                          }
+                        </span>
+                        @if (hasChildren(child)) {
+                          <i class="ti ti-chevron-right cube-mini-go" aria-hidden="true"></i>
+                        }
+                        @if (!hasChildren(child)) {
+                          <span
+                            class="fav-btn"
+                            [class.is-on]="isFavorite(child)"
+                            (click)="toggleFavorite(child, $event)"
+                            >★</span
+                            >
+                        }
                       </button>
                     }
-                    @if (!hasChildren(item)) {
-                      <span
-                        class="fav-btn"
-                        [class.is-on]="isFavorite(item)"
-                        (click)="toggleFavorite(item, $event)"
-                        >★</span
-                        >
-                      }
-                    </div>
-                    @if (expandedCubeId === item.id && hasChildren(item)) {
-                      <div class="cube-mini">
-                        @for (child of item.opciones; track child) {
-                          <button
-                            type="button"
-                            class="cube-mini-item"
-                            [attr.draggable]="canDragToFav(child)"
-                            (dragstart)="onFavDragStart(child, $event)"
-                            (dragend)="onFavDragEnd()"
-                            (touchstart)="onFavTouchStart(child, $event)"
-                            (click)="onOptionClick(child, item)"
-                            >
-                            <span class="cube-icon cube-icon--sm" aria-hidden="true"
-                              ><i [class]="iconOf(child)"></i
-                            ></span>
-                            <span class="cube-body">
-                              <strong>{{ child.titulo }}</strong>
-                              @if (child.descripcion) {
-                                <small>{{ child.descripcion }}</small>
-                              }
-                            </span>
-                            @if (hasChildren(child)) {
-                              <i
-                                class="ti ti-chevron-right cube-mini-go"
-                                aria-hidden="true"
-                              ></i>
-                            }
-                            @if (!hasChildren(child)) {
-                              <span
-                                class="fav-btn"
-                                [class.is-on]="isFavorite(child)"
-                                (click)="toggleFavorite(child, $event)"
-                                >★</span
-                                >
-                              }
-                            </button>
-                          }
-                        </div>
-                      }
-                    </article>
-                  }
-                </section>
-              </div>
+                  </div>
+                }
+              </article>
             }
+          </section>
+        }
 
-            <!-- SECCIÓN: cubos del 2.º nivel + mini menú ya en el lateral -->
+        @if (menuEdition === 'v2') {
+          @if (homeFilter.trim() && v2SearchHits().length) {
+            <section class="v2-hits" aria-label="Resultados V2">
+              <h2>Resultados</h2>
+              @for (hit of v2SearchHits(); track hit.node.id) {
+                <button
+                  type="button"
+                  class="v2-hit"
+                  [style.--c]="hit.color"
+                  [attr.draggable]="canDragToFav(hit.node)"
+                  (dragstart)="onFavDragStart(hit.node, $event)"
+                  (dragend)="onFavDragEnd()"
+                  (touchstart)="onFavTouchStart(hit.node, $event)"
+                  (click)="openV2Option(hit.node, null, $event)"
+                  >
+                  <span class="v2-hit-mini" aria-hidden="true"><i class="ti ti-search"></i></span>
+                  <span class="v2-hit-text">
+                    <strong>{{ hit.node.titulo }}</strong>
+                    <small>{{ hit.family }} · {{ hit.menu }}</small>
+                  </span>
+                  <span
+                    class="fav-btn"
+                    [class.is-on]="isFavorite(hit.node)"
+                    (click)="toggleFavorite(hit.node, $event)"
+                    >★</span
+                    >
+                </button>
+              }
+            </section>
+          }
+          @if (!homeFilter.trim()) {
+            <div
+              class="v2-scrim"
+              [class.is-on]="!!v2OpenFamilyId"
+              (click)="closeV2Panels()"
+              aria-hidden="true"
+            ></div>
+            <nav class="v2-chips" aria-label="Grupos de módulos">
+              @for (fam of menuV2Families; track fam.id) {
+                <div
+                  class="v2-navi"
+                  [class.is-open]="v2OpenFamilyId === fam.id"
+                  [style.--c]="fam.color"
+                  >
+                  <div
+                    class="v2-gchip"
+                    [class.is-expanded]="v2OpenFamilyId === fam.id"
+                    [attr.aria-expanded]="v2OpenFamilyId === fam.id"
+                    [style.--c]="fam.color"
+                    >
+                    <svg
+                      class="v2-circ"
+                      viewBox="0 0 118 120"
+                      preserveAspectRatio="xMinYMid slice"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                      aria-hidden="true"
+                      [style.color]="fam.color"
+                      >
+                      <path
+                        class="v2-circ-trace"
+                        d="M30 0v18l6 6M44 0v14M58 0v18l-6 6M0 34h12l6 6M0 60h14M0 86h12l6-6M30 120v-18l6-6M44 120v-14M58 120v-18l-6-6"
+                      />
+                      <g class="v2-circ-nodes" fill="currentColor" stroke="none">
+                        <circle class="v2-circ-node" cx="44" cy="15" r="2.2" />
+                        <circle class="v2-circ-node" cx="15" cy="60" r="2.2" />
+                        <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
+                      </g>
+                    </svg>
+                    <div class="v2-gchip-hit">
+                      <span class="v2-gchip-ic" aria-hidden="true"><i [class]="v2IconOf(fam)"></i></span>
+                      <span class="v2-gchip-tx">
+                        <span class="v2-gchip-nm">{{ fam.name }}</span>
+                        <span class="v2-gchip-ds">{{ fam.desc }}</span>
+                        <span class="v2-gchip-n">{{ v2MenuCountLabel(fam.menus.length) }}</span>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      class="v2-gchip-tg"
+                      [attr.aria-expanded]="v2OpenFamilyId === fam.id"
+                      [attr.aria-label]="v2OpenFamilyId === fam.id ? 'Ocultar menús' : 'Desplegar menús'"
+                      (click)="toggleV2Family(fam, $event)"
+                      >
+                      <i class="ti ti-chevron-down" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                  @if (v2OpenFamilyId === fam.id) {
+                    <div class="v2-dd" role="menu">
+                      <div class="v2-dd-h">
+                        <b>{{ fam.name }}</b>
+                        <button type="button" class="v2-dd-x" (click)="closeV2Panels()" aria-label="Cerrar"
+                          >×</button
+                          >
+                      </div>
+                      <div class="v2-dd-b">
+                        @for (card of fam.menus; track card.id) {
+                          <div class="v2-dd-r" [class.is-open]="v2OpenMenuId === card.id">
+                            <button
+                              type="button"
+                              class="v2-dd-m"
+                              role="menuitem"
+                              [attr.aria-expanded]="v2OpenMenuId === card.id"
+                              (click)="toggleV2Menu(card, $event)"
+                              >
+                              <span class="v2-dd-mi" aria-hidden="true"
+                                ><i class="ti ti-folder"></i
+                              ></span>
+                              <span class="v2-dd-t">{{ card.name }}</span>
+                              <span class="v2-dd-cnt">{{ card.available }}</span>
+                              <i class="ti ti-chevron-right v2-dd-chv" aria-hidden="true"></i>
+                            </button>
+                            @if (v2OpenMenuId === card.id) {
+                              <div class="v2-dd-sub">
+                                @for (opt of card.options; track opt.id) {
+                                  <button
+                                    type="button"
+                                    class="v2-sub-o"
+                                    [attr.draggable]="opt.node && canDragToFav(opt.node)"
+                                    (dragstart)="opt.node && onFavDragStart(opt.node, $event)"
+                                    (dragend)="onFavDragEnd()"
+                                    (touchstart)="opt.node && onFavTouchStart(opt.node, $event)"
+                                    (click)="openV2Option(opt.node)"
+                                    >
+                                    <span>{{ opt.name }}</span>
+                                    @if (opt.node) {
+                                      <span
+                                        class="fav-btn"
+                                        [class.is-on]="isFavorite(opt.node)"
+                                        (click)="toggleFavorite(opt.node, $event)"
+                                        >★</span
+                                        >
+                                    }
+                                    <i class="ti ti-chevron-right" aria-hidden="true"></i>
+                                  </button>
+                                }
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </nav>
+            @if (!menuV2Families.length && !loading) {
+              <p class="home-note">No hay módulos visibles para esta sesión.</p>
+            }
+          }
+        }
+      </div>
+    }
+
+            <!-- SECCIÓN: V1 cubos / V2 menús del grupo + mini menú lateral -->
             @if (portalView === 'section') {
               <div
                 class="home-board home-board--section"
@@ -493,18 +772,59 @@
                 >
                 <div class="page-head home-head">
                   <div>
-                    <h1>{{ activeSection?.titulo }}</h1>
-                    <p>{{ activeSection?.descripcion || 'Opciones de esta sección' }}</p>
+                    @if (menuEdition === 'v2' && v2ActiveFamily) {
+                      <h1>{{ v2ActiveFamily.name }}</h1>
+                      <p>{{ v2ActiveFamily.desc || 'Menús de este grupo' }}</p>
+                    } @else {
+                      <h1>{{ activeSection?.titulo }}</h1>
+                      <p>{{ activeSection?.descripcion || 'Opciones de esta sección' }}</p>
+                    }
                   </div>
                   <button type="button" class="btn-soft btn-soft--on-dark" (click)="goHome()">← Inicio</button>
                 </div>
-                <div class="cube-board cube-board--section">
-                  @for (item of sectionChildren(); track item) {
+
+                @if (menuEdition === 'v2' && v2ActiveFamily) {
+                  <div class="v2-side-only" [style.--c]="v2ActiveFamily.color">
+                    <div class="v2-side-only-card">
+                      <span class="v2-side-only-ic" aria-hidden="true"
+                        ><i [class]="v2IconOf(v2ActiveFamily)"></i
+                      ></span>
+                      <div>
+                        <strong>Usá el menú lateral</strong>
+                        <p>
+                          Las opciones de <b>{{ v2ActiveFamily.name }}</b> están en el
+                          mini menú de la izquierda.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                <div class="cube-board cube-board--section cube-board--v2style">
+                  @for (item of sectionChildren(); track item; let i = $index) {
                     <article
-                      class="cube"
+                      class="cube cube--v2style"
                       [class.is-open]="expandedCubeId === item.id"
                       [class.has-options]="hasChildren(item)"
+                      [style.--c]="cubeColor(i)"
                       >
+                      <svg
+                        class="v2-circ"
+                        viewBox="0 0 118 120"
+                        preserveAspectRatio="xMinYMid slice"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.4"
+                        aria-hidden="true"
+                        >
+                        <path
+                          d="M30 0v18l6 6M44 0v14M58 0v18l-6 6M0 34h12l6 6M0 60h14M0 86h12l6-6M30 120v-18l6-6M44 120v-14M58 120v-18l-6-6"
+                        />
+                        <g fill="currentColor" stroke="none">
+                          <circle class="v2-circ-node" cx="44" cy="15" r="2.2" />
+                          <circle class="v2-circ-node" cx="15" cy="60" r="2.2" />
+                          <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
+                        </g>
+                      </svg>
                       <div
                         class="cube-main"
                         [attr.draggable]="canDragToFav(item)"
@@ -518,8 +838,11 @@
                             <strong>{{ item.titulo }}</strong>
                             <small>{{
                               item.descripcion ||
-                              (hasChildren(item) ? childCount(item) + ' opciones' : 'Abrir módulo')
+                              (hasChildren(item) ? 'Submenú' : 'Abrir módulo')
                             }}</small>
+                            <span class="cube-meta">{{
+                              hasChildren(item) ? cubeOptionsLabel(childCount(item)) : 'Módulo'
+                            }}</span>
                           </span>
                         </button>
                         @if (hasChildren(item)) {
@@ -584,6 +907,7 @@
                         </article>
                       }
                     </div>
+                }
                   </div>
                 }
 

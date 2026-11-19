@@ -1,0 +1,3384 @@
+{
+  "version": 2,
+  "source": "Menu_SUMA_por_Modulo_acceso_rapido (TODOS).html",
+  "docs": "Para agregar opciones V2 ver src/app/config/menu/README.md y menu-v2-option.example.json",
+  "families": [
+    {
+      "id": "ingreso",
+      "name": "Importación e Ingreso",
+      "desc": "Registro y consulta de DIM, DAM, DAV, courier, zona franca y cálculo tributario",
+      "color": "#1f6fb2",
+      "icon": "file-input",
+      "menus": [
+        {
+          "id": "ingreso-m0",
+          "name": "Certificado de Origen Digital",
+          "icon": "file-up",
+          "options": [
+            {
+              "id": "ingreso:0:1",
+              "name": "Bandeja Cert. Origen Digital",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:0:2",
+              "name": "Registro Cert. Origen Digital",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m1",
+          "name": "Declaración Andina del Valor",
+          "icon": "receipt",
+          "options": [
+            {
+              "id": "ingreso:1:1",
+              "name": "Generar DAV",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:1:2",
+              "name": "Registrar DAV",
+              "orden": 2
+            },
+            {
+              "id": "ingreso:1:3",
+              "name": "Mis DAV",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m2",
+          "name": "Declaración de Adquicisión de Mercancias",
+          "icon": "file-text",
+          "options": [
+            {
+              "id": "ingreso:2:1",
+              "name": "Mis DAM",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:2:2",
+              "name": "Registro DAM fuera de plazo",
+              "orden": 2
+            },
+            {
+              "id": "ingreso:2:3",
+              "name": "Reporte DAM fuera de plazo",
+              "orden": 3
+            },
+            {
+              "id": "ingreso:2:4",
+              "name": "Registrar DAM",
+              "orden": 4
+            },
+            {
+              "id": "ingreso:2:5",
+              "name": "Transferir DAM",
+              "orden": 5
+            },
+            {
+              "id": "ingreso:2:6",
+              "name": "Agrupar DAM",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m3",
+          "name": "Declaración de Adquicisión de Mercancias Upload",
+          "icon": "upload",
+          "options": [
+            {
+              "id": "ingreso:3:1",
+              "name": "Cargar DAM offline",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:3:2",
+              "name": "Visualizar tickets",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m4",
+          "name": "Declaración de Importación de Mercancias",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "ingreso:4:1",
+              "name": "Mis DIM",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:4:2",
+              "name": "DIM regularizada fuera de plazo",
+              "orden": 2
+            },
+            {
+              "id": "ingreso:4:3",
+              "name": "Registrar DIM",
+              "orden": 3
+            },
+            {
+              "id": "ingreso:4:4",
+              "name": "Corrección DIM con Resolución",
+              "orden": 4
+            },
+            {
+              "id": "ingreso:4:5",
+              "name": "Mis DIM Pagos",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m5",
+          "name": "Declaracion de importacion de mercancias upload",
+          "icon": "file-up",
+          "options": [
+            {
+              "id": "ingreso:5:1",
+              "name": "Cargar Dim Excel",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:5:2",
+              "name": "Cargar Dim offline",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m6",
+          "name": "Declaración de ingreso de mercancias simplificada",
+          "icon": "file-minus",
+          "options": [
+            {
+              "id": "ingreso:6:1",
+              "name": "Dim Simplificada",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:6:2",
+              "name": "Procesar DIMS",
+              "orden": 2
+            },
+            {
+              "id": "ingreso:6:3",
+              "name": "Registrar DIMS",
+              "orden": 3
+            },
+            {
+              "id": "ingreso:6:4",
+              "name": "Mis DIMS",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m7",
+          "name": "Garantia prendaria",
+          "icon": "landmark",
+          "options": [
+            {
+              "id": "ingreso:7:1",
+              "name": "Registra Garantía Prendaria",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:7:2",
+              "name": "Mis Garantías",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m8",
+          "name": "Levante con Pago",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "ingreso:8:1",
+              "name": "Solicitud de levante con pago",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m9",
+          "name": "Nota de retencion postal",
+          "icon": "mail-warning",
+          "options": [
+            {
+              "id": "ingreso:9:1",
+              "name": "Registrar nota de retención postal",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:9:2",
+              "name": "Listado notas de retención postal",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m10",
+          "name": "Regularización (acciones operativas)",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "ingreso:10:1",
+              "name": "Concluir embarque (Peso saldo excedido)",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:10:2",
+              "name": "Cambio de estado DIM (por vencimiento de plazo)",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m11",
+          "name": "Reversión para Aforo",
+          "icon": "calendar-days",
+          "options": [
+            {
+              "id": "ingreso:11:1",
+              "name": "REVERSIÓN",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:11:2",
+              "name": "Aforo anterior",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m12",
+          "name": "Seguimiento Aforo",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "ingreso:12:1",
+              "name": "Bloqueo/Desbloqueo CMV",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:12:2",
+              "name": "Programación de Aforos",
+              "orden": 2
+            },
+            {
+              "id": "ingreso:12:3",
+              "name": "Cuantificación de Telas",
+              "orden": 3
+            },
+            {
+              "id": "ingreso:12:4",
+              "name": "Bitacora Aforo",
+              "orden": 4
+            },
+            {
+              "id": "ingreso:12:5",
+              "name": "Consultas y reportes operativos",
+              "orden": 5
+            },
+            {
+              "id": "ingreso:12:6",
+              "name": "Declaraciones Dim",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m13",
+          "name": "Traslado Parcial de Mercancía",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "ingreso:13:1",
+              "name": "Nuevo Formulario de Traslado de Mercancía",
+              "orden": 1
+            },
+            {
+              "id": "ingreso:13:2",
+              "name": "Mis Traslados de Mercancías",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "ingreso-m14",
+          "name": "Valija-diplomatica",
+          "icon": "briefcase",
+          "options": [
+            {
+              "id": "ingreso:14:1",
+              "name": "Registra valija diplomatica",
+              "orden": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "salida",
+      "name": "Exportación y Salida",
+      "desc": "Declaraciones de exportación, salida de zona franca y reembarque",
+      "color": "#0f7a6c",
+      "icon": "plane-takeoff",
+      "menus": [
+        {
+          "id": "salida-m0",
+          "name": "Alertas FELCN",
+          "icon": "log-out",
+          "options": [
+            {
+              "id": "salida:0:1",
+              "name": "Crear Alerta",
+              "orden": 1
+            },
+            {
+              "id": "salida:0:2",
+              "name": "Consulta Alerta",
+              "orden": 2
+            },
+            {
+              "id": "salida:0:3",
+              "name": "Formulario Apoyo Logistico",
+              "orden": 3
+            },
+            {
+              "id": "salida:0:4",
+              "name": "Consulta Alerta FELCN",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "salida-m1",
+          "name": "Certificado Salida",
+          "icon": "file-output",
+          "options": [
+            {
+              "id": "salida:1:1",
+              "name": "Autoriza Envío",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "salida-m2",
+          "name": "Contingencias",
+          "icon": "life-buoy",
+          "options": [
+            {
+              "id": "salida:2:1",
+              "name": "Nueva contingencia",
+              "orden": 1
+            },
+            {
+              "id": "salida:2:2",
+              "name": "Nueva operación manual",
+              "orden": 2
+            },
+            {
+              "id": "salida:2:3",
+              "name": "Mis contingencias",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "salida-m3",
+          "name": "Documento Embarque",
+          "icon": "container",
+          "options": [
+            {
+              "id": "salida:3:1",
+              "name": "Registrar Doc. de Embarque",
+              "orden": 1
+            },
+            {
+              "id": "salida:3:2",
+              "name": "Mis Doc. de Embarque",
+              "orden": 2
+            },
+            {
+              "id": "salida:3:3",
+              "name": "Compartir Doc. de Embarque",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "salida-m4",
+          "name": "Gestión Portuaria Salida",
+          "icon": "container",
+          "options": [
+            {
+              "id": "salida:4:1",
+              "name": "Emitir DRP exportación",
+              "orden": 1
+            },
+            {
+              "id": "salida:4:2",
+              "name": "Mis DRP exportación",
+              "orden": 2
+            },
+            {
+              "id": "salida:4:3",
+              "name": "Solicitud Zarpe",
+              "orden": 3
+            },
+            {
+              "id": "salida:4:4",
+              "name": "Mis solicitudes de zarpe",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "salida-m5",
+          "name": "Manifiesto de Carga",
+          "icon": "clipboard-check",
+          "options": [
+            {
+              "id": "salida:5:1",
+              "name": "Registrar Manifiesto",
+              "orden": 1
+            },
+            {
+              "id": "salida:5:2",
+              "name": "Mis Manifiestos",
+              "orden": 2
+            },
+            {
+              "id": "salida:5:3",
+              "name": "Correción Manifiesto",
+              "orden": 3
+            },
+            {
+              "id": "salida:5:4",
+              "name": "Envío Manual SINTIA",
+              "orden": 4
+            },
+            {
+              "id": "salida:5:5",
+              "name": "Registro Porteo Salida",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "salida-m6",
+          "name": "Regulariza",
+          "icon": "file-output",
+          "options": [
+            {
+              "id": "salida:6:1",
+              "name": "Transferencia DEXs",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "salida-m7",
+          "name": "Salida de Mercancías",
+          "icon": "plane-takeoff",
+          "options": [
+            {
+              "id": "salida:7:1",
+              "name": "Declaración Jurada de Registro de Reparación",
+              "orden": 1
+            },
+            {
+              "id": "salida:7:2",
+              "name": "Mis DJRR",
+              "orden": 2
+            },
+            {
+              "id": "salida:7:3",
+              "name": "Reexpedicion ZF",
+              "orden": 3
+            },
+            {
+              "id": "salida:7:4",
+              "name": "Registrar DEX",
+              "orden": 4
+            },
+            {
+              "id": "salida:7:5",
+              "name": "Registrar DEX Simplificada",
+              "orden": 5
+            },
+            {
+              "id": "salida:7:6",
+              "name": "Mis DEX",
+              "orden": 6
+            },
+            {
+              "id": "salida:7:7",
+              "name": "Ampliación de Plazo",
+              "orden": 7
+            },
+            {
+              "id": "salida:7:8",
+              "name": "Cargar Dex Excel",
+              "orden": 8
+            },
+            {
+              "id": "salida:7:9",
+              "name": "Reembarque",
+              "orden": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transito",
+      "name": "Manifiestos y Tránsito",
+      "desc": "Tránsito aduanero, partes de recepción, depósitos y compulsas",
+      "color": "#0e7490",
+      "icon": "truck",
+      "menus": [
+        {
+          "id": "transito-m0",
+          "name": "Consolidación",
+          "icon": "boxes",
+          "options": [
+            {
+              "id": "transito:0:1",
+              "name": "Registrar D/E Consolidado",
+              "orden": 1
+            },
+            {
+              "id": "transito:0:2",
+              "name": "Mis D/E Consolidado",
+              "orden": 2
+            },
+            {
+              "id": "transito:0:3",
+              "name": "Registrar MCC",
+              "orden": 3
+            },
+            {
+              "id": "transito:0:4",
+              "name": "Mis MCC",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "transito-m1",
+          "name": "Dim courier",
+          "icon": "package",
+          "options": [
+            {
+              "id": "transito:1:1",
+              "name": "Registrar DIM",
+              "orden": 1
+            },
+            {
+              "id": "transito:1:2",
+              "name": "Mis DIM",
+              "orden": 2
+            },
+            {
+              "id": "transito:1:3",
+              "name": "Mis DIM Simplificadas",
+              "orden": 3
+            },
+            {
+              "id": "transito:1:4",
+              "name": "Registrar DIM Simplificada",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "transito-m2",
+          "name": "Documento de Embarque",
+          "icon": "file-box",
+          "options": [
+            {
+              "id": "transito:2:1",
+              "name": "Crear manifiesto",
+              "orden": 1
+            },
+            {
+              "id": "transito:2:2",
+              "name": "Registro RH",
+              "orden": 2
+            },
+            {
+              "id": "transito:2:3",
+              "name": "Listado RH",
+              "orden": 3
+            },
+            {
+              "id": "transito:2:4",
+              "name": "Seguimiento FCI/FAI",
+              "orden": 4
+            },
+            {
+              "id": "transito:2:5",
+              "name": "Endoso Electrónico",
+              "orden": 5
+            },
+            {
+              "id": "transito:2:6",
+              "name": "Registrar Doc. de Embarque",
+              "orden": 6
+            },
+            {
+              "id": "transito:2:7",
+              "name": "Mis Doc. de Embarque",
+              "orden": 7
+            },
+            {
+              "id": "transito:2:8",
+              "name": "Compartir CRT",
+              "orden": 8
+            },
+            {
+              "id": "transito:2:9",
+              "name": "Listado envío socorro",
+              "orden": 9
+            }
+          ]
+        },
+        {
+          "id": "transito-m3",
+          "name": "Gestión Portuaria Ingreso",
+          "icon": "anchor",
+          "options": [
+            {
+              "id": "transito:3:1",
+              "name": "Solicitud de atraque",
+              "orden": 1
+            },
+            {
+              "id": "transito:3:2",
+              "name": "Mis solicitudes de atraque",
+              "orden": 2
+            },
+            {
+              "id": "transito:3:3",
+              "name": "Emitir DRP importación",
+              "orden": 3
+            },
+            {
+              "id": "transito:3:4",
+              "name": "Mis DRP importación",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "transito-m4",
+          "name": "Guias Aereas",
+          "icon": "plane-landing",
+          "options": [
+            {
+              "id": "transito:4:1",
+              "name": "Guía Áerea Saldos",
+              "orden": 1
+            },
+            {
+              "id": "transito:4:2",
+              "name": "Listado carga en tránsito",
+              "orden": 2
+            },
+            {
+              "id": "transito:4:3",
+              "name": "Formulario carga en tránsito",
+              "orden": 3
+            },
+            {
+              "id": "transito:4:4",
+              "name": "Registro Guia Aérea",
+              "orden": 4
+            },
+            {
+              "id": "transito:4:5",
+              "name": "Mis guías aéreas",
+              "orden": 5
+            },
+            {
+              "id": "transito:4:6",
+              "name": "Cargar Guias Aereas",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "transito-m5",
+          "name": "Guias courier upload",
+          "icon": "package-plus",
+          "options": [
+            {
+              "id": "transito:5:1",
+              "name": "Cargar Guias Courier",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "transito-m6",
+          "name": "Manifiesto",
+          "icon": "clipboard-list",
+          "options": [
+            {
+              "id": "transito:6:1",
+              "name": "Crear manifiesto",
+              "orden": 1
+            },
+            {
+              "id": "transito:6:2",
+              "name": "Mis manifiestos",
+              "orden": 2
+            },
+            {
+              "id": "transito:6:3",
+              "name": "Registrar MIC",
+              "orden": 3
+            },
+            {
+              "id": "transito:6:4",
+              "name": "Registrar Manifiesto",
+              "orden": 4
+            },
+            {
+              "id": "transito:6:5",
+              "name": "Mis Manifiestos",
+              "orden": 5
+            },
+            {
+              "id": "transito:6:6",
+              "name": "MIC Automático",
+              "orden": 6
+            },
+            {
+              "id": "transito:6:7",
+              "name": "Transbordo",
+              "orden": 7
+            },
+            {
+              "id": "transito:6:8",
+              "name": "Mis transbordos",
+              "orden": 8
+            },
+            {
+              "id": "transito:6:9",
+              "name": "Corrección manifiesto",
+              "orden": 9
+            }
+          ]
+        },
+        {
+          "id": "transito-m7",
+          "name": "Manifiesto Aéreo de Carga",
+          "icon": "plane",
+          "options": [
+            {
+              "id": "transito:7:1",
+              "name": "Registro manifiesto aéreo",
+              "orden": 1
+            },
+            {
+              "id": "transito:7:2",
+              "name": "Mis Manifiestos MAC",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "transito-m8",
+          "name": "Manifiesto Marítimo de Carga",
+          "icon": "ship",
+          "options": [
+            {
+              "id": "transito:8:1",
+              "name": "Registrar Manifiesto Marítimo",
+              "orden": 1
+            },
+            {
+              "id": "transito:8:2",
+              "name": "Listado Manifiesto Marítimo",
+              "orden": 2
+            },
+            {
+              "id": "transito:8:3",
+              "name": "Mis Bill of Lading(B/L)",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "transito-m9",
+          "name": "Transito Tercer País",
+          "icon": "route",
+          "options": [
+            {
+              "id": "transito:9:1",
+              "name": "Registrar CRT",
+              "orden": 1
+            },
+            {
+              "id": "transito:9:2",
+              "name": "Listado CRT",
+              "orden": 2
+            },
+            {
+              "id": "transito:9:3",
+              "name": "Listado MIC",
+              "orden": 3
+            },
+            {
+              "id": "transito:9:4",
+              "name": "Registrar MIF",
+              "orden": 4
+            },
+            {
+              "id": "transito:9:5",
+              "name": "Listado MIF",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "transito-m10",
+          "name": "Tránsito",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "transito:10:1",
+              "name": "Control Plataforma",
+              "orden": 1
+            },
+            {
+              "id": "transito:10:2",
+              "name": "Detalle Control Plataforma",
+              "orden": 2
+            },
+            {
+              "id": "transito:10:3",
+              "name": "Conclusión forzosa",
+              "orden": 3
+            },
+            {
+              "id": "transito:10:4",
+              "name": "Asignar Canal",
+              "orden": 4
+            },
+            {
+              "id": "transito:10:5",
+              "name": "Control de Tránsito",
+              "orden": 5
+            },
+            {
+              "id": "transito:10:6",
+              "name": "Regulariza tránsito",
+              "orden": 6
+            },
+            {
+              "id": "transito:10:7",
+              "name": "Transitos No Arribados",
+              "orden": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deposito",
+      "name": "Depósito",
+      "desc": "Depósitos, inventarios, ingresos y egresos de mercadería",
+      "color": "#7a5af0",
+      "icon": "warehouse",
+      "menus": [
+        {
+          "id": "deposito-m0",
+          "name": "Compulsa",
+          "icon": "scale",
+          "options": [
+            {
+              "id": "deposito:0:1",
+              "name": "Solicitar compulsa",
+              "orden": 1
+            },
+            {
+              "id": "deposito:0:2",
+              "name": "Mis Actas de compulsa",
+              "orden": 2
+            },
+            {
+              "id": "deposito:0:3",
+              "name": "Mis solicitudes de compulsa",
+              "orden": 3
+            },
+            {
+              "id": "deposito:0:4",
+              "name": "Compulsas",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "deposito-m1",
+          "name": "Constancia de entrega",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "deposito:1:1",
+              "name": "Solicitar CE de DIMS sin PRM",
+              "orden": 1
+            },
+            {
+              "id": "deposito:1:2",
+              "name": "Solicitar CE de DIMS con PRM",
+              "orden": 2
+            },
+            {
+              "id": "deposito:1:3",
+              "name": "Mis constancias de entrega",
+              "orden": 3
+            },
+            {
+              "id": "deposito:1:4",
+              "name": "Solicitar constancia de entrega",
+              "orden": 4
+            },
+            {
+              "id": "deposito:1:5",
+              "name": "Mis C.E.",
+              "orden": 5
+            },
+            {
+              "id": "deposito:1:6",
+              "name": "Generar CE (casos especiales)",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "deposito-m2",
+          "name": "Depósito",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "deposito:2:1",
+              "name": "Mis solicitudes de abandono",
+              "orden": 1
+            },
+            {
+              "id": "deposito:2:2",
+              "name": "Listado Valijas Diplomaticas",
+              "orden": 2
+            },
+            {
+              "id": "deposito:2:3",
+              "name": "Procesar Faltantes ISM",
+              "orden": 3
+            },
+            {
+              "id": "deposito:2:4",
+              "name": "Declaración Jurada",
+              "orden": 4
+            },
+            {
+              "id": "deposito:2:5",
+              "name": "Mis Declaraciones Juradas",
+              "orden": 5
+            },
+            {
+              "id": "deposito:2:6",
+              "name": "Generar Acta de Inspección",
+              "orden": 6
+            },
+            {
+              "id": "deposito:2:7",
+              "name": "Mis actas de inspección",
+              "orden": 7
+            },
+            {
+              "id": "deposito:2:8",
+              "name": "Solicitar Abandono Expreso",
+              "orden": 8
+            },
+            {
+              "id": "deposito:2:9",
+              "name": "Mis Depósitos",
+              "orden": 9
+            },
+            {
+              "id": "deposito:2:10",
+              "name": "Solicitud de extracción de muestra",
+              "orden": 10
+            },
+            {
+              "id": "deposito:2:11",
+              "name": "Mis solicitudes de extracción de muestras",
+              "orden": 11
+            },
+            {
+              "id": "deposito:2:12",
+              "name": "Registrar FICP",
+              "orden": 12
+            },
+            {
+              "id": "deposito:2:13",
+              "name": "Mis FICP",
+              "orden": 13
+            },
+            {
+              "id": "deposito:2:14",
+              "name": "Consulta de Depósitos Habilitados por Administración de Aduana",
+              "orden": 14
+            },
+            {
+              "id": "deposito:2:15",
+              "name": "Control de salidas de recinto",
+              "orden": 15
+            },
+            {
+              "id": "deposito:2:16",
+              "name": "Procesar Faltantes",
+              "orden": 16
+            },
+            {
+              "id": "deposito:2:17",
+              "name": "Validación DZFI/DZFS",
+              "orden": 17
+            },
+            {
+              "id": "deposito:2:18",
+              "name": "Validación DZFS",
+              "orden": 18
+            },
+            {
+              "id": "deposito:2:19",
+              "name": "Solicitar depósito especial",
+              "orden": 19
+            },
+            {
+              "id": "deposito:2:20",
+              "name": "Solicitar depósito transitorio",
+              "orden": 20
+            },
+            {
+              "id": "deposito:2:21",
+              "name": "Mis Declaraciones DID",
+              "orden": 21
+            },
+            {
+              "id": "deposito:2:22",
+              "name": "Compartir DID",
+              "orden": 22
+            },
+            {
+              "id": "deposito:2:23",
+              "name": "Habilitar Parte de recepción",
+              "orden": 23
+            },
+            {
+              "id": "deposito:2:24",
+              "name": "Búsqueda de PRM",
+              "orden": 24
+            },
+            {
+              "id": "deposito:2:25",
+              "name": "Generar parte de recepción",
+              "orden": 25
+            },
+            {
+              "id": "deposito:2:26",
+              "name": "Descarga manual de PRM",
+              "orden": 26
+            },
+            {
+              "id": "deposito:2:27",
+              "name": "Nuevo Parte de Recepción",
+              "orden": 27
+            },
+            {
+              "id": "deposito:2:28",
+              "name": "Mis Partes de Recepción",
+              "orden": 28
+            },
+            {
+              "id": "deposito:2:29",
+              "name": "Agrupación de PRM's",
+              "orden": 29
+            },
+            {
+              "id": "deposito:2:30",
+              "name": "Mis partes de recepción agrupados",
+              "orden": 30
+            }
+          ]
+        },
+        {
+          "id": "deposito-m3",
+          "name": "Depósito Aduanero Ferial",
+          "icon": "warehouse",
+          "options": [
+            {
+              "id": "deposito:3:1",
+              "name": "Mis Depósitos Feriales",
+              "orden": 1
+            },
+            {
+              "id": "deposito:3:2",
+              "name": "Registro Expositores",
+              "orden": 2
+            },
+            {
+              "id": "deposito:3:3",
+              "name": "Mis tareas Feriales - Técnico",
+              "orden": 3
+            },
+            {
+              "id": "deposito:3:4",
+              "name": "Mis tareas Feriales - Administrador",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "deposito-m4",
+          "name": "Examen Previo",
+          "icon": "warehouse",
+          "options": [
+            {
+              "id": "deposito:4:1",
+              "name": "Solicitar Examen Previo",
+              "orden": 1
+            },
+            {
+              "id": "deposito:4:2",
+              "name": "Mis Solicitudes de Examen Previo",
+              "orden": 2
+            },
+            {
+              "id": "deposito:4:3",
+              "name": "Reclamar Examen Previo",
+              "orden": 3
+            },
+            {
+              "id": "deposito:4:4",
+              "name": "Examen previo",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "deposito-m5",
+          "name": "Porteo",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "deposito:5:1",
+              "name": "Registro Porteo Ingreso",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "deposito-m6",
+          "name": "Verificar Descarga",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "deposito:6:1",
+              "name": "Verificar Descarga",
+              "orden": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "name": "Control y Fiscalización",
+      "desc": "Agenda y seguimiento de aforo, alertas, escáner y análisis de riesgo",
+      "color": "#c2410c",
+      "icon": "scan-eye",
+      "menus": [
+        {
+          "id": "control-m0",
+          "name": "Análisis Fiscalización Aduana Posterior",
+          "icon": "shield-alert",
+          "options": [
+            {
+              "id": "control:0:1",
+              "name": "Planificación y asignación",
+              "orden": 1
+            },
+            {
+              "id": "control:0:2",
+              "name": "Ficha de riesgo AR-FAP",
+              "orden": 2
+            },
+            {
+              "id": "control:0:3",
+              "name": "Mis AR-FAP",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "control-m1",
+          "name": "Control Diferido / Posterior",
+          "icon": "clock",
+          "options": [
+            {
+              "id": "control:1:1",
+              "name": "Modificación DIM",
+              "orden": 1
+            },
+            {
+              "id": "control:1:2",
+              "name": "Bloqueo / Desbloqueo",
+              "orden": 2
+            },
+            {
+              "id": "control:1:3",
+              "name": "Registro Formulario AR-CD",
+              "orden": 3
+            },
+            {
+              "id": "control:1:4",
+              "name": "Mis Formularios AR-CD",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "control-m2",
+          "name": "Modulo Alertas",
+          "icon": "alert-triangle",
+          "options": [
+            {
+              "id": "control:2:1",
+              "name": "Registrar criterio",
+              "orden": 1
+            },
+            {
+              "id": "control:2:2",
+              "name": "Mis Criterios",
+              "orden": 2
+            },
+            {
+              "id": "control:2:3",
+              "name": "Mis Alertas",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consultas",
+      "name": "Consultas y Reportes",
+      "desc": "Consultas de declaraciones, manifiestos, operadores y reportes",
+      "color": "#0369a1",
+      "icon": "file-search",
+      "menus": [
+        {
+          "id": "consultas-m0",
+          "name": "BCTP",
+          "icon": "coins",
+          "options": [
+            {
+              "id": "consultas:0:1",
+              "name": "Lista y Catalogo de Precios",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m1",
+          "name": "Consulta de operaciones",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "consultas:1:1",
+              "name": "Operaciones",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m2",
+          "name": "Consulta Ingreso",
+          "icon": "calculator",
+          "options": [
+            {
+              "id": "consultas:2:1",
+              "name": "Recaudación",
+              "orden": 1
+            },
+            {
+              "id": "consultas:2:2",
+              "name": "Calculadora Tributaria",
+              "orden": 2
+            },
+            {
+              "id": "consultas:2:3",
+              "name": "Consulta Estado Cuenta",
+              "orden": 3
+            },
+            {
+              "id": "consultas:2:4",
+              "name": "Consulta FAI y FCI",
+              "orden": 4
+            },
+            {
+              "id": "consultas:2:5",
+              "name": "Reportes DIM-UTISA",
+              "orden": 5
+            },
+            {
+              "id": "consultas:2:6",
+              "name": "Consulta Inventario Mercancia UTISA",
+              "orden": 6
+            },
+            {
+              "id": "consultas:2:7",
+              "name": "Consulta FRV",
+              "orden": 7
+            },
+            {
+              "id": "consultas:2:8",
+              "name": "Consulta Examen Previo",
+              "orden": 8
+            },
+            {
+              "id": "consultas:2:9",
+              "name": "Declaraciones DZFI",
+              "orden": 9
+            },
+            {
+              "id": "consultas:2:10",
+              "name": "Declaraciones DZFS",
+              "orden": 10
+            },
+            {
+              "id": "consultas:2:11",
+              "name": "Consulta Chasis-Serie",
+              "orden": 11
+            },
+            {
+              "id": "consultas:2:12",
+              "name": "Consulta de Plazos DS 2295",
+              "orden": 12
+            },
+            {
+              "id": "consultas:2:13",
+              "name": "Consulta DIM - Externo",
+              "orden": 13
+            },
+            {
+              "id": "consultas:2:14",
+              "name": "DIM no pagadas",
+              "orden": 14
+            },
+            {
+              "id": "consultas:2:15",
+              "name": "Consulta Guia Aerea Master",
+              "orden": 15
+            },
+            {
+              "id": "consultas:2:16",
+              "name": "Consulta Pesaje",
+              "orden": 16
+            },
+            {
+              "id": "consultas:2:17",
+              "name": "Declaraciones DAM",
+              "orden": 17
+            },
+            {
+              "id": "consultas:2:18",
+              "name": "Consulta Garantia",
+              "orden": 18
+            },
+            {
+              "id": "consultas:2:19",
+              "name": "Consulta DAV",
+              "orden": 19
+            },
+            {
+              "id": "consultas:2:20",
+              "name": "Control de Plazos D.S. 2295",
+              "orden": 20
+            },
+            {
+              "id": "consultas:2:21",
+              "name": "Seguimiento DIM",
+              "orden": 21
+            },
+            {
+              "id": "consultas:2:22",
+              "name": "Seguimiento Parte de Recepción",
+              "orden": 22
+            },
+            {
+              "id": "consultas:2:23",
+              "name": "Seguimiento Manifiesto",
+              "orden": 23
+            },
+            {
+              "id": "consultas:2:24",
+              "name": "Documento de embarque",
+              "orden": 24
+            },
+            {
+              "id": "consultas:2:25",
+              "name": "Manifiesto de carga",
+              "orden": 25
+            },
+            {
+              "id": "consultas:2:26",
+              "name": "Balance de Importacion",
+              "orden": 26
+            },
+            {
+              "id": "consultas:2:27",
+              "name": "Declaraciones DIM",
+              "orden": 27
+            },
+            {
+              "id": "consultas:2:28",
+              "name": "Declaraciones DID",
+              "orden": 28
+            },
+            {
+              "id": "consultas:2:29",
+              "name": "Reporte Tránsito",
+              "orden": 29
+            },
+            {
+              "id": "consultas:2:30",
+              "name": "Consultar DIM",
+              "orden": 30
+            },
+            {
+              "id": "consultas:2:31",
+              "name": "Consulta AR.PAR 4",
+              "orden": 31
+            },
+            {
+              "id": "consultas:2:32",
+              "name": "Reporte Totales",
+              "orden": 32
+            },
+            {
+              "id": "consultas:2:33",
+              "name": "Manifiestos de carga",
+              "orden": 33
+            },
+            {
+              "id": "consultas:2:34",
+              "name": "Partes de recepción",
+              "orden": 34
+            },
+            {
+              "id": "consultas:2:35",
+              "name": "Consulta registro de arribo",
+              "orden": 35
+            },
+            {
+              "id": "consultas:2:36",
+              "name": "Consulta DVAN",
+              "orden": 36
+            }
+          ]
+        },
+        {
+          "id": "consultas-m3",
+          "name": "Consulta OEP",
+          "icon": "vote",
+          "options": [
+            {
+              "id": "consultas:3:1",
+              "name": "Padrón Electoral Biométrico",
+              "orden": 1
+            },
+            {
+              "id": "consultas:3:2",
+              "name": "Datos de Matrimonio caso Esposo o Esposa",
+              "orden": 2
+            },
+            {
+              "id": "consultas:3:3",
+              "name": "Consulta Búsqueda de datos de DefunciÃ³n",
+              "orden": 3
+            },
+            {
+              "id": "consultas:3:4",
+              "name": "Reporte bitacora",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "consultas-m4",
+          "name": "Consulta Salida",
+          "icon": "folder-open",
+          "options": [
+            {
+              "id": "consultas:4:1",
+              "name": "Carpeta Digital",
+              "orden": 1
+            },
+            {
+              "id": "consultas:4:2",
+              "name": "Consulta DEX - Externo",
+              "orden": 2
+            },
+            {
+              "id": "consultas:4:3",
+              "name": "Consulta Manifiesto - Externo",
+              "orden": 3
+            },
+            {
+              "id": "consultas:4:4",
+              "name": "Declaraciones DEX",
+              "orden": 4
+            },
+            {
+              "id": "consultas:4:5",
+              "name": "Documentos Embarques Autorizados",
+              "orden": 5
+            },
+            {
+              "id": "consultas:4:6",
+              "name": "Manifiestos de Carga",
+              "orden": 6
+            },
+            {
+              "id": "consultas:4:7",
+              "name": "Manifiestos de salida",
+              "orden": 7
+            },
+            {
+              "id": "consultas:4:8",
+              "name": "Consulta Plazo",
+              "orden": 8
+            },
+            {
+              "id": "consultas:4:9",
+              "name": "PKI",
+              "orden": 9
+            },
+            {
+              "id": "consultas:4:10",
+              "name": "Solicitudes de anulación y corrección",
+              "orden": 10
+            },
+            {
+              "id": "consultas:4:11",
+              "name": "Seguimiento DEX",
+              "orden": 11
+            },
+            {
+              "id": "consultas:4:12",
+              "name": "Acta de reconocimiento",
+              "orden": 12
+            },
+            {
+              "id": "consultas:4:13",
+              "name": "Consulta Recibo Único de Pago",
+              "orden": 13
+            }
+          ]
+        },
+        {
+          "id": "consultas-m5",
+          "name": "Consultas OCE",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "consultas:5:1",
+              "name": "Consulta Nombre de Usuario",
+              "orden": 1
+            },
+            {
+              "id": "consultas:5:2",
+              "name": "Reporte Seguimiento Trámites",
+              "orden": 2
+            },
+            {
+              "id": "consultas:5:3",
+              "name": "Consulta Importe de las Garantías de Actuación",
+              "orden": 3
+            },
+            {
+              "id": "consultas:5:4",
+              "name": "Reporte Diplomáticos",
+              "orden": 4
+            },
+            {
+              "id": "consultas:5:5",
+              "name": "Consulta Certificados OCE",
+              "orden": 5
+            },
+            {
+              "id": "consultas:5:6",
+              "name": "Consulta Personas Registradas SUMA",
+              "orden": 6
+            },
+            {
+              "id": "consultas:5:7",
+              "name": "Reporte Garantías Registradas",
+              "orden": 7
+            },
+            {
+              "id": "consultas:5:8",
+              "name": "Reporte Atributos OCE",
+              "orden": 8
+            },
+            {
+              "id": "consultas:5:9",
+              "name": "Reporte Operadores Registrados",
+              "orden": 9
+            },
+            {
+              "id": "consultas:5:10",
+              "name": "Reporte Consolidadores",
+              "orden": 10
+            },
+            {
+              "id": "consultas:5:11",
+              "name": "Reporte por placa",
+              "orden": 11
+            },
+            {
+              "id": "consultas:5:12",
+              "name": "Reporte Agencias Despachantes",
+              "orden": 12
+            },
+            {
+              "id": "consultas:5:13",
+              "name": "Reporte Fiabilidad",
+              "orden": 13
+            },
+            {
+              "id": "consultas:5:14",
+              "name": "Consultar Parque Automotor",
+              "orden": 14
+            },
+            {
+              "id": "consultas:5:15",
+              "name": "Consulta Operadores de Comercio Exterior",
+              "orden": 15
+            },
+            {
+              "id": "consultas:5:16",
+              "name": "Medios de Transporte",
+              "orden": 16
+            },
+            {
+              "id": "consultas:5:17",
+              "name": "Consulta Tramites",
+              "orden": 17
+            },
+            {
+              "id": "consultas:5:18",
+              "name": "Consultar Datos Actuales del Operador",
+              "orden": 18
+            },
+            {
+              "id": "consultas:5:19",
+              "name": "Consultar Datos MATRICULA DE COMERCIO",
+              "orden": 19
+            },
+            {
+              "id": "consultas:5:20",
+              "name": "Consultar datos tributarios generales (SIN)",
+              "orden": 20
+            },
+            {
+              "id": "consultas:5:21",
+              "name": "Consultar DDJJ sin Presentación - Omisos (SIN)",
+              "orden": 21
+            },
+            {
+              "id": "consultas:5:22",
+              "name": "Consulta UZF",
+              "orden": 22
+            },
+            {
+              "id": "consultas:5:23",
+              "name": "Reporte Consolidado de Operadores",
+              "orden": 23
+            },
+            {
+              "id": "consultas:5:24",
+              "name": "Consulta Acreditados",
+              "orden": 24
+            },
+            {
+              "id": "consultas:5:25",
+              "name": "Consultar DDJJ con pagos en defecto (SIN)",
+              "orden": 25
+            },
+            {
+              "id": "consultas:5:26",
+              "name": "Consultar Estados Financieros - Form. 605 (SIN)",
+              "orden": 26
+            },
+            {
+              "id": "consultas:5:27",
+              "name": "Consultar Formularios Presentados",
+              "orden": 27
+            },
+            {
+              "id": "consultas:5:28",
+              "name": "Consulta Medios Fluviales",
+              "orden": 28
+            },
+            {
+              "id": "consultas:5:29",
+              "name": "Consulta Licencia DES",
+              "orden": 29
+            }
+          ]
+        },
+        {
+          "id": "consultas-m6",
+          "name": "Depósito",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "consultas:6:1",
+              "name": "Reporte PRM abandono",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m7",
+          "name": "DIM Saldo",
+          "icon": "calculator",
+          "options": [
+            {
+              "id": "consultas:7:1",
+              "name": "DIM Saldo Individual",
+              "orden": 1
+            },
+            {
+              "id": "consultas:7:2",
+              "name": "Pagos Asociados",
+              "orden": 2
+            },
+            {
+              "id": "consultas:7:3",
+              "name": "DIM Saldo por NIT",
+              "orden": 3
+            },
+            {
+              "id": "consultas:7:4",
+              "name": "DIM Saldo por NIT con Detalle",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "consultas-m8",
+          "name": "Gestión OCE",
+          "icon": "pie-chart",
+          "options": [
+            {
+              "id": "consultas:8:1",
+              "name": "Documentos Registrados VMT",
+              "orden": 1
+            },
+            {
+              "id": "consultas:8:2",
+              "name": "Seguimiento de Tramites VMT",
+              "orden": 2
+            },
+            {
+              "id": "consultas:8:3",
+              "name": "Reporte Baja",
+              "orden": 3
+            },
+            {
+              "id": "consultas:8:4",
+              "name": "Consulta Empresas Reempadronadas",
+              "orden": 4
+            },
+            {
+              "id": "consultas:8:5",
+              "name": "Mi parque automotor",
+              "orden": 5
+            },
+            {
+              "id": "consultas:8:6",
+              "name": "Mis Datos",
+              "orden": 6
+            },
+            {
+              "id": "consultas:8:7",
+              "name": "Consulta Usuarios ZF",
+              "orden": 7
+            },
+            {
+              "id": "consultas:8:8",
+              "name": "Consulta Medios Fluviales",
+              "orden": 8
+            }
+          ]
+        },
+        {
+          "id": "consultas-m9",
+          "name": "Indira",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "consultas:9:1",
+              "name": "Argentina - Consulta Declaracion",
+              "orden": 1
+            },
+            {
+              "id": "consultas:9:2",
+              "name": "Argentina - Consulta x Rango",
+              "orden": 2
+            },
+            {
+              "id": "consultas:9:3",
+              "name": "Argentina - Consulta Importaciones Asociadas",
+              "orden": 3
+            },
+            {
+              "id": "consultas:9:4",
+              "name": "Paraguay - Consulta Declaracion",
+              "orden": 4
+            },
+            {
+              "id": "consultas:9:5",
+              "name": "Paraguay - Consulta x Rango",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "consultas-m10",
+          "name": "Ingreso de Mercancias",
+          "icon": "list-checks",
+          "options": [
+            {
+              "id": "consultas:10:1",
+              "name": "Lista AISC",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m11",
+          "name": "Reporte GNOA",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "consultas:11:1",
+              "name": "Consulta DIM",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m12",
+          "name": "Reporte Operadores",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "consultas:12:1",
+              "name": "Reporte Trámites Procesados",
+              "orden": 1
+            },
+            {
+              "id": "consultas:12:2",
+              "name": "Reporte Trámites Procesados por Usuario",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "consultas-m13",
+          "name": "Reportes ingreso",
+          "icon": "bar-chart-3",
+          "options": [
+            {
+              "id": "consultas:13:1",
+              "name": "Número de serie",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m14",
+          "name": "Seguimiento Aforo",
+          "icon": "folder-open",
+          "options": [
+            {
+              "id": "consultas:14:1",
+              "name": "Bitacora Aforo Salida",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "consultas-m15",
+          "name": "Sintia",
+          "icon": "file-search",
+          "options": [
+            {
+              "id": "consultas:15:1",
+              "name": "Argentina - Consulta Manifiesto",
+              "orden": 1
+            },
+            {
+              "id": "consultas:15:2",
+              "name": "Paraguay - Consulta Manifiesto",
+              "orden": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aranceles",
+      "name": "Aranceles y Tributos",
+      "desc": "Arancel integrado, partidas, requisitos y precios referenciales",
+      "color": "#0d9488",
+      "icon": "book-open",
+      "menus": [
+        {
+          "id": "aranceles-m0",
+          "name": "AR.PAR 4",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "aranceles:0:1",
+              "name": "Solicitud de Preferencia Arancelaria Regional",
+              "orden": 1
+            },
+            {
+              "id": "aranceles:0:2",
+              "name": "Seguimiento",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "aranceles-m1",
+          "name": "Arancel Integrado",
+          "icon": "book-open",
+          "options": [
+            {
+              "id": "aranceles:1:1",
+              "name": "Registro Arancel",
+              "orden": 1
+            },
+            {
+              "id": "aranceles:1:2",
+              "name": "Listado Arancel",
+              "orden": 2
+            },
+            {
+              "id": "aranceles:1:3",
+              "name": "Registro Partida",
+              "orden": 3
+            },
+            {
+              "id": "aranceles:1:4",
+              "name": "Registro Documento",
+              "orden": 4
+            },
+            {
+              "id": "aranceles:1:5",
+              "name": "Listado Documento",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "aranceles-m2",
+          "name": "Ingreso de Mercancias",
+          "icon": "book-marked",
+          "options": [
+            {
+              "id": "aranceles:2:1",
+              "name": "Arancel",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "aranceles-m3",
+          "name": "SICRE",
+          "icon": "book-marked",
+          "options": [
+            {
+              "id": "aranceles:3:1",
+              "name": "Registrar observaciones",
+              "orden": 1
+            },
+            {
+              "id": "aranceles:3:2",
+              "name": "Consulta requisitos exportación",
+              "orden": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zonafranca",
+      "name": "Zonas Francas",
+      "desc": "Ingresos, egresos, inventarios y operadores de zona franca",
+      "color": "#4d7c0f",
+      "icon": "factory",
+      "menus": [
+        {
+          "id": "zonafranca-m0",
+          "name": "Declaracion de zona franca ingreso",
+          "icon": "log-in",
+          "options": [
+            {
+              "id": "zonafranca:0:1",
+              "name": "Registro DZFI",
+              "orden": 1
+            },
+            {
+              "id": "zonafranca:0:2",
+              "name": "Mis DZFI",
+              "orden": 2
+            },
+            {
+              "id": "zonafranca:0:3",
+              "name": "Mis FRC",
+              "orden": 3
+            },
+            {
+              "id": "zonafranca:0:4",
+              "name": "Registro FRC",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "zonafranca-m1",
+          "name": "Matriz Insumo Producto",
+          "icon": "factory",
+          "options": [
+            {
+              "id": "zonafranca:1:1",
+              "name": "Mis matrices IP",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "zonafranca-m2",
+          "name": "Revisión Matriz Insumo Producto",
+          "icon": "factory",
+          "options": [
+            {
+              "id": "zonafranca:2:1",
+              "name": "Matrices IP",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "zonafranca-m3",
+          "name": "Zofra-salida",
+          "icon": "door-open",
+          "options": [
+            {
+              "id": "zonafranca:3:1",
+              "name": "Registro DZFS",
+              "orden": 1
+            },
+            {
+              "id": "zonafranca:3:2",
+              "name": "Mis DZFS",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "zonafranca-m4",
+          "name": "Zona Franca",
+          "icon": "car",
+          "options": [
+            {
+              "id": "zonafranca:4:1",
+              "name": "Registrar Ingreso reacondicionamiento",
+              "orden": 1
+            },
+            {
+              "id": "zonafranca:4:2",
+              "name": "Bandeja Ingreso reacondicionamiento",
+              "orden": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oce",
+      "name": "Operadores y Comercio Exterior",
+      "desc": "Registro, licencias, credenciales y reportes de operadores",
+      "color": "#4338ca",
+      "icon": "building-2",
+      "menus": [
+        {
+          "id": "oce-m0",
+          "name": "Gestión OCE",
+          "icon": "zap",
+          "options": [
+            {
+              "id": "oce:0:1",
+              "name": "Solicitar Despacho Directo",
+              "orden": 1
+            },
+            {
+              "id": "oce:0:2",
+              "name": "Modificar Despacho Directo",
+              "orden": 2
+            },
+            {
+              "id": "oce:0:3",
+              "name": "Solicitar Importación Excepcional",
+              "orden": 3
+            },
+            {
+              "id": "oce:0:4",
+              "name": "Habilitación Organizador Ferial",
+              "orden": 4
+            },
+            {
+              "id": "oce:0:5",
+              "name": "Registrar Medios de Transporte Fluvial",
+              "orden": 5
+            },
+            {
+              "id": "oce:0:6",
+              "name": "Registrar Garantias y Medios",
+              "orden": 6
+            },
+            {
+              "id": "oce:0:7",
+              "name": "Incluir Med/Uni de Trans. - TRE Regular",
+              "orden": 7
+            },
+            {
+              "id": "oce:0:8",
+              "name": "Registrar Garantias y Medios",
+              "orden": 8
+            },
+            {
+              "id": "oce:0:9",
+              "name": "Registro de Medios",
+              "orden": 9
+            },
+            {
+              "id": "oce:0:10",
+              "name": "Registro de Medios",
+              "orden": 10
+            },
+            {
+              "id": "oce:0:11",
+              "name": "Registro Unidades de Transporte",
+              "orden": 11
+            },
+            {
+              "id": "oce:0:12",
+              "name": "Ver Licencia DES",
+              "orden": 12
+            },
+            {
+              "id": "oce:0:13",
+              "name": "Credenciales Emitidas",
+              "orden": 13
+            },
+            {
+              "id": "oce:0:14",
+              "name": "Cálculo Importe Garantías de Actuación",
+              "orden": 14
+            },
+            {
+              "id": "oce:0:15",
+              "name": "Registro Formulario VMT",
+              "orden": 15
+            },
+            {
+              "id": "oce:0:16",
+              "name": "Cancelacion Empresa",
+              "orden": 16
+            },
+            {
+              "id": "oce:0:17",
+              "name": "Baja Medios de Transporte",
+              "orden": 17
+            },
+            {
+              "id": "oce:0:18",
+              "name": "Baja de OCE",
+              "orden": 18
+            },
+            {
+              "id": "oce:0:19",
+              "name": "Ver certificado de OCE",
+              "orden": 19
+            },
+            {
+              "id": "oce:0:20",
+              "name": "Ver Certificado de OCE",
+              "orden": 20
+            },
+            {
+              "id": "oce:0:21",
+              "name": "Cambios del registro del operador",
+              "orden": 21
+            },
+            {
+              "id": "oce:0:22",
+              "name": "Registro Charter",
+              "orden": 22
+            },
+            {
+              "id": "oce:0:23",
+              "name": "Registrar OCE",
+              "orden": 23
+            },
+            {
+              "id": "oce:0:24",
+              "name": "Actualizar Datos",
+              "orden": 24
+            },
+            {
+              "id": "oce:0:25",
+              "name": "Registro OCE",
+              "orden": 25
+            },
+            {
+              "id": "oce:0:26",
+              "name": "Registrar Beneficiarios de Zonas Francas",
+              "orden": 26
+            },
+            {
+              "id": "oce:0:27",
+              "name": "Sujetos Pasivos Post Baja",
+              "orden": 27
+            },
+            {
+              "id": "oce:0:28",
+              "name": "Documentos Registrados VMT",
+              "orden": 28
+            },
+            {
+              "id": "oce:0:29",
+              "name": "Registrar Operador",
+              "orden": 29
+            },
+            {
+              "id": "oce:0:30",
+              "name": "Actualizar Datos",
+              "orden": 30
+            },
+            {
+              "id": "oce:0:31",
+              "name": "Mis solicitudes de Credencial",
+              "orden": 31
+            },
+            {
+              "id": "oce:0:32",
+              "name": "Mis solicitudes de Credencial Observadas",
+              "orden": 32
+            },
+            {
+              "id": "oce:0:33",
+              "name": "Solicitar Nueva Credencial",
+              "orden": 33
+            },
+            {
+              "id": "oce:0:34",
+              "name": "Imprimir Credencial",
+              "orden": 34
+            },
+            {
+              "id": "oce:0:35",
+              "name": "Registrar Trafico Fronterizo",
+              "orden": 35
+            },
+            {
+              "id": "oce:0:36",
+              "name": "Solicitar Transporte por cuenta Propia",
+              "orden": 36
+            },
+            {
+              "id": "oce:0:37",
+              "name": "Registrar Usuarios de Zonas Francas",
+              "orden": 37
+            },
+            {
+              "id": "oce:0:38",
+              "name": "Actualizar Usuarios de Zonas Francas",
+              "orden": 38
+            },
+            {
+              "id": "oce:0:39",
+              "name": "Baja Usuarios de Zona Franca",
+              "orden": 39
+            }
+          ]
+        },
+        {
+          "id": "oce-m1",
+          "name": "OCE Acreditados",
+          "icon": "badge-check",
+          "options": [
+            {
+              "id": "oce:1:1",
+              "name": "Registrar Personas Acreditadas",
+              "orden": 1
+            },
+            {
+              "id": "oce:1:2",
+              "name": "Baja Acreditados",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "oce-m2",
+          "name": "Operador Charter",
+          "icon": "plane-takeoff",
+          "options": [
+            {
+              "id": "oce:2:1",
+              "name": "Registro Operador Charter",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "oce-m3",
+          "name": "Programa OEA",
+          "icon": "shield-check",
+          "options": [
+            {
+              "id": "oce:3:1",
+              "name": "Registrar solicitudes de Certificación",
+              "orden": 1
+            },
+            {
+              "id": "oce:3:2",
+              "name": "Mis Certificados",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "oce-m4",
+          "name": "Propios medios",
+          "icon": "key-round",
+          "options": [
+            {
+              "id": "oce:4:1",
+              "name": "Habilitación Propios Medios",
+              "orden": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aduana",
+      "name": "Gestión Aduana",
+      "desc": "Administración aduanera, aforo, valores y gestión operativa",
+      "color": "#b91c1c",
+      "icon": "landmark",
+      "menus": [
+        {
+          "id": "aduana-m0",
+          "name": "Bandeja Tareas",
+          "icon": "inbox",
+          "options": [
+            {
+              "id": "aduana:0:1",
+              "name": "Bandeja de Tareas Analista",
+              "orden": 1
+            },
+            {
+              "id": "aduana:0:2",
+              "name": "Bandeja de Tareas Plataforma",
+              "orden": 2
+            },
+            {
+              "id": "aduana:0:3",
+              "name": "Bandeja BPM",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "aduana-m1",
+          "name": "Encuestas",
+          "icon": "message-square-text",
+          "options": [
+            {
+              "id": "aduana:1:1",
+              "name": "Crear Encuesta",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "aduana-m2",
+          "name": "Gestión Correo Electrónico",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "aduana:2:1",
+              "name": "Cambio de Correo Electrónico",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "aduana-m3",
+          "name": "Gestión OCE",
+          "icon": "id-card",
+          "options": [
+            {
+              "id": "aduana:3:1",
+              "name": "Emisión Licencia Despachante",
+              "orden": 1
+            },
+            {
+              "id": "aduana:3:2",
+              "name": "Adicion Marcas Vehiculos",
+              "orden": 2
+            },
+            {
+              "id": "aduana:3:3",
+              "name": "Registro Cedulas de Identidad Extraviadas",
+              "orden": 3
+            },
+            {
+              "id": "aduana:3:4",
+              "name": "Ampliación Excepcional",
+              "orden": 4
+            },
+            {
+              "id": "aduana:3:5",
+              "name": "Bloqueo de Medios",
+              "orden": 5
+            },
+            {
+              "id": "aduana:3:6",
+              "name": "Baja de OCE",
+              "orden": 6
+            },
+            {
+              "id": "aduana:3:7",
+              "name": "Desbloqueo de Medios",
+              "orden": 7
+            },
+            {
+              "id": "aduana:3:8",
+              "name": "Suspensión de OCE",
+              "orden": 8
+            },
+            {
+              "id": "aduana:3:9",
+              "name": "Desbloqueo obs. GNF",
+              "orden": 9
+            },
+            {
+              "id": "aduana:3:10",
+              "name": "Rehabilitación de OCE",
+              "orden": 10
+            },
+            {
+              "id": "aduana:3:11",
+              "name": "Cambiar Nombre Sidunea",
+              "orden": 11
+            },
+            {
+              "id": "aduana:3:12",
+              "name": "Modificación Datos Técnicos Medios Transporte",
+              "orden": 12
+            },
+            {
+              "id": "aduana:3:13",
+              "name": "Modificación Datos Medio Transporte Fluvial",
+              "orden": 13
+            },
+            {
+              "id": "aduana:3:14",
+              "name": "Modificar Datos Imp/Exp No Habitual",
+              "orden": 14
+            },
+            {
+              "id": "aduana:3:15",
+              "name": "Registrar Proveedores",
+              "orden": 15
+            }
+          ]
+        },
+        {
+          "id": "aduana-m4",
+          "name": "Registrar Diplomaticos",
+          "icon": "flag",
+          "options": [
+            {
+              "id": "aduana:4:1",
+              "name": "Registrar Diplomaticos",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "aduana-m5",
+          "name": "Tareas",
+          "icon": "landmark",
+          "options": [
+            {
+              "id": "aduana:5:1",
+              "name": "Tareas del operador",
+              "orden": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bandeja",
+      "name": "Notificaciones y Firma",
+      "desc": "Firma digital, notificaciones electrónicas y bandejas de tareas",
+      "color": "#be185d",
+      "icon": "pen-tool",
+      "menus": [
+        {
+          "id": "bandeja-m0",
+          "name": "Consulta Salida",
+          "icon": "bell-ring",
+          "options": [
+            {
+              "id": "bandeja:0:1",
+              "name": "Notificaciones",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "bandeja-m1",
+          "name": "Firma Digital",
+          "icon": "pen-tool",
+          "options": [
+            {
+              "id": "bandeja:1:1",
+              "name": "Firmar MIC/DTA Externo",
+              "orden": 1
+            },
+            {
+              "id": "bandeja:1:2",
+              "name": "Solicitar Certificado",
+              "orden": 2
+            },
+            {
+              "id": "bandeja:1:3",
+              "name": "Mis Certificados",
+              "orden": 3
+            },
+            {
+              "id": "bandeja:1:4",
+              "name": "Prueba Firmador",
+              "orden": 4
+            },
+            {
+              "id": "bandeja:1:5",
+              "name": "Devolución Token",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "bandeja-m2",
+          "name": "Notificaciones",
+          "icon": "bell-ring",
+          "options": [
+            {
+              "id": "bandeja:2:1",
+              "name": "Bandeja",
+              "orden": 1
+            },
+            {
+              "id": "bandeja:2:2",
+              "name": "Anular Notificación",
+              "orden": 2
+            },
+            {
+              "id": "bandeja:2:3",
+              "name": "Sujetos Pasivos Post Baja",
+              "orden": 3
+            },
+            {
+              "id": "bandeja:2:4",
+              "name": "Registrar Notificacion",
+              "orden": 4
+            },
+            {
+              "id": "bandeja:2:5",
+              "name": "Seguimiento",
+              "orden": 5
+            },
+            {
+              "id": "bandeja:2:6",
+              "name": "Recepcionar Notificación",
+              "orden": 6
+            },
+            {
+              "id": "bandeja:2:7",
+              "name": "Generar Diligencias",
+              "orden": 7
+            },
+            {
+              "id": "bandeja:2:8",
+              "name": "Registrar Resultados",
+              "orden": 8
+            },
+            {
+              "id": "bandeja:2:9",
+              "name": "Registrar Nota",
+              "orden": 9
+            },
+            {
+              "id": "bandeja:2:10",
+              "name": "Asignar Notificación",
+              "orden": 10
+            },
+            {
+              "id": "bandeja:2:11",
+              "name": "Reporte Cuantitativo",
+              "orden": 11
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "especiales",
+      "name": "Regímenes Especiales",
+      "desc": "Duty free, ferias, tráfico postal, zona franca y otros regímenes",
+      "color": "#b45309",
+      "icon": "star",
+      "menus": [
+        {
+          "id": "especiales-m0",
+          "name": "Adjudicación y Subasta",
+          "icon": "gavel",
+          "options": [
+            {
+              "id": "especiales:0:1",
+              "name": "Mis Dims Spcid",
+              "orden": 1
+            },
+            {
+              "id": "especiales:0:2",
+              "name": "Procesar DIMS-SPCID",
+              "orden": 2
+            }
+          ]
+        },
+        {
+          "id": "especiales-m1",
+          "name": "Balance de importación - DIM por instalaciones fijas",
+          "icon": "gauge",
+          "options": [
+            {
+              "id": "especiales:1:1",
+              "name": "Balance de importación",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "especiales-m2",
+          "name": "Charter",
+          "icon": "send-to-back",
+          "options": [
+            {
+              "id": "especiales:2:1",
+              "name": "Registro manifiesto aéreo",
+              "orden": 1
+            },
+            {
+              "id": "especiales:2:2",
+              "name": "Enviar MAC",
+              "orden": 2
+            },
+            {
+              "id": "especiales:2:3",
+              "name": "Mis Manifiestos MAC",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "especiales-m3",
+          "name": "Control Escaner",
+          "icon": "scan-line",
+          "options": [
+            {
+              "id": "especiales:3:1",
+              "name": "Ingresar Nuevo Medio para Control",
+              "orden": 1
+            },
+            {
+              "id": "especiales:3:2",
+              "name": "Bandeja de Control(Alertas/Medios Revisados)",
+              "orden": 2
+            },
+            {
+              "id": "especiales:3:3",
+              "name": "Resultado Observaciones Escaner",
+              "orden": 3
+            },
+            {
+              "id": "especiales:3:4",
+              "name": "Consultas",
+              "orden": 4
+            },
+            {
+              "id": "especiales:3:5",
+              "name": "Asignación de escáner",
+              "orden": 5
+            },
+            {
+              "id": "especiales:3:6",
+              "name": "Listado escáner",
+              "orden": 6
+            },
+            {
+              "id": "especiales:3:7",
+              "name": "Estadísticas control no intrusivo",
+              "orden": 7
+            }
+          ]
+        },
+        {
+          "id": "especiales-m4",
+          "name": "DutyFree Shops",
+          "icon": "shopping-bag",
+          "options": [
+            {
+              "id": "especiales:4:1",
+              "name": "Ingreso Nuevo",
+              "orden": 1
+            },
+            {
+              "id": "especiales:4:2",
+              "name": "Ingreso Busca",
+              "orden": 2
+            },
+            {
+              "id": "especiales:4:3",
+              "name": "Ingreso Registra",
+              "orden": 3
+            },
+            {
+              "id": "especiales:4:4",
+              "name": "Ingreso Cancela",
+              "orden": 4
+            },
+            {
+              "id": "especiales:4:5",
+              "name": "Ingreso Traslado",
+              "orden": 5
+            },
+            {
+              "id": "especiales:4:6",
+              "name": "Ingreso Valida",
+              "orden": 6
+            },
+            {
+              "id": "especiales:4:7",
+              "name": "Salida Nuevo",
+              "orden": 7
+            },
+            {
+              "id": "especiales:4:8",
+              "name": "Salida Busca",
+              "orden": 8
+            },
+            {
+              "id": "especiales:4:9",
+              "name": "Salida Registra",
+              "orden": 9
+            },
+            {
+              "id": "especiales:4:10",
+              "name": "Salida Cancela",
+              "orden": 10
+            },
+            {
+              "id": "especiales:4:11",
+              "name": "Salida Valida",
+              "orden": 11
+            },
+            {
+              "id": "especiales:4:12",
+              "name": "Revierte Validado",
+              "orden": 12
+            },
+            {
+              "id": "especiales:4:13",
+              "name": "Movimiento Ingreso",
+              "orden": 13
+            },
+            {
+              "id": "especiales:4:14",
+              "name": "Movimiento Salida",
+              "orden": 14
+            },
+            {
+              "id": "especiales:4:15",
+              "name": "Reporte de Saldo",
+              "orden": 15
+            },
+            {
+              "id": "especiales:4:16",
+              "name": "Reporte Detalle de Saldo",
+              "orden": 16
+            },
+            {
+              "id": "especiales:4:17",
+              "name": "Consulta por Etapa",
+              "orden": 17
+            },
+            {
+              "id": "especiales:4:18",
+              "name": "Consulta por Partida",
+              "orden": 18
+            },
+            {
+              "id": "especiales:4:19",
+              "name": "Reporte Saldo por Ubicacion",
+              "orden": 19
+            },
+            {
+              "id": "especiales:4:20",
+              "name": "Reporte Salidas por Ventas",
+              "orden": 20
+            },
+            {
+              "id": "especiales:4:21",
+              "name": "Reporte Salidas por Garantia",
+              "orden": 21
+            },
+            {
+              "id": "especiales:4:22",
+              "name": "Ingreso Carga XML",
+              "orden": 22
+            },
+            {
+              "id": "especiales:4:23",
+              "name": "Salida Carga XML",
+              "orden": 23
+            }
+          ]
+        },
+        {
+          "id": "especiales-m5",
+          "name": "FRVMR",
+          "icon": "clipboard-pen",
+          "options": [
+            {
+              "id": "especiales:5:1",
+              "name": "Solicitudes",
+              "orden": 1
+            },
+            {
+              "id": "especiales:5:2",
+              "name": "Evaluación de solicitudes",
+              "orden": 2
+            },
+            {
+              "id": "especiales:5:3",
+              "name": "Reporte Solicitudes",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "especiales-m6",
+          "name": "Material de uso Aeronáutico",
+          "icon": "plane",
+          "options": [
+            {
+              "id": "especiales:6:1",
+              "name": "Registro de Formulario",
+              "orden": 1
+            },
+            {
+              "id": "especiales:6:2",
+              "name": "Mis Formularios",
+              "orden": 2
+            },
+            {
+              "id": "especiales:6:3",
+              "name": "Revisar Formularios",
+              "orden": 3
+            },
+            {
+              "id": "especiales:6:4",
+              "name": "Reportes MUA",
+              "orden": 4
+            }
+          ]
+        },
+        {
+          "id": "especiales-m7",
+          "name": "Pagos Diferidos",
+          "icon": "file-input",
+          "options": [
+            {
+              "id": "especiales:7:1",
+              "name": "Registro de Solicitud",
+              "orden": 1
+            },
+            {
+              "id": "especiales:7:2",
+              "name": "Seguimiento",
+              "orden": 2
+            },
+            {
+              "id": "especiales:7:3",
+              "name": "Consulta",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "especiales-m8",
+          "name": "Tráfico Postal",
+          "icon": "mail",
+          "options": [
+            {
+              "id": "especiales:8:1",
+              "name": "Registro Tráfico Postal",
+              "orden": 1
+            },
+            {
+              "id": "especiales:8:2",
+              "name": "Mis Tráficos Postales",
+              "orden": 2
+            },
+            {
+              "id": "especiales:8:3",
+              "name": "Mis Tráficos Postales Interiores",
+              "orden": 3
+            },
+            {
+              "id": "especiales:8:4",
+              "name": "Mis Envíos Observados",
+              "orden": 4
+            },
+            {
+              "id": "especiales:8:5",
+              "name": "Consulta Trafico Postal - TP",
+              "orden": 5
+            },
+            {
+              "id": "especiales:8:6",
+              "name": "Consulta Tráfico Postal Interior - TPI",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "especiales-m9",
+          "name": "VUELOS NO REGULARES",
+          "icon": "star",
+          "options": [
+            {
+              "id": "especiales:9:1",
+              "name": "Mis vuelos no regulares",
+              "orden": 1
+            },
+            {
+              "id": "especiales:9:2",
+              "name": "Registro vuelo no regular",
+              "orden": 2
+            },
+            {
+              "id": "especiales:9:3",
+              "name": "Control de Ingreso/Salida",
+              "orden": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "name": "Administración y Soporte",
+      "desc": "Usuarios, roles, reglas de negocio, recursos humanos y soporte",
+      "color": "#475569",
+      "icon": "settings",
+      "menus": [
+        {
+          "id": "admin-m0",
+          "name": "ADM Personal",
+          "icon": "user-check",
+          "options": [
+            {
+              "id": "admin:0:1",
+              "name": "Gestión Personal",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m1",
+          "name": "Agenda",
+          "icon": "calendar-days",
+          "options": [
+            {
+              "id": "admin:1:1",
+              "name": "General",
+              "orden": 1
+            },
+            {
+              "id": "admin:1:2",
+              "name": "Examen Previo",
+              "orden": 2
+            },
+            {
+              "id": "admin:1:3",
+              "name": "Aforo",
+              "orden": 3
+            }
+          ]
+        },
+        {
+          "id": "admin-m2",
+          "name": "Envío de Información",
+          "icon": "building-2",
+          "options": [
+            {
+              "id": "admin:2:1",
+              "name": "Enviar Correo Operador",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m3",
+          "name": "Explotación de Datos",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "admin:3:1",
+              "name": "Plataforma de Explotación",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m4",
+          "name": "Firma Digital",
+          "icon": "file-signature",
+          "options": [
+            {
+              "id": "admin:4:1",
+              "name": "Manual",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m5",
+          "name": "Firma Manual",
+          "icon": "pen-tool",
+          "options": [
+            {
+              "id": "admin:5:1",
+              "name": "Notificar Firma Manual",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m6",
+          "name": "Gestión de Usuarios",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "admin:6:1",
+              "name": "Asignación de roles",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m7",
+          "name": "Gestión OCE",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "admin:7:1",
+              "name": "Gestión de Usuarios para gestion de DZF",
+              "orden": 1
+            },
+            {
+              "id": "admin:7:2",
+              "name": "Resetear Contraseña",
+              "orden": 2
+            },
+            {
+              "id": "admin:7:3",
+              "name": "Gestión de Usuarios",
+              "orden": 3
+            },
+            {
+              "id": "admin:7:4",
+              "name": "Liberar Tramites",
+              "orden": 4
+            },
+            {
+              "id": "admin:7:5",
+              "name": "Reprogramar Atención en Plataforma",
+              "orden": 5
+            },
+            {
+              "id": "admin:7:6",
+              "name": "Reprogramar Oficina de Atención",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "admin-m8",
+          "name": "Ingreso de Mercancias",
+          "icon": "truck",
+          "options": [
+            {
+              "id": "admin:8:1",
+              "name": "DIM x PRM",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m9",
+          "name": "Parametricas",
+          "icon": "sliders-horizontal",
+          "options": [
+            {
+              "id": "admin:9:1",
+              "name": "Control utisa intervencion",
+              "orden": 1
+            }
+          ]
+        },
+        {
+          "id": "admin-m10",
+          "name": "Recurso Humanos",
+          "icon": "user-check",
+          "options": [
+            {
+              "id": "admin:10:1",
+              "name": "Seguimiento RRHH",
+              "orden": 1
+            },
+            {
+              "id": "admin:10:2",
+              "name": "Servidores Públicos",
+              "orden": 2
+            },
+            {
+              "id": "admin:10:3",
+              "name": "Planilla Presupuestaria",
+              "orden": 3
+            },
+            {
+              "id": "admin:10:4",
+              "name": "Programación de técnicos",
+              "orden": 4
+            },
+            {
+              "id": "admin:10:5",
+              "name": "Gestión de personal",
+              "orden": 5
+            },
+            {
+              "id": "admin:10:6",
+              "name": "Actualización Ítems",
+              "orden": 6
+            }
+          ]
+        },
+        {
+          "id": "admin-m11",
+          "name": "Reglas",
+          "icon": "settings",
+          "options": [
+            {
+              "id": "admin:11:1",
+              "name": "Editor de Reglas",
+              "orden": 1
+            },
+            {
+              "id": "admin:11:2",
+              "name": "Listas Aprobador",
+              "orden": 2
+            },
+            {
+              "id": "admin:11:3",
+              "name": "Reporte listas",
+              "orden": 3
+            },
+            {
+              "id": "admin:11:4",
+              "name": "Listas Editor",
+              "orden": 4
+            },
+            {
+              "id": "admin:11:5",
+              "name": "Consulta Historico",
+              "orden": 5
+            }
+          ]
+        },
+        {
+          "id": "admin-m12",
+          "name": "Soporte",
+          "icon": "user-cog",
+          "options": [
+            {
+              "id": "admin:12:1",
+              "name": "Envio Servicios GNS",
+              "orden": 1
+            },
+            {
+              "id": "admin:12:2",
+              "name": "Consultas Entidades Externas",
+              "orden": 2
+            },
+            {
+              "id": "admin:12:3",
+              "name": "Baja Medio Transporte",
+              "orden": 3
+            },
+            {
+              "id": "admin:12:4",
+              "name": "Alta Medio Transporte",
+              "orden": 4
+            },
+            {
+              "id": "admin:12:5",
+              "name": "Migración Medios GNS",
+              "orden": 5
+            },
+            {
+              "id": "admin:12:6",
+              "name": "Validar con Terceros",
+              "orden": 6
+            },
+            {
+              "id": "admin:12:7",
+              "name": "Alta GNS",
+              "orden": 7
+            },
+            {
+              "id": "admin:12:8",
+              "name": "Baja GNS",
+              "orden": 8
+            },
+            {
+              "id": "admin:12:9",
+              "name": "Validar SEGIP",
+              "orden": 9
+            },
+            {
+              "id": "admin:12:10",
+              "name": "Soporte control de saldos",
+              "orden": 10
+            },
+            {
+              "id": "admin:12:11",
+              "name": "Crear instancia BPM",
+              "orden": 11
+            },
+            {
+              "id": "admin:12:12",
+              "name": "Reenvio UZF a GNS",
+              "orden": 12
+            }
+          ]
+        },
+        {
+          "id": "admin-m13",
+          "name": "Usuarios Externo",
+          "icon": "users-round",
+          "options": [
+            {
+              "id": "admin:13:1",
+              "name": "Registro Personas",
+              "orden": 1
+            },
+            {
+              "id": "admin:13:2",
+              "name": "Asignación de Roles",
+              "orden": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pagos",
+      "name": "Pagos",
+      "desc": "Pagos electrónicos y liquidaciones",
+      "color": "#15803d",
+      "icon": "credit-card",
+      "menus": [
+        {
+          "id": "pagos-m0",
+          "name": "MODBNK",
+          "icon": "credit-card",
+          "options": [
+            {
+              "id": "pagos:0:1",
+              "name": "Pagos Miscelaneos",
+              "orden": 1
+            },
+            {
+              "id": "pagos:0:2",
+              "name": "Pagos Declaraciones",
+              "orden": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

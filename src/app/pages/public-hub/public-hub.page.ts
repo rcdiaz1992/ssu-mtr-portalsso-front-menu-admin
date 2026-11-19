@@ -3,6 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { menuIconClass } from '../../data/menu-icons';
+import { menuCubeColor } from '../../data/menu-v2.adapter';
 import {
   PUBLIC_OCE_MENU,
   PublicMenuNode,
@@ -129,6 +130,10 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   /** Evita bucles navigate ↔ paramMap al sincronizar la URL del hub. */
   private applyingRoute = false;
   private routeSub?: Subscription;
+  /** Tick para reiniciar stroke SVG (mapa Bolivia + wordmark SUMA). */
+  private mapTick = Date.now();
+  private mapReplayTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly bannerReplayMs = 8500;
 
   constructor(
     private router: Router,
@@ -144,6 +149,14 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
 
   get theme() {
     return this.themeSvc.theme;
+  }
+
+  get boliviaBannerSvgSrc(): string {
+    return `assets/img/bolivia-departments-outline.svg?v=stroke&t=${this.mapTick}`;
+  }
+
+  get sumaBannerSvgSrc(): string {
+    return `assets/img/suma-wordmark.svg?v=sg-tight&t=${this.mapTick}`;
   }
 
   /** Badge del panel (estilo kc-logo de registro habituales). */
@@ -309,6 +322,7 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.stopBannerSvgReplay();
     this.routeSub?.unsubscribe();
     this.destroyRecaptcha();
     document.documentElement.removeAttribute('data-portal-view');
@@ -317,6 +331,8 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   toggleTheme(ev?: Event): void {
     ev?.stopPropagation();
     this.themeSvc.toggle();
+    queueMicrotask(() => void this.mountEffects());
+    setTimeout(() => void this.mountEffects(), 160);
   }
 
   toggleNav(): void {
@@ -336,6 +352,17 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     return menuIconClass(item.titulo, item.descripcion);
   }
 
+  /** Mismo acento de color que los cubos del portal. */
+  cubeColor(idOrIndex: string | number): string {
+    if (typeof idOrIndex === 'number') return menuCubeColor(idOrIndex);
+    const idx = this.menus.findIndex((m) => m.id === idOrIndex);
+    return menuCubeColor(idx >= 0 ? idx : 0);
+  }
+
+  cubeOptionsLabel(n: number): string {
+    return n === 1 ? '1 opción' : `${n} opciones`;
+  }
+
   hasChildren(item: PublicMenuNode): boolean {
     return !!item.opciones?.length;
   }
@@ -347,12 +374,62 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   rootCubes(): PublicMenuNode[] {
     const q = this.homeFilter.trim().toLowerCase();
     if (!q) return this.menus;
-    return this.menus.filter(
-      (m) =>
-        m.titulo.toLowerCase().includes(q) ||
-        m.descripcion.toLowerCase().includes(q) ||
-        m.opciones.some((c) => c.titulo.toLowerCase().includes(q))
+    return this.menus.filter((m) => this.nodeOrDescendantMatches(m, q));
+  }
+
+  /** Home: Acceso a operadores (registro + ops) y Acceso público (consultas + utilitarios). */
+  homeGroups(): { id: string; titulo: string; items: PublicMenuNode[] }[] {
+    const cubes = this.rootCubes();
+    const byId = (id: string) => cubes.find((c) => c.id === id);
+    const operadores = [byId('registro'), byId('ops')].filter(
+      (x): x is PublicMenuNode => !!x
     );
+    const publico = [byId('consultas'), byId('utilitarios')].filter(
+      (x): x is PublicMenuNode => !!x
+    );
+    const groups: { id: string; titulo: string; items: PublicMenuNode[] }[] = [];
+    if (operadores.length) {
+      groups.push({ id: 'operadores', titulo: 'Acceso a operadores', items: operadores });
+    }
+    if (publico.length) {
+      groups.push({ id: 'publico', titulo: 'Acceso público', items: publico });
+    }
+    return groups;
+  }
+
+  /** Resultados del buscador: opciones (hoja o intermedias) en cualquier nivel. */
+  searchHits(): Array<{ node: PublicMenuNode; path: string }> {
+    const q = this.homeFilter.trim().toLowerCase();
+    if (!q) return [];
+    const hits: Array<{ node: PublicMenuNode; path: string }> = [];
+    const walk = (node: PublicMenuNode, trail: string[]) => {
+      const kids = node.opciones || [];
+      // No listar cubos raíz; sí opciones de 2.º / 3.er nivel
+      if (trail.length && this.nodeMatches(node, q)) {
+        hits.push({
+          node,
+          path: trail.join(' · '),
+        });
+      }
+      const next = [...trail, node.titulo];
+      for (const child of kids) walk(child, next);
+    };
+    for (const root of this.menus) walk(root, []);
+    return hits.slice(0, 40);
+  }
+
+  openFromSearch(node: PublicMenuNode): void {
+    this.homeFilter = '';
+    if (this.hasChildren(node)) {
+      this.enterSection(node);
+      return;
+    }
+    const parent = this.findParent(node.id);
+    if (parent) {
+      const grand = this.findParent(parent.id);
+      this.activeSection = this.hasChildren(parent) ? parent : grand || parent;
+    }
+    this.openLeaf(node);
   }
 
   sectionChildren(): PublicMenuNode[] {
@@ -363,10 +440,39 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     const q = this.menuFilter.trim().toLowerCase();
     const list = this.activeSection?.opciones || [];
     if (!q) return list;
-    return list.filter(
-      (m) =>
-        m.titulo.toLowerCase().includes(q) || m.descripcion.toLowerCase().includes(q)
+    return list
+      .map((item) => this.filterNode(item, q))
+      .filter((item): item is PublicMenuNode => !!item);
+  }
+
+  leaves(item: PublicMenuNode): PublicMenuNode[] {
+    if (!item.opciones?.length) return [item];
+    return item.opciones.reduce(
+      (acc, child) => acc.concat(this.leaves(child)),
+      [] as PublicMenuNode[]
     );
+  }
+
+  private nodeMatches(item: PublicMenuNode, q: string): boolean {
+    return (
+      (item.titulo || '').toLowerCase().includes(q) ||
+      (item.descripcion || '').toLowerCase().includes(q)
+    );
+  }
+
+  private nodeOrDescendantMatches(item: PublicMenuNode, q: string): boolean {
+    if (this.nodeMatches(item, q)) return true;
+    return (item.opciones || []).some((c) => this.nodeOrDescendantMatches(c, q));
+  }
+
+  private filterNode(item: PublicMenuNode, q: string): PublicMenuNode | null {
+    const kids = (item.opciones || [])
+      .map((c) => this.filterNode(c, q))
+      .filter((c): c is PublicMenuNode => !!c);
+    if (this.nodeMatches(item, q) || kids.length) {
+      return { ...item, opciones: kids.length ? kids : item.opciones };
+    }
+    return null;
   }
 
   isActive(item: PublicMenuNode): boolean {
@@ -714,6 +820,8 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private async mountEffects(): Promise<void> {
+    this.replayBannerSvg();
+    this.startBannerSvgReplay();
     try {
       if ((window as any).ParticlesBg?.autoMount) {
         await (window as any).ParticlesBg.autoMount();
@@ -722,6 +830,25 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
       /* ignore */
     }
     await this.mountHomeParticles(true);
+  }
+
+  /** Reinicia stroke animation: mapa Bolivia + wordmark SUMA. */
+  private replayBannerSvg(): void {
+    this.zone.run(() => {
+      this.mapTick = Date.now();
+    });
+  }
+
+  private startBannerSvgReplay(): void {
+    this.stopBannerSvgReplay();
+    this.mapReplayTimer = setInterval(() => this.replayBannerSvg(), this.bannerReplayMs);
+  }
+
+  private stopBannerSvgReplay(): void {
+    if (this.mapReplayTimer) {
+      clearInterval(this.mapReplayTimer);
+      this.mapReplayTimer = null;
+    }
   }
 
   private async mountHomeParticles(_force = false): Promise<void> {

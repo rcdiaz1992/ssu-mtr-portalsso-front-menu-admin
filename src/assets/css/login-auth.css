@@ -18,6 +18,73 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 0.28s;
   --space-4: 1.35rem;
+
+  /* Oscuro por defecto: carbón institucional + oro */
+  --form-page-bg:
+    radial-gradient(900px 520px at 50% 16%, rgba(212, 175, 55, 0.1), transparent 62%),
+    radial-gradient(640px 380px at 88% 78%, rgba(18, 28, 40, 0.9), transparent 55%),
+    linear-gradient(165deg, #0a0e14 0%, #10161e 48%, #121820 100%);
+  --form-surface: linear-gradient(165deg, #1a222e 0%, #161d27 55%, #121820 100%);
+  --form-border: rgba(212, 175, 55, 0.28);
+  --form-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 22px 48px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(212, 175, 55, 0.1);
+  --form-ink: #f3f7ff;
+  --form-muted: rgba(220, 228, 238, 0.72);
+  --form-field-outline: rgba(255, 255, 255, 0.32);
+  --form-field-outline-hover: rgba(255, 255, 255, 0.55);
+  --form-field-outline-focus: #d4af37;
+  --form-field-label: rgba(243, 247, 255, 0.86);
+  --form-field-label-focus: #d4af37;
+  --form-field-ink: #ffffff;
+  --form-field-caret: #d4af37;
+  --form-field-autofill-bg: #161d27;
+  --form-link: #d4af37;
+}
+
+html[data-portal-theme="claro"] {
+  --form-page-bg:
+    radial-gradient(900px 520px at 50% 18%, rgba(19, 87, 166, 0.14), transparent 62%),
+    linear-gradient(165deg, #e8f1fa 0%, #d5e4f4 48%, #c5d8ec 100%);
+  --form-surface: #ffffff;
+  --form-border: rgba(19, 87, 166, 0.16);
+  --form-shadow: 0 18px 40px rgba(11, 39, 72, 0.12);
+  --form-ink: #0b2748;
+  --form-muted: #5b6b7f;
+  --form-field-outline: rgba(11, 39, 72, 0.38);
+  --form-field-outline-hover: rgba(19, 87, 166, 0.65);
+  --form-field-outline-focus: #1357a6;
+  --form-field-label: rgba(11, 39, 72, 0.72);
+  --form-field-label-focus: #1357a6;
+  --form-field-ink: #12233a;
+  --form-field-caret: #1357a6;
+  --form-field-autofill-bg: #ffffff;
+  --form-link: #1357a6;
+}
+
+html[data-portal-theme="oscuro"] {
+  --form-page-bg:
+    radial-gradient(900px 520px at 50% 16%, rgba(212, 175, 55, 0.1), transparent 62%),
+    radial-gradient(640px 380px at 88% 78%, rgba(18, 28, 40, 0.9), transparent 55%),
+    linear-gradient(165deg, #0a0e14 0%, #10161e 48%, #121820 100%);
+  --form-surface: linear-gradient(165deg, #1a222e 0%, #161d27 55%, #121820 100%);
+  --form-border: rgba(212, 175, 55, 0.28);
+  --form-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 22px 48px rgba(0, 0, 0, 0.45),
+    0 0 36px rgba(212, 175, 55, 0.1);
+  --form-ink: #f3f7ff;
+  --form-muted: rgba(220, 228, 238, 0.72);
+  --form-field-outline: rgba(255, 255, 255, 0.32);
+  --form-field-outline-hover: rgba(255, 255, 255, 0.55);
+  --form-field-outline-focus: #d4af37;
+  --form-field-label: rgba(243, 247, 255, 0.86);
+  --form-field-label-focus: #d4af37;
+  --form-field-ink: #ffffff;
+  --form-field-caret: #d4af37;
+  --form-field-autofill-bg: #161d27;
+  --form-link: #d4af37;
 }
 
 body {
@@ -49,11 +116,11 @@ body {
   flex-direction: column;
   align-items: stretch;
   justify-content: stretch;
-  /* Nocturno afinado al logo Aduana: carbón + oro mostaza #c5a04d + plata #939598 */
+  /* Alternativa 1: carbón institucional + oro #d4af37 */
   background:
-    radial-gradient(780px 420px at 18% 12%, rgba(197, 160, 77, 0.14), transparent 58%),
-    radial-gradient(900px 520px at 78% 88%, rgba(147, 149, 152, 0.1), transparent 60%),
-    linear-gradient(168deg, #0a0c10 0%, #141820 42%, #1a1c22 100%) !important;
+    radial-gradient(780px 420px at 18% 12%, rgba(212, 175, 55, 0.14), transparent 58%),
+    radial-gradient(900px 520px at 78% 88%, rgba(107, 114, 128, 0.1), transparent 60%),
+    linear-gradient(168deg, #0a0e14 0%, #121820 42%, #161d27 100%) !important;
   color: #e8e8ea;
 }
 
@@ -125,32 +192,58 @@ body {
 }
 
 .auth-stage-eyebrow {
-  margin: 0 0 0.2rem;
-  font-size: clamp(0.62rem, 2.4vw, 0.78rem);
-  letter-spacing: 0.28em;
+  margin: 0;
+  font-size: clamp(0.78rem, 2.8vw, 1rem);
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: rgba(147, 149, 152, 0.92);
   font-weight: 600;
+  line-height: 1.1;
 }
 
 .auth-stage-title {
-  margin: 0;
+  margin: 0.05rem 0 0;
   font-family: var(--font-display);
   font-size: clamp(1.85rem, 7.5vw, 3.65rem);
   font-weight: 700;
   letter-spacing: 0.12em;
-  line-height: 0.92;
+  line-height: 0.85;
   color: #c5a04d;
   text-shadow: 0 0 22px rgba(197, 160, 77, 0.28);
 }
 
+.auth-brand-suma {
+  display: block;
+  width: clamp(160px, 38vw, 280px);
+  height: auto;
+  margin: 0;
+  object-fit: contain;
+  object-position: left center;
+  transform: none;
+  filter: saturate(0.92) brightness(0.96) contrast(1.05)
+    drop-shadow(0 0 18px rgba(197, 160, 77, 0.32));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .auth-stage-sub {
-  margin: 0.4rem 0 0;
-  font-size: clamp(0.62rem, 1.5vw, 0.88rem);
-  letter-spacing: 0.06em;
+  margin: 0.1rem 0 0;
+  font-size: clamp(0.76rem, 1.9vw, 1.05rem);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: rgba(196, 198, 202, 0.78);
-  max-width: 34ch;
+  max-width: 38ch;
+  line-height: 1.25;
 }
 
 .auth-stage-brand-map {
@@ -223,14 +316,17 @@ body {
   z-index: 4;
 }
 
-html[data-portal-theme="claro"] .auth-shell.auth-shell--centered {
-  background:
-    radial-gradient(900px 520px at 50% 18%, rgba(19, 87, 166, 0.14), transparent 62%),
-    linear-gradient(165deg, #e8f1fa 0%, #d5e4f4 48%, #c5d8ec 100%) !important;
-  color: var(--an-ink);
+html[data-portal-theme="claro"] .auth-shell.auth-shell--centered,
+html[data-portal-theme="oscuro"] .auth-shell.auth-shell--centered {
+  background: var(--form-page-bg) !important;
+  color: var(--form-ink);
 }
 
 html[data-portal-theme="claro"] .auth-shell--centered .auth-stage-bg > .tsparticles-bg {
+  opacity: 0.5;
+}
+
+html[data-portal-theme="oscuro"] .auth-shell--centered .auth-stage-bg > .tsparticles-bg {
   opacity: 0.55;
 }
 
@@ -239,19 +335,25 @@ html[data-portal-theme="claro"] .auth-stage-sub {
   color: rgba(11, 39, 72, 0.7);
 }
 
+html[data-portal-theme="oscuro"] .auth-stage-eyebrow,
+html[data-portal-theme="oscuro"] .auth-stage-sub {
+  color: rgba(196, 198, 202, 0.82);
+}
+
+/* SUMA dorado en ambos; tipografía de apoyo según tema */
 html[data-portal-theme="claro"] .auth-stage-title {
-  color: #0b2748;
+  color: #c5a04d;
   text-shadow: none;
 }
 
-html[data-portal-theme="claro"] .auth-stage-brand-map {
-  filter: drop-shadow(0 0 12px rgba(19, 87, 166, 0.28));
+html[data-portal-theme="oscuro"] .auth-stage-title {
+  color: #d4af37;
+  text-shadow: 0 0 22px rgba(212, 175, 55, 0.28);
 }
 
-html[data-portal-theme="claro"] .auth-brand-bolivia {
-  /* Oro SVG → azul institucional Aduana */
-  filter: brightness(0) saturate(100%) invert(22%) sepia(72%) saturate(1800%)
-    hue-rotate(192deg) brightness(0.95) contrast(1.05);
+html[data-portal-theme="claro"] .auth-stage-brand-map,
+html[data-portal-theme="oscuro"] .auth-stage-brand-map {
+  filter: drop-shadow(0 0 12px rgba(197, 160, 77, 0.32));
 }
 
 html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card--siat,
@@ -397,38 +499,32 @@ html[data-portal-theme="oscuro"] .theme-fab {
   box-shadow: 0 0 0 1px rgba(197, 160, 77, 0.22), 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-html[data-portal-theme="claro"] .auth-shell {
-  background: linear-gradient(180deg, #f5f9fc 0%, #eaf2f9 100%) !important;
+/* Paneles / cards: claro = claro, oscuro = oscuro (tokens --form-*) */
+html[data-portal-theme="claro"] .auth-shell,
+html[data-portal-theme="oscuro"] .auth-shell {
+  background: var(--form-page-bg) !important;
 }
 
-html[data-portal-theme="claro"] .auth-panel {
-  background: linear-gradient(180deg, #f7fbfe 0%, #eef5fb 100%);
+html[data-portal-theme="claro"] .auth-panel,
+html[data-portal-theme="oscuro"] .auth-panel {
+  background: transparent;
+  color: var(--form-ink);
 }
 
 html[data-portal-theme="claro"] .auth-panel > .tsparticles-bg {
-  opacity: 0.55;
+  opacity: 0.35;
 }
 
 html[data-portal-theme="oscuro"] .auth-panel > .tsparticles-bg {
-  opacity: 0.4;
+  opacity: 0.45;
 }
 
-html[data-portal-theme="claro"] .auth-card {
-  background: #ffffff;
-  border: 1px solid rgba(19, 87, 166, 0.12);
-  box-shadow: 0 16px 36px rgba(11, 39, 72, 0.1);
-}
-
-html[data-portal-theme="oscuro"] .auth-panel {
-  background: linear-gradient(180deg, #0b2748 0%, #061526 100%);
-  color: #eef5ff;
-}
-
+html[data-portal-theme="claro"] .auth-card,
 html[data-portal-theme="oscuro"] .auth-card {
-  background: linear-gradient(165deg, #123a5c 0%, #0b2748 100%);
-  color: #eef5ff;
-  border: 1px solid rgba(201, 162, 39, 0.22);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  background: var(--form-surface);
+  color: var(--form-ink);
+  border: 1px solid var(--form-border);
+  box-shadow: var(--form-shadow);
 }
 
 html[data-portal-theme="oscuro"] .auth-card h2,
@@ -509,8 +605,8 @@ html[data-portal-theme="oscuro"] .auth-alt a:hover {
   justify-content: space-between;
   gap: var(--space-4);
   background:
-    radial-gradient(700px 400px at 20% 20%, rgba(31, 122, 212, 0.35), transparent 60%),
-    linear-gradient(160deg, #061526, #0b2748 55%, #0f4c7a);
+    radial-gradient(700px 400px at 20% 20%, rgba(212, 175, 55, 0.16), transparent 60%),
+    linear-gradient(160deg, #0a0e14, #121820 55%, #161d27);
   overflow: hidden;
   isolation: isolate;
   min-height: 0;
@@ -753,17 +849,24 @@ html[data-portal-theme="oscuro"] .auth-alt a:hover {
 
 .auth-full__inner {
   width: 100%;
-  background: var(--an-white);
-  border: 1px solid var(--an-line);
+  background: var(--form-surface);
+  border: 1px solid var(--form-border);
   border-radius: 16px;
   padding: 2rem 1.85rem 2.15rem;
-  box-shadow: var(--shadow);
+  box-shadow: var(--form-shadow);
   box-sizing: border-box;
+  color: var(--form-ink);
 }
 
-html[data-portal-theme="oscuro"] .auth-full__inner {
-  background: linear-gradient(165deg, #123a5c 0%, #0b2748 100%);
-  border-color: rgba(201, 162, 39, 0.22);
+.auth-full__inner h2,
+.auth-full__inner .kc-head--compact h2 {
+  color: var(--form-ink);
+}
+
+.auth-full__inner .sub,
+.auth-full__inner .nh-desc,
+.auth-full__inner label {
+  color: var(--form-muted);
 }
 
 .auth-full--compact .auth-full__inner {
@@ -960,19 +1063,17 @@ html[data-portal-theme="oscuro"] .btn-ghost {
   overflow: hidden;
 }
 
-/* Card login centrado (referencia Impuestos) */
+/* Card login centrado (mismo look en claro / oscuro) */
 .auth-card.auth-card--siat {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
   padding: clamp(1.55rem, 3vh, 2.35rem) clamp(1.6rem, 3.4vw, 2.6rem) 1.55rem;
   border-radius: 20px;
-  border: 1px solid rgba(201, 162, 39, 0.28);
-  background: linear-gradient(165deg, rgba(18, 58, 92, 0.94) 0%, rgba(11, 39, 72, 0.98) 100%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
-    0 22px 48px rgba(0, 0, 0, 0.35),
-    0 0 40px rgba(201, 162, 39, 0.12);
+  border: 1px solid var(--form-border);
+  background: var(--form-surface);
+  box-shadow: var(--form-shadow);
+  color: var(--form-ink);
   text-align: center;
   overflow: visible;
   box-sizing: border-box;
@@ -991,28 +1092,20 @@ html[data-portal-theme="oscuro"] .btn-ghost {
   object-fit: contain;
 }
 
-/* En login centrado oscuro forzar logo blanco visible */
-html[data-portal-theme="oscuro"] .auth-card--siat .aduana-login-logo__img--color {
-  display: none !important;
-}
-
-html[data-portal-theme="oscuro"] .auth-card--siat .aduana-login-logo__img--blanco {
-  display: block !important;
-}
 
 .auth-card--siat .auth-card-title {
   margin: 0 0 0.25rem;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 2.5vh, 1.6rem);
   font-weight: 700;
-  color: #f3f7ff;
+  color: var(--form-ink);
   text-align: center;
 }
 
 .auth-card--siat .auth-card-sub,
 .auth-card--siat .sub {
   text-align: center;
-  color: rgba(238, 245, 255, 0.78);
+  color: var(--form-muted);
 }
 
 .auth-card--siat .mat-auth-form {
@@ -1073,86 +1166,65 @@ html[data-portal-theme="oscuro"] .auth-card--siat .aduana-login-logo__img--blanc
   font-size: 0.95rem;
 }
 
-html[data-portal-theme="claro"] .auth-card.auth-card--siat {
-  background: #ffffff;
-  border-color: rgba(19, 87, 166, 0.18);
-  box-shadow: 0 18px 40px rgba(11, 39, 72, 0.14);
-}
-
-html[data-portal-theme="claro"] .auth-card--siat .auth-card-title {
-  color: var(--an-ink);
-}
-
-html[data-portal-theme="claro"] .auth-card--siat .auth-card-sub,
-html[data-portal-theme="claro"] .auth-card--siat .sub {
-  color: var(--an-muted);
-}
-
-/* Campos outline legibles sobre card oscura del login centrado */
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: rgba(255, 255, 255, 0.35) !important;
-}
-
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-floating-label,
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field label {
-  color: rgba(243, 247, 255, 0.88) !important;
-}
-
-html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element {
-  color: #ffffff !important;
-  caret-color: #e2c15a;
-}
-
 .auth-card--siat .mat-auth-field .mat-mdc-form-field-infix {
   min-height: 3.1rem;
   padding-top: 1rem;
   padding-bottom: 0.75rem;
 }
 
-/* Tema claro: bordes/labels/texto visibles sobre card blanca */
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: rgba(11, 39, 72, 0.38) !important;
+/* Campos / acciones del login: mismo tratamiento en claro y oscuro */
+.auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+.auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+.auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing,
+.auth-full__inner .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+.auth-full__inner .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+.auth-full__inner .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--form-field-outline) !important;
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: #1357a6 !important;
+.auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+.auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+.auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing,
+.auth-full__inner .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+.auth-full__inner .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+.auth-full__inner .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--form-field-outline-focus) !important;
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-floating-label,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field label,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-floating-label--float-above {
-  color: rgba(11, 39, 72, 0.72) !important;
+.auth-card--siat .mat-auth-field .mdc-floating-label,
+.auth-card--siat .mat-auth-field label,
+.auth-full__inner .mat-auth-field .mdc-floating-label,
+.auth-full__inner .mat-auth-field label {
+  color: var(--form-field-label) !important;
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-floating-label,
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused label {
-  color: #1357a6 !important;
+.auth-card--siat .mat-auth-field.mat-focused .mdc-floating-label,
+.auth-card--siat .mat-auth-field.mat-focused label,
+.auth-full__inner .mat-auth-field.mat-focused .mdc-floating-label,
+.auth-full__inner .mat-auth-field.mat-focused label {
+  color: var(--form-field-label-focus) !important;
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element {
-  color: #12233a !important;
-  caret-color: #1357a6;
+.auth-card--siat .mat-auth-field input.mat-mdc-input-element,
+.auth-full__inner .mat-auth-field input.mat-mdc-input-element,
+.auth-full__inner .mat-auth-field textarea.mat-mdc-input-element {
+  color: var(--form-field-ink) !important;
+  -webkit-text-fill-color: var(--form-field-ink) !important;
+  caret-color: var(--form-field-caret);
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element::placeholder {
-  color: rgba(11, 39, 72, 0.4);
+.auth-card--siat .auth-eye,
+.auth-card--siat .mat-mdc-icon-button,
+.auth-full__inner .mat-mdc-icon-button {
+  color: var(--form-link) !important;
 }
 
-html[data-portal-theme="claro"] .auth-card--siat .auth-eye,
-html[data-portal-theme="claro"] .auth-card--siat .mat-mdc-icon-button {
-  color: #1357a6 !important;
-}
-
-html[data-portal-theme="claro"] .auth-card--siat .auth-actions-mat--siat a,
-html[data-portal-theme="claro"] .auth-card--siat .auth-link-btn,
-html[data-portal-theme="claro"] .auth-card--siat .mat-mdc-button:not(.auth-submit--wide) {
-  color: #1357a6 !important;
+.auth-card--siat .auth-actions-mat--siat a,
+.auth-card--siat .auth-link-btn,
+.auth-card--siat .mat-mdc-button:not(.auth-submit--wide),
+.auth-full__inner .auth-link-btn,
+.auth-full__inner a.mat-mdc-button {
+  color: var(--form-link) !important;
 }
 
 .aduana-login-logo {
@@ -1617,6 +1689,10 @@ button.captcha-refresh.mat-mdc-icon-button {
     width: clamp(68px, 18vw, 112px);
   }
 
+  .auth-brand-suma {
+    width: clamp(150px, 36vw, 240px);
+  }
+
   .auth-visual {
     min-height: auto;
   }
@@ -1650,6 +1726,10 @@ button.captcha-refresh.mat-mdc-icon-button {
   .auth-stage-title {
     font-size: clamp(1.7rem, 11vw, 2.35rem);
     letter-spacing: 0.1em;
+  }
+
+  .auth-brand-suma {
+    width: clamp(140px, 48vw, 210px);
   }
 
   .auth-stage-sub {
@@ -1687,6 +1767,10 @@ button.captcha-refresh.mat-mdc-icon-button {
 
   .auth-stage-title {
     font-size: clamp(1.75rem, 5.5vh, 3rem);
+  }
+
+  .auth-brand-suma {
+    width: clamp(148px, 26vh, 260px);
   }
 
   .auth-brand-bolivia {

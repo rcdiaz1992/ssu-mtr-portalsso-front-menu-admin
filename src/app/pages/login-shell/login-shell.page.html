@@ -30,7 +30,17 @@
       <header class="auth-stage-brand" aria-label="SUMA · Aduana Nacional">
         <div class="auth-stage-brand-text">
           <p class="auth-stage-eyebrow">Aduana Nacional</p>
-          <h1 class="auth-stage-title">SUMA</h1>
+          <h1 class="auth-stage-title">
+            <span class="visually-hidden">SUMA</span>
+            <img
+              class="auth-brand-suma"
+              [src]="sumaSvgSrc"
+              alt=""
+              width="320"
+              height="80"
+              draggable="false"
+            />
+          </h1>
           <p class="auth-stage-sub">Sistema Único de Modernización Aduanera</p>
         </div>
         <div class="auth-stage-brand-map" aria-hidden="true">

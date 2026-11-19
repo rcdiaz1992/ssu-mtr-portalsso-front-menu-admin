@@ -1,12 +1,25 @@
 import { AfterViewInit, Component, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MENU_CONFIG } from '../../config/menu';
+import {
+  buildMenuV2View,
+  menuCubeColor,
+  menuV2IconClass,
+  MenuEdition,
+  MenuV2Catalog,
+  MenuV2Family,
+  MenuV2MenuCard,
+} from '../../data/menu-v2.adapter';
 import { menuIconClass } from '../../data/menu-icons';
 import { SsoAuthService, SsoMenuNode } from '../../services/sso-auth.service';
 import { SumaSessionService } from '../../services/suma-session.service';
 import { ThemeService } from '../../services/theme.service';
 
-const FAV_KEY = 'suma.menu.favorites';/** Máximo de favoritos en acceso rápido (antes 6). */
+const FAV_KEY = 'suma.menu.favorites';
+const MENU_EDITION_KEY = MENU_CONFIG.editionStorageKey;
+/** Máximo de favoritos en acceso rápido (antes 6). */
 const FAV_SLOTS = 12;
 /** Huecos vacíos visibles como guía (no llenar los 12). */
 const FAV_EMPTY_HINT = 2;
@@ -45,10 +58,28 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   ];
   private readonly bannerRotateMs = 8500;
   private bannerRotateTimer: ReturnType<typeof setInterval> | null = null;
+  /** Tick para reiniciar stroke SVG (mapa Bolivia + wordmark SUMA). */
+  private mapTick = Date.now();
   /** Sección (cubo de 1.er nivel) activa → mini-menú lateral. */
   activeSection: SsoMenuNode | null = null;
   /** Cubo expandido en el home (submenú inline, estilo Impuestos). */
   expandedCubeId: number | null = null;
+  /** V1 = árbol SSO tal cual · V2 = catálogo JSON + diseño mosaico (misma data de sesión). */
+  menuEdition: MenuEdition = MENU_CONFIG.defaultEdition;
+  /** Si false, se ocultan los botones V1/V2 (ver menu.config.ts). */
+  readonly showMenuEditionToggle = MENU_CONFIG.showEditionToggle;
+  private menuV2Catalog: MenuV2Catalog | null = null;
+  menuV2Families: MenuV2Family[] = [];
+  /** Familia expandida en home (acordeón). */
+  v2OpenFamilyId: string | null = null;
+  /** Menú dentro del desplegable con opciones abiertas. */
+  v2OpenMenuId: string | null = null;
+  /** Familia activa en navegación V2 (equivalente a activeSection de V1). */
+  v2ActiveFamilyId: string | null = null;
+  /** Menú expandido en la vista sección / lateral V2. */
+  v2SectionMenuId: string | null = null;
+  /** Acceso rápido visible en V2 (toggle del bosquejo). */
+  v2QuickAccessOn = true;
   favoriteIds = new Set<number>();
   /** Opción abierta dentro del shell (iframe), como el portal SUMA. */
   activeId: number | null = null;
@@ -82,12 +113,22 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     private session: SumaSessionService,
     private themeSvc: ThemeService,
     private sanitizer: DomSanitizer,
-    private zone: NgZone
+    private zone: NgZone,
+    private http: HttpClient
   ) {}
 
   get theme() {
     return this.themeSvc.theme;
   }
+
+  get boliviaBannerSvgSrc(): string {
+    return `assets/img/bolivia-departments-outline.svg?v=stroke&t=${this.mapTick}`;
+  }
+
+  get sumaBannerSvgSrc(): string {
+    return `assets/img/suma-wordmark.svg?v=sg-tight&t=${this.mapTick}`;
+  }
+
 
   /**
    * El proxy (patchTopBreakout) convierte window.top → indexOce en postMessage.
@@ -115,6 +156,11 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     if (this.userPanelOpen) this.userPanelOpen = false;
   }
 
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.v2OpenFamilyId) this.closeV2Panels();
+  }
+
   ngOnInit(): void {
     // OCE (Charter y otros) llama parent.hideScroll / showScroll en modales Bootstrap.
     const w = window as Window & { hideScroll?: () => void; showScroll?: () => void };
@@ -126,6 +172,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     } catch {
       this.sideCollapsed = false;
     }
+    try {
+      const stored = localStorage.getItem(MENU_EDITION_KEY);
+      this.menuEdition =
+        stored === 'v2' || stored === 'v1' ? stored : MENU_CONFIG.defaultEdition;
+    } catch {
+      this.menuEdition = MENU_CONFIG.defaultEdition;
+    }
+    this.loadMenuV2Catalog();
 
     const token = this.session.token;
     this.usuario = this.session.usuario;
@@ -155,6 +209,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
         this.correo = session.correo;
         this.dependencia = session.dependencia || this.perfil;
         this.menus = session.menus;
+        this.rebuildMenuV2();
         this.initials = this.makeInitials(this.nombre || this.usuario || 'SU');
         if (session.tipo) sessionStorage.setItem('suma.tipoUser', session.tipo);
         if (session.usuario) sessionStorage.setItem('suma.usuario', session.usuario);
@@ -209,6 +264,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   toggleTheme(ev?: Event): void {
     ev?.stopPropagation();
     this.themeSvc.toggle();
+    queueMicrotask(() => void this.mountEffects());
+    setTimeout(() => void this.mountEffects(), 160);
   }
 
   toggleUserPanel(ev: Event): void {
@@ -227,8 +284,32 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   get portalView(): 'home' | 'section' | 'module' {
     if (this.moduleUrl) return 'module';
+    if (this.menuEdition === 'v2' && this.v2ActiveFamilyId) return 'section';
     if (this.activeSection) return 'section';
     return 'home';
+  }
+
+  get v2ActiveFamily(): MenuV2Family | null {
+    if (!this.v2ActiveFamilyId) return null;
+    return this.menuV2Families.find((f) => f.id === this.v2ActiveFamilyId) || null;
+  }
+
+  v2SideMenus(): MenuV2MenuCard[] {
+    const fam = this.v2ActiveFamily;
+    if (!fam) return [];
+    const q = this.menuFilter.trim().toLowerCase();
+    if (!q) return fam.menus;
+    return fam.menus
+      .map((m) => ({
+        ...m,
+        options: m.options.filter(
+          (o) =>
+            (o.name || '').toLowerCase().includes(q) ||
+            (o.node?.titulo || '').toLowerCase().includes(q) ||
+            m.name.toLowerCase().includes(q)
+        ),
+      }))
+      .filter((m) => m.options.length || m.name.toLowerCase().includes(q));
   }
 
   private syncPortalView(): void {
@@ -327,12 +408,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     queueMicrotask(() => this.replayBannerSvg());
   }
 
-  /** Reinicia stroke animation del SVG activo (mapa o autoformas). */
+  /** Reinicia stroke animation: mapa Bolivia + wordmark SUMA (+ tabs banner). */
   private replayBannerSvg(): void {
+    this.zone.run(() => {
+      this.mapTick = Date.now();
+    });
+    // Tabs legacy que aún usan <object>
     document
-      .querySelectorAll<HTMLObjectElement>(
-        'object.bolivia-svg, object.soporte-svg, object.seguimiento-svg'
-      )
+      .querySelectorAll<HTMLObjectElement>('object.soporte-svg, object.seguimiento-svg')
       .forEach((obj) => {
         const base = (obj.getAttribute('data') || obj.data || '').split('?')[0];
         if (!base) return;
@@ -428,6 +511,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     return menuIconClass(item.titulo, item.descripcion);
   }
 
+  cubeColor(index: number): string {
+    return menuCubeColor(index);
+  }
+
+  cubeOptionsLabel(n: number): string {
+    return n === 1 ? '1 opción' : `${n} opciones`;
+  }
+
   childCount(item: SsoMenuNode): number {
     return this.leaves(item).length;
   }
@@ -501,7 +592,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     this.activeTitle = node.titulo || node.descripcion || 'Módulo';
     this.moduleHref = framed;
     this.moduleUrl = this.sanitizer.bypassSecurityTrustResourceUrl(framed);
-    if (!this.activeSection) {
+    if (!this.activeSection && !(this.menuEdition === 'v2' && this.v2ActiveFamilyId)) {
       this.activeSection = this.findRootFor(node);
     }
     this.navOpen = false;
@@ -641,6 +732,9 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     }
     this.activeSection = null;
     this.expandedCubeId = null;
+    this.v2ActiveFamilyId = null;
+    this.v2SectionMenuId = null;
+    this.closeV2Panels();
     this.activeId = null;
     this.activeTitle = '';
     this.moduleHref = '';
@@ -957,6 +1051,158 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       (item.titulo || '').toLowerCase().includes(q) ||
       (item.descripcion || '').toLowerCase().includes(q)
     );
+  }
+
+  setMenuEdition(edition: MenuEdition): void {
+    if (this.menuEdition === edition) return;
+    this.menuEdition = edition;
+    this.v2OpenFamilyId = null;
+    this.v2OpenMenuId = null;
+    this.v2ActiveFamilyId = null;
+    this.v2SectionMenuId = null;
+    this.activeSection = null;
+    this.expandedCubeId = null;
+    this.moduleUrl = null;
+    this.moduleHref = '';
+    this.activeId = null;
+    this.activeTitle = '';
+    try {
+      localStorage.setItem(MENU_EDITION_KEY, edition);
+    } catch {
+      /* ignore */
+    }
+    this.syncPortalView();
+  }
+
+  toggleV2QuickAccess(): void {
+    this.v2QuickAccessOn = !this.v2QuickAccessOn;
+  }
+
+  /**
+   * Entra al grupo V2 → solo menú lateral + submenú (sin cubos en el centro).
+   */
+  enterV2Family(fam: MenuV2Family, ev?: Event): void {
+    ev?.stopPropagation();
+    this.v2ActiveFamilyId = fam.id;
+    this.v2SectionMenuId = null;
+    this.activeSection = null;
+    this.closeV2Panels();
+    this.homeFilter = '';
+    this.menuFilter = '';
+    this.moduleUrl = null;
+    this.moduleHref = '';
+    this.activeId = null;
+    this.activeTitle = '';
+    this.moduleWarning = '';
+    this.navOpen = false;
+    this.syncPortalView();
+  }
+
+  /** Flecha: solo abre/cierra el desplegable del cubo en el home. */
+  toggleV2Family(fam: MenuV2Family, ev?: Event): void {
+    ev?.stopPropagation();
+    if (this.v2OpenFamilyId === fam.id) {
+      this.v2OpenFamilyId = null;
+      this.v2OpenMenuId = null;
+      return;
+    }
+    this.v2OpenFamilyId = fam.id;
+    this.v2OpenMenuId = null;
+  }
+
+  toggleV2Menu(card: MenuV2MenuCard, ev?: Event): void {
+    ev?.stopPropagation();
+    this.v2OpenMenuId = this.v2OpenMenuId === card.id ? null : card.id;
+  }
+
+  toggleV2SectionMenu(card: MenuV2MenuCard, ev?: Event): void {
+    ev?.stopPropagation();
+    this.v2SectionMenuId = this.v2SectionMenuId === card.id ? null : card.id;
+  }
+
+  closeV2Panels(): void {
+    this.v2OpenFamilyId = null;
+    this.v2OpenMenuId = null;
+  }
+
+  openV2Option(
+    node: SsoMenuNode | null | undefined,
+    fam?: MenuV2Family | null,
+    ev?: Event
+  ): void {
+    ev?.stopPropagation();
+    if (!node) return;
+    if (fam) this.v2ActiveFamilyId = fam.id;
+    else if (!this.v2ActiveFamilyId) {
+      const hit = this.findV2FamilyForNode(node);
+      if (hit) this.v2ActiveFamilyId = hit.id;
+    }
+    this.activeSection = null;
+    this.closeV2Panels();
+    this.openNode(node);
+  }
+
+  private findV2FamilyForNode(node: SsoMenuNode): MenuV2Family | null {
+    for (const fam of this.menuV2Families) {
+      for (const menu of fam.menus) {
+        if (menu.options.some((o) => o.node?.id === node.id)) return fam;
+      }
+    }
+    return null;
+  }
+
+  v2IconOf(fam: MenuV2Family): string {
+    return menuV2IconClass(fam.icon);
+  }
+
+  v2MenuCountLabel(n: number): string {
+    return n === 1 ? '1 menú' : `${n} menús`;
+  }
+
+  v2SearchHits(): Array<{ node: SsoMenuNode; menu: string; family: string; color: string }> {
+    const q = this.homeFilter.trim().toLowerCase();
+    if (!q) return [];
+    const hits: Array<{ node: SsoMenuNode; menu: string; family: string; color: string }> = [];
+    for (const fam of this.menuV2Families) {
+      for (const menu of fam.menus) {
+        for (const opt of menu.options) {
+          if (!opt.node) continue;
+          const t = (opt.node.titulo || opt.name || '').toLowerCase();
+          const d = (opt.node.descripcion || '').toLowerCase();
+          if (t.includes(q) || d.includes(q) || menu.name.toLowerCase().includes(q) || fam.name.toLowerCase().includes(q)) {
+            hits.push({ node: opt.node, menu: menu.name, family: fam.name, color: fam.color });
+          }
+        }
+      }
+    }
+    return hits.slice(0, 40);
+  }
+
+  private loadMenuV2Catalog(): void {
+    this.http.get<MenuV2Catalog>(MENU_CONFIG.catalogUrl).subscribe({
+      next: (catalog) => {
+        this.menuV2Catalog = catalog;
+        this.rebuildMenuV2();
+      },
+      error: () => {
+        this.menuV2Catalog = null;
+        this.rebuildMenuV2();
+      },
+    });
+  }
+
+  private rebuildMenuV2(): void {
+    this.menuV2Families = buildMenuV2View(this.menus, this.menuV2Catalog, {
+      showUnmappedAsOtros: MENU_CONFIG.showUnmappedAsOtros,
+    });
+    if (this.v2OpenFamilyId && !this.menuV2Families.some((f) => f.id === this.v2OpenFamilyId)) {
+      this.v2OpenFamilyId = null;
+      this.v2OpenMenuId = null;
+    }
+    if (this.v2ActiveFamilyId && !this.menuV2Families.some((f) => f.id === this.v2ActiveFamilyId)) {
+      this.v2ActiveFamilyId = null;
+      this.v2SectionMenuId = null;
+    }
   }
 
   logout(): void {

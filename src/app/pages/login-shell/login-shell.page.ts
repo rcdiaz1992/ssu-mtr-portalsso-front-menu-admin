@@ -46,18 +46,22 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** Un solo Bolivia con stroke animation (reinicio periódico). */
+  /** Bolivia + wordmark SUMA con stroke animation (reinicio periódico). */
   get boliviaSvgSrc(): string {
     return `assets/img/bolivia-departments-outline.svg?v=stroke&t=${this.mapTick}`;
   }
 
+  get sumaSvgSrc(): string {
+    return `assets/img/suma-wordmark.svg?v=sg-tight&t=${this.mapTick}`;
+  }
+
   /** Acento Aduana: oro logo en nocturno · azul institucional en claro. */
   get particleColor(): string {
-    return this.theme === 'oscuro' ? '#c5a04d' : '#1357a6';
+    return this.theme === 'oscuro' ? '#d4af37' : '#1357a6';
   }
 
   get particleLink(): string {
-    return this.theme === 'oscuro' ? '#939598' : '#1f7ad4';
+    return this.theme === 'oscuro' ? '#6b7280' : '#1f7ad4';
   }
 
   setPortalEdition(edition: PortalEdition): void {

@@ -274,9 +274,13 @@
 }
 
 .suma-banner-slot > .bolivia-map-frame--portal > .bolivia-svg,
+.suma-banner-slot > .bolivia-map-frame--portal > img.bolivia-svg,
 .suma-banner-slot > .bolivia-map-frame--portal > object.bolivia-svg {
+  width: auto;
+  height: auto;
   max-width: min(28%, 170px);
   max-height: 78%;
+  min-height: 96px;
   opacity: 0.95;
 }
 

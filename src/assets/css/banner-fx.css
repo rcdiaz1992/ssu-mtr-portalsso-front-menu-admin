@@ -110,7 +110,7 @@
   overflow: hidden !important;
   position: relative;
   isolation: isolate;
-  /* Transparente: el navy + tsparticles viven en .suma-banner-slot */
+  /* Transparente: el carbón + tsparticles viven en .suma-banner-slot */
   background: transparent;
 }
 
@@ -150,44 +150,78 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  gap: 0.12rem;
+  gap: 0.02rem;
   padding: 0.45rem clamp(1.1rem, 3.2vw, 2.4rem);
   pointer-events: none;
   max-width: min(68%, 48rem);
 }
 
 .suma-banner-slot > .suma-banner-brand--shell .suma-banner-eyebrow {
-  font-size: clamp(0.68rem, 1.1vw, 0.88rem);
-  letter-spacing: 0.18em;
+  font-size: clamp(0.82rem, 1.35vw, 1.05rem);
+  letter-spacing: 0.16em;
+  margin: 0;
+  line-height: 1.1;
 }
 
 .suma-banner-slot > .suma-banner-brand--shell .suma-banner-title {
   font-size: clamp(2.4rem, 5.5vw, 4rem);
-  line-height: 0.88;
+  line-height: 0.85;
   letter-spacing: 0.1em;
   font-weight: 800;
+  margin: 0;
   text-shadow: 0 0 28px rgba(240, 193, 75, 0.28);
+  background: none;
+  -webkit-background-clip: unset;
+  background-clip: unset;
+  color: transparent;
+  filter: none;
+}
+
+.suma-banner-wordmark {
+  display: block;
+  width: clamp(180px, 32vw, 340px);
+  height: clamp(42px, 7.2vw, 74px);
+  max-height: 74px;
+  object-fit: contain;
+  object-position: left center;
+  overflow: visible;
+  pointer-events: none;
+  transform: none;
+  filter: drop-shadow(0 2px 0 rgba(166, 124, 26, 0.35))
+    drop-shadow(0 8px 22px rgba(0, 0, 0, 0.45));
 }
 
 .suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
-  margin-top: 0.2rem;
-  font-size: clamp(0.62rem, 1.1vw, 0.85rem);
-  letter-spacing: 0.14em;
-  max-width: 42ch;
+  margin-top: 0.06rem;
+  font-size: clamp(0.78rem, 1.35vw, 1.05rem);
+  letter-spacing: 0.12em;
+  max-width: 46ch;
   text-transform: uppercase;
+  line-height: 1.25;
 }
 
-/* Logo Aduana a la derecha del banner portal */
+/*
+ * Banner: un solo PNG recortado (logo-aduana-banner.png).
+ * Claro = color + contorno; oscuro = misma imagen blanqueada con el MISMO stack de sombras
+ * (mismo tamaño/posición; el salto venía de dos PNG con distinta proporción + glow distinto).
+ */
 .suma-banner-slot > .suma-banner-aduana-logo {
+  --aduana-glow:
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.65))
+    drop-shadow(0 0 8px rgba(255, 255, 255, 0.4))
+    drop-shadow(0 0 16px rgba(212, 175, 55, 0.22))
+    drop-shadow(0 3px 10px rgba(0, 0, 0, 0.28));
   position: absolute;
   right: clamp(0.75rem, 2.2vw, 1.6rem);
   top: 50%;
   transform: translateY(-50%);
   z-index: 6;
   pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
+  width: clamp(240px, 30vw, 400px);
+  aspect-ratio: 921 / 209;
+  height: auto;
+  display: block;
 }
 
 .suma-banner-aduana-logo__img {
@@ -199,11 +233,24 @@
   filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
 }
 
+.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--banner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  filter: var(--aduana-glow);
+}
+
 .suma-banner-aduana-logo__img--blanco {
   display: none;
 }
 
-/* Fuera del banner: logo según tema (fondos claros ↔ color) */
+/* Fuera del banner (login, etc.): logo según tema con ambos PNG */
 html[data-portal-theme="oscuro"] .suma-banner-aduana-logo__img--color {
   display: none;
 }
@@ -220,16 +267,9 @@ html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
   display: none;
 }
 
-/*
- * El banner SUMA siempre es navy: el logo color (texto oscuro) desaparece en tema claro.
- * En el slot del banner forzar siempre la versión blanca.
- */
-.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--color {
-  display: none !important;
-}
-
-.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--blanco {
-  display: block !important;
+/* Oscuro: misma caja y mismas sombras; solo se blanquea el bitmap */
+html[data-portal-theme="oscuro"] .suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--banner {
+  filter: brightness(0) invert(1) var(--aduana-glow);
 }
 
 /* Evitar logo duplicado del overlay React dentro del banner */
@@ -244,7 +284,7 @@ html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
 
 /* Slot opaco; hps/hero transparentes para que se vea tsparticles debajo del slider */
 .suma-banner-slot {
-  background-color: #0a2748;
+  background-color: #0a0e14;
 }
 
 .suma-banner-slot [data-suma-banner],
@@ -269,10 +309,33 @@ html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
   height: 168px;
   max-height: 180px;
   z-index: 3;
-  background:
-    radial-gradient(520px 200px at 20% 40%, rgba(201, 162, 39, 0.18), transparent 60%),
-    linear-gradient(115deg, #04101f 0%, #0a2748 48%, #0d3a5c 100%);
+  /* Oscuro (default): carbón institucional — sin halo dorado */
+  background: linear-gradient(115deg, #0a0e14 0%, #121820 48%, #161d27 100%);
 }
+
+/* Claro: mismo navy del menú lateral */
+html[data-portal-theme="claro"] .suma-banner-slot {
+  background-color: #0b2748;
+  background: linear-gradient(115deg, #0e3558 0%, #0b2748 48%, #061526 100%);
+}
+
+html[data-portal-theme="oscuro"] .suma-banner-slot {
+  background-color: #0a0e14;
+  background: linear-gradient(115deg, #0a0e14 0%, #121820 48%, #161d27 100%);
+}
+
+/* Claro: tipografía clara sobre navy; logo Aduana a color (según tema) */
+html[data-portal-theme="claro"] .suma-banner-slot > .suma-banner-brand--shell .suma-banner-eyebrow,
+html[data-portal-theme="claro"] .suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
+  color: rgba(255, 255, 255, 0.96);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-portal-theme="claro"] .suma-banner-wordmark {
+  filter: drop-shadow(0 2px 0 rgba(166, 124, 26, 0.35))
+    drop-shadow(0 8px 22px rgba(0, 0, 0, 0.45));
+}
+
 
 .suma-banner-slot [data-suma-banner],
 .suma-banner-slot .suma-hps {
@@ -325,11 +388,18 @@ html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
     letter-spacing: 0.08em;
   }
 
+  .suma-banner-wordmark {
+    width: clamp(150px, 48vw, 280px);
+    height: 52px;
+    max-height: 64px;
+  }
+
   .suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
     display: none;
   }
 
-  .suma-banner-aduana-logo__img {
+  .suma-banner-slot > .suma-banner-aduana-logo {
     width: clamp(180px, 38vw, 260px);
+    height: auto;
   }
 }
