@@ -17,7 +17,7 @@ export const environment = {
   legacyPortalHome: 'https://suma-dev.aduana.gob.bo/portal/index.html#/home',
   /**
    * true = /login ofrece el ingreso con Keycloak (botón principal) y deja el login clásico de b-sso
-   * como alternativa. Local: Keycloak de la VM de desarrollo (realm suma con el proveedor sso-suma).
+   * como alternativa. Local: Keycloak de desarrollo (desa-login, realm suma-auth).
    */
   keycloakLogin: true,
   /**
@@ -31,8 +31,8 @@ export const environment = {
    */
   keycloakSumaSession: 'formulario',
   keycloak: {
-    url: 'http://localhost:8888',
-    realm: 'suma',
+    url: 'https://desa-login.aduana.gob.bo',
+    realm: 'suma-auth',
     clientId: 'suma-portal-ux',
   },
   /** Clave para ofuscar deep-links del hub (/hub/p/:token). */

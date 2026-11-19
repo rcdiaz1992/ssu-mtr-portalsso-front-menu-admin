@@ -8,11 +8,11 @@ export const environment = {
   hostIp: 'https://suma-dev.aduana.gob.bo',
   legacyPortalHome: 'https://suma-dev.aduana.gob.bo/portal/index.html#/home',
   linkCryptoKey: 'suma-portal-link-v1',
-  keycloakLogin: false,
-  keycloakSumaSession: 'ninguna',
+  keycloakLogin: true,
+  keycloakSumaSession: 'formulario',
   keycloak: {
-    url: 'http://desa-login.aduana.gob.bo:8083',
-    realm: 'login',
-    clientId: 'angular-test',
+    url: 'https://desa-login.aduana.gob.bo',
+    realm: 'suma-auth',
+    clientId: 'suma-portal-ux',
   },
 };
