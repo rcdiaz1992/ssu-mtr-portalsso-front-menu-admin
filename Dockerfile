@@ -2,9 +2,7 @@
 FROM registry.aduana.gob.bo/base/node:20.20.2 AS build
 ENV NODE_OPTIONS=--max-old-space-size=4096
 WORKDIR /app
-# package.json + postinstall (scripts/) deben existir antes de npm install
 COPY package*.json .npmrc ./
-COPY scripts/ ./scripts/
 RUN npm i
 COPY . .
 # GitFlow → Angular: dev→desa | test→cali | pre→pre | main→production

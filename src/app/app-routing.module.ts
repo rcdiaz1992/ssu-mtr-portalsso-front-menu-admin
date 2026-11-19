@@ -13,19 +13,24 @@ const routes: Routes = [
     path: 'login',
     loadChildren: () => import('./pages/login/login.module').then((m) => m.LoginModule),
   },
-  /** indexOce público: 4 cubos (registro / ops NH / consultas / utilitarios). */
-  { path: 'hub', component: PublicHubPage },
-  {
-    path: 'portal',
-    component: PortalHomePage,
-    canActivate: [SumaAuthGuard],
-    data: { allowKeycloak: true },
-  },
+  /** Rutas NH específicas antes del hub con parámetros. */
   { path: 'hub/no-habituales', component: NhHubPage, canActivate: [SumaAuthGuard] },
   { path: 'hub/no-habituales/ops', component: NhOpsPage, canActivate: [SumaAuthGuard] },
   { path: 'hub/no-habituales/registro', component: NhRegistroPage, canActivate: [SumaAuthGuard] },
+  /**
+   * Hub público:
+   * - /hub
+   * - /hub/p/:token  → ruta cifrada (genérica)
+   * - /hub/:l1...    → compat. rutas claras (se reescriben a /hub/p/...)
+   */
+  { path: 'hub', pathMatch: 'full', component: PublicHubPage },
+  { path: 'hub/p/:token', component: PublicHubPage },
+  { path: 'hub/:l1', component: PublicHubPage },
+  { path: 'hub/:l1/:l2', component: PublicHubPage },
+  { path: 'hub/:l1/:l2/:l3', component: PublicHubPage },
+  { path: 'portal', component: PortalHomePage, canActivate: [SumaAuthGuard] },
   { path: 'no-habituales', redirectTo: 'hub/no-habituales' },
-  { path: 'registro', redirectTo: 'hub' },
+  { path: 'registro', redirectTo: 'hub/registro' },
   { path: '**', redirectTo: 'login' },
 ];
 

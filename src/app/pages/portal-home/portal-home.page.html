@@ -463,9 +463,6 @@
         @if (error) {
           <p class="home-note is-error" role="alert">{{ error }}</p>
         }
-        @if (keycloakNotice) {
-          <p class="home-note" role="status">{{ keycloakNotice }}</p>
-        }
 
         @if (menuEdition === 'v1') {
           @if (homeFilter.trim() && searchLeaves().length) {
