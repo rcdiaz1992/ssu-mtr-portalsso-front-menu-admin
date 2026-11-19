@@ -80,14 +80,17 @@ El login UI (slice Externo/Interno, captcha, no habituales) puede vivir en Angul
 ### Cliente Keycloak
 
 Definición en [`keycloak/suma-portal-ux-client.json`](../keycloak/suma-portal-ux-client.json): cliente
-público, flujo estándar y *direct access grants* (este último para el modo `'formulario'`), PKCE `S256` obligatorio, `redirectUris`/`webOrigins` limitados a
-`http://localhost:4200`, mappers `suma_*` en el ID token (`suma_nombreUsuario` y `suma_tipo` también en el
-access token, para el canje), audiencia `b-sso` en el access token y el mapper **Nonce backwards compatible**.
-El proveedor `sso-suma` del realm debe exponer `nombreUsuario` (`sso.exposed-attributes`).
+público, flujo estándar y *direct access grants* (este último para el modo `'formulario'`), PKCE `S256`
+obligatorio, `redirectUris`/`webOrigins` limitados a la URL del portal, mappers `suma_*` en el ID token
+(`suma_nombreUsuario` y `suma_tipo` **también en el access token** — sin ellos el portal falla con
+*"SSO SUMA no devolvió el usuario SUMA…"*), audiencia `b-sso` en el access token.
+El proveedor `sso-suma` del realm debe exponer `nombreUsuario` y `tipo` (`sso.exposed-attributes`).
 
-Ese mapper es obligatorio mientras el portal use `keycloak-js` 21: desde Keycloak 25 el claim `nonce` solo va
-en el ID token, y `keycloak-js` 21 también lo valida en el access token; sin el mapper descarta los tokens
-("Invalid nonce") y el ingreso vuelve a `/login`. Al actualizar a `keycloak-js` ≥ 24 se puede quitar.
+Con **Keycloak 21.1.2** y `keycloak-js` 21.x **no** se usa el mapper *Nonce backwards compatible* (el
+provider no existe en esa versión). Si en el futuro se sube Keycloak a ≥ 25 manteniendo `keycloak-js` 21,
+sí hace falta ese mapper; con `keycloak-js` ≥ 24 se puede omitir.
+
+Despliegue productivo: [despliegue-produccion.md](../../documentacion-despliegue/despliegue-produccion.md).
 
 Crear el cliente (con `kcadm.sh` ya autenticado; en la VM de desarrollo ya existe):
 

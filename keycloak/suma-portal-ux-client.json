@@ -19,12 +19,6 @@
   },
   "protocolMappers": [
     {
-      "name": "nonce backwards compatible",
-      "protocol": "openid-connect",
-      "protocolMapper": "oidc-nonce-backwards-compatible-mapper",
-      "config": {}
-    },
-    {
       "name": "audience b-sso",
       "protocol": "openid-connect",
       "protocolMapper": "oidc-audience-mapper",
