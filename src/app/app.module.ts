@@ -49,8 +49,14 @@ function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> 
         MatButtonModule,
         MatIconModule,
         KeycloakAngularModule
-      ], providers: [
+      ],       providers: [
         { provide: 'ENV', useValue: environment },
+        {
+          provide: APP_INITIALIZER,
+          useFactory: initKeycloak,
+          deps: [KeycloakSessionService],
+          multi: true,
+        },
         { provide: HTTP_INTERCEPTORS, useClass: SumaAuthInterceptor, multi: true },
         provideHttpClient(withInterceptorsFromDi()),
     ] })
