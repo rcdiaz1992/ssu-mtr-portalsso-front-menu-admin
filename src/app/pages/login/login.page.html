@@ -18,178 +18,76 @@
 
   <h2 class="auth-card-title">Iniciar sesión</h2>
   <p class="sub auth-card-sub">{{ subtitle }}</p>
-  @if (!showRegistrar) {
-    <p class="sub sub--entry">Entrada al Portal SUMA</p>
-  }
 
-  @if (sessionNotice && !error) {
-    <p class="otp-error" role="status">{{ sessionNotice }}</p>
-  }
-  @if (error) {
-    <p class="otp-error" role="alert">{{ error }}</p>
-  }
+  <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" class="mat-auth-form">
+    <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+      <mat-label>Usuario</mat-label>
+      <input
+        matInput
+        id="user"
+        formControlName="nombreUsuario"
+        autocomplete="username"
+        (blur)="onUserBlur()"
+        />
+    </mat-form-field>
 
-  @if (keycloakOffered) {
-    <div class="kc-entry">
+    <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+      <mat-label>Contraseña</mat-label>
+      <input
+        matInput
+        id="pass"
+        formControlName="password"
+        [type]="showPass ? 'text' : 'password'"
+        autocomplete="current-password"
+        />
       <button
-        mat-flat-button
-        color="primary"
-        class="auth-submit auth-submit--wide"
+        mat-icon-button
+        matSuffix
         type="button"
-        (click)="loginKeycloak()"
-        [disabled]="kcRedirecting || !keycloakAvailable"
+        (click)="showPass = !showPass"
+        [attr.aria-label]="showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'"
         >
-        <mat-icon>verified_user</mat-icon>
-        {{ kcRedirecting ? 'Redirigiendo…' : 'Ingresar con SSO SUMA' }}
+        <span class="auth-eye" aria-hidden="true">{{ showPass ? '🙈' : '👁' }}</span>
       </button>
-      @if (keycloakAvailable) {
-        <p class="kc-entry__hint">
-          Usuario y contraseña SUMA, con código de verificación por correo.
-        </p>
-      }
-      @if (!keycloakAvailable) {
-        <p class="otp-error" role="status">
-          El servicio de ingreso SSO no responde. Use el ingreso clásico.
-        </p>
-      }
-      @if (keycloakAvailable) {
+    </mat-form-field>
+
+    @if (showCaptcha) {
+      <div class="captcha-row">
+        <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
         <button
-          mat-button
-          color="primary"
+          mat-icon-button
           type="button"
-          class="kc-entry__toggle"
-          (click)="showClassic = !showClassic"
-          [attr.aria-expanded]="showClassic"
+          class="captcha-refresh"
+          (click)="refreshCaptcha()"
+          title="Otro captcha"
+          aria-label="Generar otro captcha"
           >
-          <mat-icon>{{ showClassic ? 'expand_less' : 'expand_more' }}</mat-icon>
-          {{ keycloakExchange ? 'Ingreso clásico' : 'Ingreso clásico (menú y módulos SUMA)' }}
+          <span aria-hidden="true">↻</span>
         </button>
-      }
-    </div>
-  }
-
-  @if (classicVisible) {
-    <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on" class="mat-auth-form">
-      @if (step === 'credenciales') {
         <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-          <mat-label>Usuario</mat-label>
-          <input
-            matInput
-            id="user"
-            formControlName="nombreUsuario"
-            autocomplete="username"
-            (blur)="onUserBlur()"
-            />
-          <mat-icon matPrefix>person</mat-icon>
+          <mat-label>Código de verificación</mat-label>
+          <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
         </mat-form-field>
+      </div>
+    }
 
-        <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-          <mat-label>Contraseña</mat-label>
-          <input
-            matInput
-            id="pass"
-            formControlName="password"
-            [type]="showPass ? 'text' : 'password'"
-            autocomplete="current-password"
-            />
-          <mat-icon matPrefix>lock</mat-icon>
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            (click)="showPass = !showPass"
-            [attr.aria-label]="showPass ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-            >
-            <mat-icon>{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-        </mat-form-field>
-        @if (directMode) {
-          <p class="kc-entry__hint">
-            Se enviará un código de verificación a su correo.
-          </p>
-        }
-      }
+    @if (sessionNotice && !error) {
+      <p class="otp-error" role="status">{{ sessionNotice }}</p>
+    }
+    @if (error) {
+      <p class="otp-error" role="alert">{{ error }}</p>
+    }
 
-      @if (step === 'codigo' && codeChallenge) {
-        <p class="kc-entry__hint" role="status">
-          <mat-icon inline>mark_email_read</mat-icon>
-          {{ codeChallenge.sent ? 'Enviamos' : 'Ya enviamos' }} un código de verificación a
-          <strong>{{ codeChallenge.maskedEmail }}</strong>. Vence en
-          {{ codeChallenge.ttlSeconds / 60 | number: '1.0-0' }} minutos.
-        </p>
-        <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-          <mat-label>Código enviado al correo</mat-label>
-          <input
-            matInput
-            id="codigo"
-            formControlName="codigo"
-            autocomplete="one-time-code"
-            inputmode="numeric"
-            [attr.maxlength]="codeChallenge.codeLength"
-            />
-          <mat-icon matPrefix>mark_email_read</mat-icon>
-        </mat-form-field>
-      }
-      @if (info) {
-        <p class="kc-entry__hint" role="status">{{ info }}</p>
-      }
+    @if (useMock) {
+      <div class="demo-hint">
+        Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
+      </div>
+    }
 
-      @if (showCaptcha) {
-        <div class="captcha-row">
-          <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
-          <button
-            mat-icon-button
-            type="button"
-            class="captcha-refresh"
-            (click)="refreshCaptcha()"
-            title="Otro captcha"
-            aria-label="Generar otro captcha"
-            >
-            <mat-icon>refresh</mat-icon>
-          </button>
-          <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-            <mat-label>{{ directMode ? 'Texto de la imagen' : 'Código de verificación' }}</mat-label>
-            <input matInput id="captcha" formControlName="captcha" autocomplete="off" />
-            <mat-icon matPrefix>pin</mat-icon>
-          </mat-form-field>
-        </div>
-      }
-
-      @if (useMock) {
-        <div class="demo-hint">
-          Demo: <code>Tecnopor</code> o <code>jyampassi</code> / <code>password</code>
-        </div>
-      }
-
-      <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
-        <span class="auth-submit-label">{{ submitLabel }}</span>
-      </button>
-
-      @if (step === 'codigo') {
-        <button
-          mat-button
-          color="primary"
-          type="button"
-          class="kc-entry__toggle"
-          (click)="resendCode()"
-          [disabled]="loading || resending"
-          >
-          <mat-icon>forward_to_inbox</mat-icon>
-          {{ resending ? 'Enviando…' : 'Reenviar código' }}
-        </button>
-        <button
-          mat-button
-          type="button"
-          class="kc-entry__toggle"
-          (click)="restartDirect()"
-          [disabled]="loading"
-          >
-          <mat-icon>arrow_back</mat-icon>
-          Cambiar usuario
-        </button>
-      }
-    </form>
-  }
+    <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
+      <span class="auth-submit-label">{{ loading ? 'Ingresando…' : 'Ingresar' }}</span>
+    </button>
+  </form>
 
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
     <a mat-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">

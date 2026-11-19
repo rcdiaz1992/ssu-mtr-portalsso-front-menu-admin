@@ -365,7 +365,7 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
 /* Pantalla completa: mismo banner del portal (mapa Bolivia + logo Aduana) */
 .auth-shell--full {
   grid-template-columns: 1fr;
-  grid-template-rows: 280px minmax(0, 1fr);
+  grid-template-rows: 168px minmax(0, 1fr);
   grid-template-areas:
     "visual"
     "panel";
@@ -376,9 +376,9 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
   position: relative;
   overflow: hidden !important;
   grid-area: visual;
-  min-height: 280px;
-  height: 280px;
-  max-height: 280px;
+  min-height: 168px;
+  height: 168px;
+  max-height: 180px;
   padding: 0;
   z-index: 2;
 }
@@ -401,18 +401,18 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
 }
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .suma-banner-brand--shell .suma-banner-eyebrow {
-  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+  font-size: clamp(0.68rem, 1.1vw, 0.88rem);
 }
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .suma-banner-brand--shell .suma-banner-title {
-  font-size: clamp(3.6rem, 8.5vw, 6.4rem);
-  line-height: 0.86;
-  letter-spacing: 0.11em;
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  line-height: 0.88;
+  letter-spacing: 0.1em;
 }
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .suma-banner-brand--shell .suma-banner-sub {
-  font-size: clamp(0.78rem, 1.4vw, 1.05rem);
-  max-width: 50ch;
+  font-size: clamp(0.62rem, 1.1vw, 0.85rem);
+  max-width: 42ch;
 }
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .bolivia-map-frame--portal {
@@ -427,8 +427,8 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .bolivia-map-frame--portal > .bolivia-svg,
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .bolivia-map-frame--portal > object.bolivia-svg {
-  max-width: min(36%, 240px);
-  max-height: 90%;
+  max-width: min(28%, 170px);
+  max-height: 78%;
 }
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .suma-banner-aduana-logo {
@@ -443,7 +443,7 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
 
 .auth-shell--full .auth-visual--banner.suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img {
   width: clamp(220px, 28vw, 380px);
-  max-height: 200px;
+  max-height: 148px;
 }
 
 .auth-shell--full .auth-panel,

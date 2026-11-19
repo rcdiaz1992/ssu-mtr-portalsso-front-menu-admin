@@ -1,5 +1,6 @@
 /**
  * Shine Hover / Light Sweep — botones portal + Angular Material.
+ * Barrido contenido dentro del botón (sin skew que se salía del borde).
  */
 .btn,
 .btn-solid,
@@ -18,15 +19,10 @@ a.btn,
 .mat-mdc-unelevated-button,
 .mat-mdc-raised-button,
 .mat-mdc-icon-button,
-a.mat-mdc-button-base {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-
-/* theme-fab usa position:fixed en login-auth; no forzar relative aquí */
+a.mat-mdc-button-base,
 .theme-fab {
-  overflow: hidden;
+  position: relative;
+  overflow: hidden !important;
   isolation: isolate;
 }
 
@@ -51,19 +47,25 @@ a.btn::after,
 a.mat-mdc-button-base::after {
   content: "";
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 1;
   pointer-events: none;
+  /* Franja estrecha; sin skew para no desbordar el overflow */
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
   background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.45) 48%,
-    rgba(255, 255, 255, 0.75) 50%,
-    rgba(255, 255, 255, 0.45) 52%,
-    transparent 65%
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 40%,
+    rgba(255, 255, 255, 0.7) 50%,
+    rgba(255, 255, 255, 0.35) 60%,
+    transparent 100%
   );
-  transform: translateX(-130%) skewX(-18deg);
-  transition: transform 0.55s ease;
+  transform: translateX(-120%);
+  transition: none;
+  opacity: 0;
 }
 
 html[data-portal-theme="oscuro"] .btn::after,
@@ -86,35 +88,47 @@ html[data-portal-theme="oscuro"] .mat-mdc-raised-button::after,
 html[data-portal-theme="oscuro"] .mat-mdc-icon-button::after,
 html[data-portal-theme="oscuro"] a.mat-mdc-button-base::after {
   background: linear-gradient(
-    105deg,
-    transparent 35%,
-    rgba(240, 193, 75, 0.18) 48%,
-    rgba(255, 255, 255, 0.38) 50%,
-    rgba(240, 193, 75, 0.18) 52%,
-    transparent 65%
+    90deg,
+    transparent 0%,
+    rgba(240, 193, 75, 0.15) 40%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(240, 193, 75, 0.15) 60%,
+    transparent 100%
   );
 }
 
-.btn:hover::after,
-.btn-solid:hover::after,
-.btn-primary:hover::after,
-.btn-ghost:hover::after,
-.btn-soft:hover::after,
-.btn-inline:hover::after,
-.icon-btn:hover::after,
-.theme-fab:hover::after,
-.captcha-refresh:hover::after,
-.banner-info-tab:hover::after,
-.reg-path:hover::after,
-button.mfa-method:hover::after,
-a.btn:hover::after,
-.mat-mdc-button:hover::after,
-.mat-mdc-outlined-button:hover::after,
-.mat-mdc-unelevated-button:hover::after,
-.mat-mdc-raised-button:hover::after,
-.mat-mdc-icon-button:hover::after,
-a.mat-mdc-button-base:hover::after {
-  transform: translateX(130%) skewX(-18deg);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::after,
+  .btn-solid:hover::after,
+  .btn-primary:hover::after,
+  .btn-ghost:hover::after,
+  .btn-soft:hover::after,
+  .btn-inline:hover::after,
+  .icon-btn:hover::after,
+  .theme-fab:hover::after,
+  .captcha-refresh:hover::after,
+  .banner-info-tab:hover::after,
+  .reg-path:hover::after,
+  button.mfa-method:hover::after,
+  a.btn:hover::after,
+  .mat-mdc-button:hover::after,
+  .mat-mdc-outlined-button:hover::after,
+  .mat-mdc-unelevated-button:hover::after,
+  .mat-mdc-raised-button:hover::after,
+  .mat-mdc-icon-button:hover::after,
+  a.mat-mdc-button-base:hover::after {
+    opacity: 1;
+    animation: btn-shine-sweep 0.5s ease forwards;
+  }
+}
+
+@keyframes btn-shine-sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(280%);
+  }
 }
 
 .btn:disabled::after,
@@ -131,7 +145,6 @@ a.mat-mdc-button-base[aria-disabled="true"]::after {
   display: none;
 }
 
-/* El texto/icono queda por encima del brillo */
 .btn > *,
 .btn-solid > *,
 .btn-primary > *,
@@ -156,7 +169,6 @@ a.mat-mdc-button-base > .mdc-button__label {
   z-index: 2;
 }
 
-/* Ripple Material debajo del shine, etiqueta encima */
 .mat-mdc-button .mat-mdc-button-persistent-ripple,
 .mat-mdc-outlined-button .mat-mdc-button-persistent-ripple,
 .mat-mdc-unelevated-button .mat-mdc-button-persistent-ripple,

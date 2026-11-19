@@ -37,6 +37,14 @@ const COOKIE_PATHS = [
   '/oce/administracion/',
   '/portal',
   '/portal/',
+  '/ingreso',
+  '/ingreso/',
+  '/salida',
+  '/salida/',
+  '/salida/documento',
+  '/salida/documento/',
+  '/salida/manifiesto',
+  '/salida/manifiesto/',
   '/frvmr',
   '/frvmr/',
   '/b-sso',
@@ -284,25 +292,6 @@ export class SumaSessionService implements OnDestroy {
       return;
     }
     this.invalidateRemote(token).pipe(finalize(finish)).subscribe();
-  }
-
-  /**
-   * Invalida el token SUMA en b-sso y limpia storage/cookies sin navegar:
-   * el ingreso por Keycloak sale después por el logout de Keycloak.
-   */
-  closeWithoutRedirect(): Observable<void> {
-    this.ending = true;
-    this.stopWatch();
-    const token = this.token;
-    const clear = () => {
-      this.clearLocal();
-      this.ending = false;
-    };
-    if (!token || environment.useMockAuth !== false) {
-      clear();
-      return of(undefined);
-    }
-    return this.invalidateRemote(token).pipe(map(() => clear()));
   }
 
   private endSession(reason: SessionEndReason, message: string): void {

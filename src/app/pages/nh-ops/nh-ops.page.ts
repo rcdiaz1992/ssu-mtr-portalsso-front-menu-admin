@@ -96,10 +96,9 @@ export class NhOpsPage implements OnInit {
     this.session.logout('logout');
   }
 
-  /** Notificación electrónica → registro OPE7 en SSO. */
+  /** Notificación electrónica → registro OPE7 en SSO (iframe en hub). */
   goNotificacion(): void {
-    const url = `${this.sso.ssoHost()}/sso/indexLogin.html#/registroUsuarioNotificacion`;
-    window.location.href = url;
+    this.goHubEmbed('/sso/indexLogin.html#/registroUsuarioNotificacion');
   }
 
   private seedNhDoc(cod: string, doc?: string, tipoDoc?: string): void {
@@ -160,13 +159,20 @@ export class NhOpsPage implements OnInit {
       next: (res) => {
         this.loading = false;
         this.seedNhDoc(cod, opts?.doc, opts?.tipoDoc);
-        window.location.href = this.sso.absoluteModuleUrl(res, fallbackPath);
+        this.goHubEmbed(this.sso.absoluteModuleUrl(res, fallbackPath));
       },
       error: (err) => {
         this.loading = false;
         this.error = err?.message || `No se pudo ingresar a ${opts?.label || cod}`;
       },
     });
+  }
+
+  /** Misma UX que el hub público: OCE en iframe con banner. */
+  private goHubEmbed(absoluteOrPath: string): void {
+    let embed = String(absoluteOrPath || '').trim().replace(/^https?:\/\/[^/]+/i, '');
+    if (!embed.startsWith('/')) embed = `/${embed}`;
+    void this.router.navigate(['/hub'], { queryParams: { embed } });
   }
 
   enterDims(): void {
@@ -256,7 +262,7 @@ export class NhOpsPage implements OnInit {
         this.sso.loginByCodigo('SOCORRO').subscribe({
           next: (res) => {
             this.loading = false;
-            window.location.href = this.sso.absoluteModuleUrl(res, '/oce/oceImpExpNp');
+            this.goHubEmbed(this.sso.absoluteModuleUrl(res, '/oce/oceImpExpNp'));
           },
           error: (err) => {
             this.loading = false;

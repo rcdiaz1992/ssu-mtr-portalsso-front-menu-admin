@@ -262,9 +262,8 @@ html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-icon-prefix
 }
 
 html[data-portal-theme="oscuro"] .auth-actions-mat .mat-mdc-button:not(:disabled),
-html[data-portal-theme="oscuro"] .auth-actions-mat .mdc-button__label,
-html[data-portal-theme="oscuro"] .kc-entry .mat-mdc-button:not(:disabled) {
-  --mdc-text-button-label-text-color: #90caf9;
+html[data-portal-theme="oscuro"] .auth-actions-mat .mdc-button__label {
+  --mat-button-text-label-text-color: #90caf9;
   color: #90caf9;
 }
 

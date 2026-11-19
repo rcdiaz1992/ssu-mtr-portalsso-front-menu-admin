@@ -43,7 +43,4 @@ Thumbs.db
 
 package-lock.json
 .vscode/
-
-# Maven (docs/canje-keycloak/referencia-java)
-docs/**/target/
 .env
