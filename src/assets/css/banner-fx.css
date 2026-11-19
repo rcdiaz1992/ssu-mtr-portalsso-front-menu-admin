@@ -267,9 +267,9 @@ html[data-portal-theme="claro"] .suma-banner-aduana-logo__img--blanco {
   display: none;
 }
 
-/* Oscuro: misma caja y mismas sombras; solo se blanquea el bitmap */
+/* Oscuro: misma caja, sin resplandor; solo se blanquea el bitmap */
 html[data-portal-theme="oscuro"] .suma-banner-slot > .suma-banner-aduana-logo .suma-banner-aduana-logo__img--banner {
-  filter: brightness(0) invert(1) var(--aduana-glow);
+  filter: brightness(0) invert(1);
 }
 
 /* Evitar logo duplicado del overlay React dentro del banner */
