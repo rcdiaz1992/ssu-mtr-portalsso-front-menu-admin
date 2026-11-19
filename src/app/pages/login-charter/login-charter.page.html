@@ -2,18 +2,18 @@
   <div class="aduana-login-logo" aria-label="Aduana Nacional">
     <img
       class="aduana-login-logo__img aduana-login-logo__img--color"
-      src="/assets/img/logo-aduana-color.png"
+      src="assets/img/logo-aduana-color.png"
       alt="Aduana Nacional"
       width="280"
       height="94"
-    />
+      />
     <img
       class="aduana-login-logo__img aduana-login-logo__img--blanco"
-      src="/assets/img/logo-aduana-blanco.png"
+      src="assets/img/logo-aduana-blanco.png"
       alt="Aduana Nacional"
       width="280"
       height="113"
-    />
+      />
   </div>
 
   <nav class="flow flow--dark" aria-label="Paso actual">
@@ -47,7 +47,7 @@
         (click)="refreshCaptcha()"
         title="Otro captcha"
         aria-label="Generar otro captcha"
-      >
+        >
         <mat-icon>refresh</mat-icon>
       </button>
       <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
@@ -57,7 +57,9 @@
       </mat-form-field>
     </div>
 
-    <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
+    @if (error) {
+      <p class="otp-error" role="alert">{{ error }}</p>
+    }
 
     <button mat-flat-button color="primary" class="auth-submit" type="submit" [disabled]="loading">
       <mat-icon>flight_takeoff</mat-icon>

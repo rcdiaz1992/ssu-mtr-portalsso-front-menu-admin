@@ -8,9 +8,10 @@ import { SumaSessionService } from '../../services/suma-session.service';
  * No deja sesión Angular abierta (el token viaja en la URL).
  */
 @Component({
-  selector: 'app-login-charter-page',
-  templateUrl: './login-charter.page.html',
-  styleUrls: ['./login-charter.page.scss'],
+    selector: 'app-login-charter-page',
+    templateUrl: './login-charter.page.html',
+    styleUrls: ['./login-charter.page.scss'],
+    standalone: false
 })
 export class LoginCharterPage implements OnInit {
   loading = false;

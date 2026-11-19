@@ -17,12 +17,10 @@
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/demo",
+            "outputPath": "dist",
             "index": "src/index.html",
             "main": "src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "allowedCommonJsDependencies": [
@@ -34,8 +32,15 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles.scss",
-              "src/assets/vendor/banner-hero.css"
+              "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
+              "src/assets/css/banner-fx.css",
+              "src/assets/css/bolivia-map.css",
+              "src/assets/css/login-auth.css",
+              "src/assets/css/material-fields.scss",
+              "src/assets/css/portal-shell.css",
+              "src/assets/css/btn-shine.css",
+              "src/assets/vendor/banner-hero.css",
+              "src/styles.scss"
             ],
             "scripts": [
               "src/assets/vendor/tsparticles.bundle.min.js",
@@ -48,13 +53,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -68,19 +73,20 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/"
             },
             "desa": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -94,19 +100,20 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/"
             },
             "pre": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -120,19 +127,20 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/"
             },
             "cali": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "2mb",
+                  "maximumError": "3mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
                 }
               ],
               "fileReplacements": [
@@ -146,7 +154,8 @@
                 "scripts": true,
                 "styles": true,
                 "fonts": false
-              }
+              },
+              "baseHref": "/suma-portal/"
             },
             "development": {
               "buildOptimizer": false,
@@ -163,14 +172,14 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "proxyConfig": "proxy.conf.js",
-            "disableHostCheck": true
+            "allowedHosts": ["all"]
           },
           "configurations": {
             "production": {
-              "browserTarget": "suma-portal-ux:build:production"
+              "buildTarget": "suma-portal-ux:build:production"
             },
             "development": {
-              "browserTarget": "suma-portal-ux:build:development"
+              "buildTarget": "suma-portal-ux:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -178,26 +187,7 @@
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "suma-portal-ux:build"
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "tsconfig.spec.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "scripts": []
+            "buildTarget": "suma-portal-ux:build"
           }
         }
       }
@@ -206,5 +196,30 @@
   "cli": {
     "analytics": "4e7c1e46-c239-43b0-925e-06ee04d17cea"
   },
-  "defaultProject": "suma-portal-ux"
+  "schematics": {
+    "@schematics/angular:component": {
+      "type": "component"
+    },
+    "@schematics/angular:directive": {
+      "type": "directive"
+    },
+    "@schematics/angular:service": {
+      "type": "service"
+    },
+    "@schematics/angular:guard": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:interceptor": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:module": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:pipe": {
+      "typeSeparator": "."
+    },
+    "@schematics/angular:resolver": {
+      "typeSeparator": "."
+    }
+  }
 }

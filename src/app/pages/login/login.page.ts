@@ -16,9 +16,10 @@ import { SumaSessionService } from '../../services/suma-session.service';
 type CanalOpe = 'OPE2' | 'OPE3' | 'OPE8' | '';
 
 @Component({
-  selector: 'app-login-page',
-  templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
+    selector: 'app-login-page',
+    templateUrl: './login.page.html',
+    styleUrls: ['./login.page.scss'],
+    standalone: false
 })
 export class LoginPage implements OnInit {
   readonly useMock = environment.useMockAuth !== false;

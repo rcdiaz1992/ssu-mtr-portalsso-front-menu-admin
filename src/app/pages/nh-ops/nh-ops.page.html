@@ -13,7 +13,7 @@
         (click)="toggleTheme()"
         [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
         [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
-      >
+        >
         {{ theme === 'oscuro' ? '☀' : '☾' }}
       </button>
       <button type="button" class="btn-soft" (click)="back()">← Hub</button>
@@ -28,7 +28,7 @@
         class="nh-tab"
         [class.is-active]="tab === 'import'"
         (click)="setTab('import')"
-      >
+        >
         IMPORTACIÓN
       </button>
       <button
@@ -36,523 +36,543 @@
         class="nh-tab"
         [class.is-active]="tab === 'export'"
         (click)="setTab('export')"
-      >
+        >
         EXPORTACIÓN
       </button>
     </div>
 
-    <p class="section-note" *ngIf="error" role="alert">{{ error }}</p>
-    <p class="section-note" *ngIf="loading" role="status">Ingresando…</p>
+    @if (error) {
+      <p class="section-note" role="alert">{{ error }}</p>
+    }
+    @if (loading) {
+      <p class="section-note" role="status">Ingresando…</p>
+    }
 
     <!-- ========== IMPORTACIÓN ========== -->
-    <div *ngIf="tab === 'import'">
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">1</span>
-          <div>
-            <h2>Importadores No Habituales</h2>
-            <h3>Declaración de Mercancías de Importación Simplificada (DIMS)</h3>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Despachos de Importación a Consumo por propios medios de Menor Cuantía cuyo valor FOB no
-          exceda los USD 2.000. Equipaje acompañado y no acompañado (régimen de viajeros), cuando el
-          valor FOB sea inferior o igual a USD 2.000.
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterDims()">
-          <label>
-            Tipo documento
-            <select [(ngModel)]="imp.dims.tipoDoc" name="impDimsTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <label>
-            Documento de Identificación
-            <input type="text" [(ngModel)]="imp.dims.documento" name="impDimsDoc" />
-          </label>
-          <label>
-            Tipo de Aduana de Despacho
-            <select [(ngModel)]="imp.dims.tipoAduana" name="impDimsTipoAdu">
-              <option value="">— Seleccione —</option>
-              <option>Frontera</option>
-              <option>Interior</option>
-              <option>Aeropuerto</option>
-            </select>
-          </label>
-          <label>
-            Aduana de Despacho
-            <input type="text" [(ngModel)]="imp.dims.aduana" name="impDimsAdu" placeholder="Aduana" />
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">2</span>
-          <div>
-            <h2>Empresas de transporte extranjeras con permiso ocasional</h2>
-            <h3>Manifiestos de carga y documentos de embarque</h3>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Registre un Documento de embarque o un Manifiesto de Carga si su empresa de transporte se
-          encuentra habilitada con un permiso ocasional.
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterOca('import')">
-          <label>
-            Documento de Identificación
-            <input
-              type="text"
-              [(ngModel)]="imp.oca.documento"
-              name="impOcaDoc"
-              placeholder="Ej.: 90000XXXXX"
-            />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.oca.tipoDoc" name="impOcaTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">3</span>
-          <div><h2>Imprimir documento</h2></div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterPrint('import')">
-          <label>
-            Tipo de documento
-            <input type="text" [(ngModel)]="imp.print.tipoDoc" name="impPrintTipo" />
-          </label>
-          <label>
-            Número de documento
-            <input type="text" [(ngModel)]="imp.print.nroDoc" name="impPrintNro" />
-          </label>
-          <label>
-            Número de identificación
-            <input type="text" [(ngModel)]="imp.print.nroId" name="impPrintId" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.print.tipoId" name="impPrintTipoId">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">4</span>
-          <div>
-            <h2>Registro de Personas Naturales para Notificación Electrónica</h2>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Acceda si requiere registrar una Persona Natural para poder recibir notificaciones.
-        </p>
-        <div class="nh-actions">
-          <button type="button" class="btn btn-solid" (click)="goNotificacion()">Ingresar</button>
-        </div>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">5</span>
-          <div><h2>Registro Agencia Marítima</h2></div>
-        </header>
-        <p class="nh-desc">Acceda si requiere registrar una Agencia Marítima.</p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterMmc('import')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="imp.mmc.documento" name="impMmcDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.mmc.tipoDoc" name="impMmcTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">6</span>
-          <div>
-            <h2>Empresas de transporte extranjeras con permiso ocasional Aéreas</h2>
-            <h3>Manifiestos de carga y documentos de embarque aéreos</h3>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Registre un Documento de embarque o un Manifiesto de Carga aéreo con permiso ocasional.
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterCharterAir('import')">
-          <label>
-            Documento de Identificación
-            <input
-              type="text"
-              [(ngModel)]="imp.charter.documento"
-              name="impAirDoc"
-              placeholder="Ej.: 60000XXXXX"
-            />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.charter.tipoDoc" name="impAirTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">7</span>
-          <div><h2>Valija diplomática</h2></div>
-        </header>
-        <p class="nh-desc">
-          La carga debe estar manifestada como «Valija diplomática». Adjunte el Formulario Oficial
-          de Autorización de Recojo (UPI–Form. 04) del Ministerio de Relaciones Exteriores, el
-          Documento de Embarque original, e identificación conforme a la Convención de Viena y D.S.
-          Nº 22225.
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterValija('import')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="imp.valija.documento" name="impValDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.valija.tipoDoc" name="impValTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">8</span>
-          <div><h2>Envíos de socorro</h2></div>
-        </header>
-        <p class="nh-desc">Registre un formulario para retiro de Envíos de Socorro.</p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterSocorro('import')">
-          <div class="captcha-row">
-            <img class="captcha-box" [src]="imp.socorro.captchaSrc" alt="Captcha" width="140" height="48" />
-            <button
-              type="button"
-              class="btn-soft"
-              (click)="refreshSocorroCaptcha('import')"
-              title="Otro captcha"
-            >
-              ↻
-            </button>
+    @if (tab === 'import') {
+      <div>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">1</span>
+            <div>
+              <h2>Importadores No Habituales</h2>
+              <h3>Declaración de Mercancías de Importación Simplificada (DIMS)</h3>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Despachos de Importación a Consumo por propios medios de Menor Cuantía cuyo valor FOB no
+            exceda los USD 2.000. Equipaje acompañado y no acompañado (régimen de viajeros), cuando el
+            valor FOB sea inferior o igual a USD 2.000.
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterDims()">
             <label>
-              Código de verificación
+              Tipo documento
+              <select [(ngModel)]="imp.dims.tipoDoc" name="impDimsTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Documento de Identificación
+              <input type="text" [(ngModel)]="imp.dims.documento" name="impDimsDoc" />
+            </label>
+            <label>
+              Tipo de Aduana de Despacho
+              <select [(ngModel)]="imp.dims.tipoAduana" name="impDimsTipoAdu">
+                <option value="">— Seleccione —</option>
+                <option>Frontera</option>
+                <option>Interior</option>
+                <option>Aeropuerto</option>
+              </select>
+            </label>
+            <label>
+              Aduana de Despacho
+              <input type="text" [(ngModel)]="imp.dims.aduana" name="impDimsAdu" placeholder="Aduana" />
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">2</span>
+            <div>
+              <h2>Empresas de transporte extranjeras con permiso ocasional</h2>
+              <h3>Manifiestos de carga y documentos de embarque</h3>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Registre un Documento de embarque o un Manifiesto de Carga si su empresa de transporte se
+            encuentra habilitada con un permiso ocasional.
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterOca('import')">
+            <label>
+              Documento de Identificación
               <input
                 type="text"
-                [(ngModel)]="imp.socorro.captcha"
-                name="impSocCaptcha"
-                maxlength="5"
-                autocomplete="off"
-              />
+                [(ngModel)]="imp.oca.documento"
+                name="impOcaDoc"
+                placeholder="Ej.: 90000XXXXX"
+                />
             </label>
-          </div>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.oca.tipoDoc" name="impOcaTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">3</span>
+            <div><h2>Imprimir documento</h2></div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterPrint('import')">
+            <label>
+              Tipo de documento
+              <input type="text" [(ngModel)]="imp.print.tipoDoc" name="impPrintTipo" />
+            </label>
+            <label>
+              Número de documento
+              <input type="text" [(ngModel)]="imp.print.nroDoc" name="impPrintNro" />
+            </label>
+            <label>
+              Número de identificación
+              <input type="text" [(ngModel)]="imp.print.nroId" name="impPrintId" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.print.tipoId" name="impPrintTipoId">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">4</span>
+            <div>
+              <h2>Registro de Personas Naturales para Notificación Electrónica</h2>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Acceda si requiere registrar una Persona Natural para poder recibir notificaciones.
+          </p>
           <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            <button type="button" class="btn btn-solid" (click)="goNotificacion()">Ingresar</button>
           </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">9</span>
-          <div>
-            <h2>Declaración Andina del Valor (DAV) · No Habituales</h2>
-          </div>
-        </header>
-        <p class="nh-desc">Acceda si requiere registrar una Declaración Andina del Valor.</p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterDav('import')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="imp.dav.documento" name="impDavDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="imp.dav.tipoDoc" name="impDavTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-    </div>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">5</span>
+            <div><h2>Registro Agencia Marítima</h2></div>
+          </header>
+          <p class="nh-desc">Acceda si requiere registrar una Agencia Marítima.</p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterMmc('import')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="imp.mmc.documento" name="impMmcDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.mmc.tipoDoc" name="impMmcTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">6</span>
+            <div>
+              <h2>Empresas de transporte extranjeras con permiso ocasional Aéreas</h2>
+              <h3>Manifiestos de carga y documentos de embarque aéreos</h3>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Registre un Documento de embarque o un Manifiesto de Carga aéreo con permiso ocasional.
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterCharterAir('import')">
+            <label>
+              Documento de Identificación
+              <input
+                type="text"
+                [(ngModel)]="imp.charter.documento"
+                name="impAirDoc"
+                placeholder="Ej.: 60000XXXXX"
+                />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.charter.tipoDoc" name="impAirTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">7</span>
+            <div><h2>Valija diplomática</h2></div>
+          </header>
+          <p class="nh-desc">
+            La carga debe estar manifestada como «Valija diplomática». Adjunte el Formulario Oficial
+            de Autorización de Recojo (UPI–Form. 04) del Ministerio de Relaciones Exteriores, el
+            Documento de Embarque original, e identificación conforme a la Convención de Viena y D.S.
+            Nº 22225.
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterValija('import')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="imp.valija.documento" name="impValDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.valija.tipoDoc" name="impValTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">8</span>
+            <div><h2>Envíos de socorro</h2></div>
+          </header>
+          <p class="nh-desc">Registre un formulario para retiro de Envíos de Socorro.</p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterSocorro('import')">
+            <div class="captcha-row">
+              <img class="captcha-box" [src]="imp.socorro.captchaSrc" alt="Captcha" width="140" height="48" />
+              <button
+                type="button"
+                class="btn-soft"
+                (click)="refreshSocorroCaptcha('import')"
+                title="Otro captcha"
+                >
+                ↻
+              </button>
+              <label>
+                Código de verificación
+                <input
+                  type="text"
+                  [(ngModel)]="imp.socorro.captcha"
+                  name="impSocCaptcha"
+                  maxlength="5"
+                  autocomplete="off"
+                  />
+              </label>
+            </div>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">9</span>
+            <div>
+              <h2>Declaración Andina del Valor (DAV) · No Habituales</h2>
+            </div>
+          </header>
+          <p class="nh-desc">Acceda si requiere registrar una Declaración Andina del Valor.</p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterDav('import')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="imp.dav.documento" name="impDavDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="imp.dav.tipoDoc" name="impDavTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
 
     <!-- ========== EXPORTACIÓN ========== -->
-    <div *ngIf="tab === 'export'">
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">1</span>
-          <div>
-            <h2>Exportadores No Habituales</h2>
-            <h3>Declaración de Mercancías de Exportación Simplificada</h3>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Exportación definitiva o Reexportación RITEX por propios medios de Menor Cuantía (FOB ≤
-          USD 1.000), menaje doméstico, vehículos del exportador sin fines comerciales y equipaje
-          de viajeros (salvo mercancía con autorización/certificación expresa).
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterExportNh()">
-          <label>
-            Documento de Identificación
-            <input type="text" [(ngModel)]="exp.nh.documento" name="expNhDoc" />
-          </label>
-          <label>
-            Tipo de Documento
-            <select [(ngModel)]="exp.nh.tipoDoc" name="expNhTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">2</span>
-          <div>
-            <h2>Empresas de transporte extranjeras con permiso ocasional</h2>
-            <h3>Manifiestos de carga y documentos de embarque</h3>
-          </div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterOca('export')">
-          <label>
-            Documento de Identificación
-            <input
-              type="text"
-              [(ngModel)]="exp.oca.documento"
-              name="expOcaDoc"
-              placeholder="Ej.: 90000XXXXX"
-            />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.oca.tipoDoc" name="expOcaTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">3</span>
-          <div><h2>Imprimir documento</h2></div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterPrint('export')">
-          <label>
-            Tipo de documento
-            <input type="text" [(ngModel)]="exp.print.tipoDoc" name="expPrintTipo" />
-          </label>
-          <label>
-            Número de documento
-            <input type="text" [(ngModel)]="exp.print.nroDoc" name="expPrintNro" />
-          </label>
-          <label>
-            Número de identificación
-            <input type="text" [(ngModel)]="exp.print.nroId" name="expPrintId" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.print.tipoId" name="expPrintTipoId">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">4</span>
-          <div>
-            <h2>Registro de Personas Naturales para Notificación Electrónica</h2>
-          </div>
-        </header>
-        <p class="nh-desc">
-          Acceda si requiere registrar una Persona Natural para poder recibir notificaciones.
-        </p>
-        <div class="nh-actions">
-          <button type="button" class="btn btn-solid" (click)="goNotificacion()">Ingresar</button>
-        </div>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">5</span>
-          <div><h2>Registro Agencia Marítima</h2></div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterMmc('export')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="exp.mmc.documento" name="expMmcDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.mmc.tipoDoc" name="expMmcTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">6</span>
-          <div>
-            <h2>Empresas de transporte extranjeras con permiso ocasional Aéreas</h2>
-            <h3>Manifiestos de carga y documentos de embarque aéreos</h3>
-          </div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterCharterAir('export')">
-          <label>
-            Documento de Identificación
-            <input
-              type="text"
-              [(ngModel)]="exp.charter.documento"
-              name="expAirDoc"
-              placeholder="Ej.: 60000XXXXX"
-            />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.charter.tipoDoc" name="expAirTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">7</span>
-          <div><h2>Valija diplomática</h2></div>
-        </header>
-        <p class="nh-desc">
-          Misma documentación que en importación (Form. 04 UPI, Documento de Embarque original e
-          identificación como valija diplomática).
-        </p>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterValija('export')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="exp.valija.documento" name="expValDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.valija.tipoDoc" name="expValTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">8</span>
-          <div><h2>Envíos de socorro</h2></div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterSocorro('export')">
-          <div class="captcha-row">
-            <img class="captcha-box" [src]="exp.socorro.captchaSrc" alt="Captcha" width="140" height="48" />
-            <button
-              type="button"
-              class="btn-soft"
-              (click)="refreshSocorroCaptcha('export')"
-              title="Otro captcha"
-            >
-              ↻
-            </button>
+    @if (tab === 'export') {
+      <div>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">1</span>
+            <div>
+              <h2>Exportadores No Habituales</h2>
+              <h3>Declaración de Mercancías de Exportación Simplificada</h3>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Exportación definitiva o Reexportación RITEX por propios medios de Menor Cuantía (FOB ≤
+            USD 1.000), menaje doméstico, vehículos del exportador sin fines comerciales y equipaje
+            de viajeros (salvo mercancía con autorización/certificación expresa).
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterExportNh()">
             <label>
-              Código de verificación
+              Documento de Identificación
+              <input type="text" [(ngModel)]="exp.nh.documento" name="expNhDoc" />
+            </label>
+            <label>
+              Tipo de Documento
+              <select [(ngModel)]="exp.nh.tipoDoc" name="expNhTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">2</span>
+            <div>
+              <h2>Empresas de transporte extranjeras con permiso ocasional</h2>
+              <h3>Manifiestos de carga y documentos de embarque</h3>
+            </div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterOca('export')">
+            <label>
+              Documento de Identificación
               <input
                 type="text"
-                [(ngModel)]="exp.socorro.captcha"
-                name="expSocCaptcha"
-                maxlength="5"
-                autocomplete="off"
-              />
+                [(ngModel)]="exp.oca.documento"
+                name="expOcaDoc"
+                placeholder="Ej.: 90000XXXXX"
+                />
             </label>
-          </div>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.oca.tipoDoc" name="expOcaTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">3</span>
+            <div><h2>Imprimir documento</h2></div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterPrint('export')">
+            <label>
+              Tipo de documento
+              <input type="text" [(ngModel)]="exp.print.tipoDoc" name="expPrintTipo" />
+            </label>
+            <label>
+              Número de documento
+              <input type="text" [(ngModel)]="exp.print.nroDoc" name="expPrintNro" />
+            </label>
+            <label>
+              Número de identificación
+              <input type="text" [(ngModel)]="exp.print.nroId" name="expPrintId" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.print.tipoId" name="expPrintTipoId">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">4</span>
+            <div>
+              <h2>Registro de Personas Naturales para Notificación Electrónica</h2>
+            </div>
+          </header>
+          <p class="nh-desc">
+            Acceda si requiere registrar una Persona Natural para poder recibir notificaciones.
+          </p>
           <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            <button type="button" class="btn btn-solid" (click)="goNotificacion()">Ingresar</button>
           </div>
-        </form>
-      </section>
-
-      <section class="nh-block">
-        <header class="nh-block-head">
-          <span class="nh-n">9</span>
-          <div>
-            <h2>Declaración Andina del Valor (DAV) · No Habituales</h2>
-          </div>
-        </header>
-        <form class="nh-form" (submit)="$event.preventDefault(); enterDav('export')">
-          <label>
-            Número de Documento
-            <input type="text" [(ngModel)]="exp.dav.documento" name="expDavDoc" />
-          </label>
-          <label>
-            Tipo Documento
-            <select [(ngModel)]="exp.dav.tipoDoc" name="expDavTipo">
-              <option *ngFor="let t of docTipos" [value]="t">{{ t }}</option>
-            </select>
-          </label>
-          <div class="nh-actions">
-            <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
-          </div>
-        </form>
-      </section>
-    </div>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">5</span>
+            <div><h2>Registro Agencia Marítima</h2></div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterMmc('export')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="exp.mmc.documento" name="expMmcDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.mmc.tipoDoc" name="expMmcTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">6</span>
+            <div>
+              <h2>Empresas de transporte extranjeras con permiso ocasional Aéreas</h2>
+              <h3>Manifiestos de carga y documentos de embarque aéreos</h3>
+            </div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterCharterAir('export')">
+            <label>
+              Documento de Identificación
+              <input
+                type="text"
+                [(ngModel)]="exp.charter.documento"
+                name="expAirDoc"
+                placeholder="Ej.: 60000XXXXX"
+                />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.charter.tipoDoc" name="expAirTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">7</span>
+            <div><h2>Valija diplomática</h2></div>
+          </header>
+          <p class="nh-desc">
+            Misma documentación que en importación (Form. 04 UPI, Documento de Embarque original e
+            identificación como valija diplomática).
+          </p>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterValija('export')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="exp.valija.documento" name="expValDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.valija.tipoDoc" name="expValTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">8</span>
+            <div><h2>Envíos de socorro</h2></div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterSocorro('export')">
+            <div class="captcha-row">
+              <img class="captcha-box" [src]="exp.socorro.captchaSrc" alt="Captcha" width="140" height="48" />
+              <button
+                type="button"
+                class="btn-soft"
+                (click)="refreshSocorroCaptcha('export')"
+                title="Otro captcha"
+                >
+                ↻
+              </button>
+              <label>
+                Código de verificación
+                <input
+                  type="text"
+                  [(ngModel)]="exp.socorro.captcha"
+                  name="expSocCaptcha"
+                  maxlength="5"
+                  autocomplete="off"
+                  />
+              </label>
+            </div>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+        <section class="nh-block">
+          <header class="nh-block-head">
+            <span class="nh-n">9</span>
+            <div>
+              <h2>Declaración Andina del Valor (DAV) · No Habituales</h2>
+            </div>
+          </header>
+          <form class="nh-form" (submit)="$event.preventDefault(); enterDav('export')">
+            <label>
+              Número de Documento
+              <input type="text" [(ngModel)]="exp.dav.documento" name="expDavDoc" />
+            </label>
+            <label>
+              Tipo Documento
+              <select [(ngModel)]="exp.dav.tipoDoc" name="expDavTipo">
+                @for (t of docTipos; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </label>
+            <div class="nh-actions">
+              <button type="submit" class="btn btn-solid" [disabled]="loading">Ingresar</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    }
   </main>
 </div>

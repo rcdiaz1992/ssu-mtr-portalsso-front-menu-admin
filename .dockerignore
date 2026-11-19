@@ -1,0 +1,12 @@
+package-lock.json
+/node_modules
+/dist
+/.angular
+/coverage
+/.git
+/.vscode
+*.md
+docs
+documentacion
+.archify
+

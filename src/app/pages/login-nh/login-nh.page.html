@@ -2,18 +2,18 @@
   <div class="aduana-login-logo" aria-label="Aduana Nacional">
     <img
       class="aduana-login-logo__img aduana-login-logo__img--color"
-      src="/assets/img/logo-aduana-color.png"
+      src="assets/img/logo-aduana-color.png"
       alt="Aduana Nacional"
       width="280"
       height="94"
-    />
+      />
     <img
       class="aduana-login-logo__img aduana-login-logo__img--blanco"
-      src="/assets/img/logo-aduana-blanco.png"
+      src="assets/img/logo-aduana-blanco.png"
       alt="Aduana Nacional"
       width="280"
       height="113"
-    />
+      />
   </div>
 
   <nav class="flow flow--dark" aria-label="Paso actual">
@@ -37,45 +37,47 @@
     <span
       >Tras verificar el captcha podrá registrar un nuevo operador o realizar operaciones no
       habituales.</span
-    >
-  </div>
-
-  <form [formGroup]="form" (ngSubmit)="submit()" class="mat-auth-form">
-    <div class="captcha-row">
-      <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
-      <button
-        mat-icon-button
-        type="button"
-        class="captcha-refresh"
-        (click)="refreshCaptcha()"
-        title="Otro captcha"
-        aria-label="Generar otro captcha"
       >
-        <mat-icon>refresh</mat-icon>
-      </button>
-      <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-        <mat-label>Código de verificación</mat-label>
-        <input matInput id="captchaNh" formControlName="captcha" autocomplete="off" maxlength="5" />
-        <mat-icon matPrefix>pin</mat-icon>
-      </mat-form-field>
     </div>
 
-    <p class="otp-error" *ngIf="error" role="alert">{{ error }}</p>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mat-auth-form">
+      <div class="captcha-row">
+        <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
+        <button
+          mat-icon-button
+          type="button"
+          class="captcha-refresh"
+          (click)="refreshCaptcha()"
+          title="Otro captcha"
+          aria-label="Generar otro captcha"
+          >
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+          <mat-label>Código de verificación</mat-label>
+          <input matInput id="captchaNh" formControlName="captcha" autocomplete="off" maxlength="5" />
+          <mat-icon matPrefix>pin</mat-icon>
+        </mat-form-field>
+      </div>
 
-    <button mat-flat-button color="primary" class="auth-submit" type="submit" [disabled]="loading">
-      <mat-icon>arrow_forward</mat-icon>
-      {{ loading ? 'Validando…' : 'Continuar' }}
-    </button>
-  </form>
+      @if (error) {
+        <p class="otp-error" role="alert">{{ error }}</p>
+      }
 
-  <div class="auth-actions-mat" role="group" aria-label="Opciones de acceso">
-    <a mat-button routerLink="/hub" [queryParams]="{ s: 'registro' }">
-      <mat-icon>apps</mat-icon>
-      Volver al acceso público
-    </a>
-    <a mat-stroked-button color="primary" routerLink="/login">
-      <mat-icon>login</mat-icon>
-      Iniciar sesión (usuario y clave)
-    </a>
-  </div>
-</section>
+      <button mat-flat-button color="primary" class="auth-submit" type="submit" [disabled]="loading">
+        <mat-icon>arrow_forward</mat-icon>
+        {{ loading ? 'Validando…' : 'Continuar' }}
+      </button>
+    </form>
+
+    <div class="auth-actions-mat" role="group" aria-label="Opciones de acceso">
+      <a mat-button routerLink="/hub/registro">
+        <mat-icon>apps</mat-icon>
+        Volver al acceso público
+      </a>
+      <a mat-stroked-button color="primary" routerLink="/login">
+        <mat-icon>login</mat-icon>
+        Iniciar sesión (usuario y clave)
+      </a>
+    </div>
+  </section>

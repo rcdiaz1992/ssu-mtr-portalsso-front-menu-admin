@@ -41,6 +41,225 @@ body {
   position: relative;
 }
 
+/* —— Login centrado (estilo Impuestos / SIAT) —— */
+.auth-shell.auth-shell--centered {
+  display: flex !important;
+  grid-template-columns: none;
+  grid-template-areas: none;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: stretch;
+  /* Nocturno afinado al logo Aduana: carbón + oro mostaza #c5a04d + plata #939598 */
+  background:
+    radial-gradient(780px 420px at 18% 12%, rgba(197, 160, 77, 0.14), transparent 58%),
+    radial-gradient(900px 520px at 78% 88%, rgba(147, 149, 152, 0.1), transparent 60%),
+    linear-gradient(168deg, #0a0c10 0%, #141820 42%, #1a1c22 100%) !important;
+  color: #e8e8ea;
+}
+
+.auth-shell--centered .auth-stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  min-height: 100%;
+}
+
+.auth-shell--centered .auth-stage-bg > .tsparticles-bg {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  opacity: 0.72;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.auth-stage {
+  position: relative;
+  z-index: 3;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: clamp(0.65rem, 1.8vh, 1.1rem);
+  padding: clamp(0.75rem, 2.2vh, 1.35rem) clamp(0.75rem, 3vw, 1.25rem) 1rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Ancho único: marca + panel + V1/V2 delimitados al mismo eje */
+.auth-shell--centered {
+  --auth-login-width: min(820px, calc(100vw - 2rem));
+  height: auto !important;
+  max-height: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+/* SUMA izquierda · mapa derecha, mismo ancho que el panel */
+.auth-stage-brand {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.55rem, 2vw, 1.25rem);
+  width: var(--auth-login-width);
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  text-align: left;
+  flex: 0 0 auto;
+}
+
+.auth-stage-brand-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.auth-stage-eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(147, 149, 152, 0.92);
+  font-weight: 600;
+}
+
+.auth-stage-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 7.5vw, 3.65rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 0.92;
+  color: #c5a04d;
+  text-shadow: 0 0 22px rgba(197, 160, 77, 0.28);
+}
+
+.auth-stage-sub {
+  margin: 0.4rem 0 0;
+  font-size: clamp(0.62rem, 1.5vw, 0.88rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(196, 198, 202, 0.78);
+  max-width: 34ch;
+}
+
+.auth-stage-brand-map {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 14px rgba(197, 160, 77, 0.38));
+}
+
+.auth-brand-bolivia {
+  width: clamp(72px, 18vw, 148px);
+  height: auto;
+  display: block;
+  object-fit: contain;
+  /* SVG oro → tono logo Aduana #c5a04d */
+  filter: saturate(0.92) brightness(0.96) contrast(1.05);
+}
+
+.auth-panel--centered {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--auth-login-width);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+}
+
+.auth-panel--centered > router-outlet + *,
+.auth-panel--centered > app-login-page,
+.auth-panel--centered > app-login-nh-page,
+.auth-panel--centered > app-login-charter-page,
+.auth-panel--centered > app-forgot-password-page,
+.auth-panel--centered > app-reset-password-page,
+.auth-panel--centered > app-registro-ope-page {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  display: block;
+}
+
+.auth-shell--centered.auth-shell--full .auth-panel--centered,
+.auth-shell--centered .auth-panel--full {
+  max-width: min(960px, 96vw);
+  width: min(960px, 96vw);
+}
+
+.auth-shell--centered.auth-shell--full .auth-panel--centered > *,
+.auth-shell--centered .auth-panel--full > * {
+  max-width: 100%;
+}
+
+.portal-edition-bar--centered {
+  width: var(--auth-login-width);
+  max-width: 100%;
+  margin: 0.55rem auto 0.55rem;
+  padding: 0.35rem 0 0.15rem;
+  justify-content: center;
+  gap: 0.85rem;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 4;
+}
+
+html[data-portal-theme="claro"] .auth-shell.auth-shell--centered {
+  background:
+    radial-gradient(900px 520px at 50% 18%, rgba(19, 87, 166, 0.14), transparent 62%),
+    linear-gradient(165deg, #e8f1fa 0%, #d5e4f4 48%, #c5d8ec 100%) !important;
+  color: var(--an-ink);
+}
+
+html[data-portal-theme="claro"] .auth-shell--centered .auth-stage-bg > .tsparticles-bg {
+  opacity: 0.55;
+}
+
+html[data-portal-theme="claro"] .auth-stage-eyebrow,
+html[data-portal-theme="claro"] .auth-stage-sub {
+  color: rgba(11, 39, 72, 0.7);
+}
+
+html[data-portal-theme="claro"] .auth-stage-title {
+  color: #0b2748;
+  text-shadow: none;
+}
+
+html[data-portal-theme="claro"] .auth-stage-brand-map {
+  filter: drop-shadow(0 0 12px rgba(19, 87, 166, 0.28));
+}
+
+html[data-portal-theme="claro"] .auth-brand-bolivia {
+  /* Oro SVG → azul institucional Aduana */
+  filter: brightness(0) saturate(100%) invert(22%) sepia(72%) saturate(1800%)
+    hue-rotate(192deg) brightness(0.95) contrast(1.05);
+}
+
+html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card--siat,
+html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
+  border-color: rgba(197, 160, 77, 0.22);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
 /* Pantalla completa: mismo banner del portal (mapa Bolivia + logo Aduana) */
 .auth-shell--full {
   grid-template-columns: 1fr;
@@ -172,10 +391,10 @@ body {
 }
 
 html[data-portal-theme="oscuro"] .theme-fab {
-  border-color: rgba(201, 162, 39, 0.35);
-  background: linear-gradient(165deg, #123a5c 0%, #0b2748 100%);
-  color: #d4af37;
-  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), 0 8px 20px rgba(0, 0, 0, 0.35);
+  border-color: rgba(197, 160, 77, 0.4);
+  background: linear-gradient(165deg, #2b2b2b 0%, #1a1c22 100%);
+  color: #c5a04d;
+  box-shadow: 0 0 0 1px rgba(197, 160, 77, 0.22), 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
 html[data-portal-theme="claro"] .auth-shell {
@@ -513,9 +732,8 @@ html[data-portal-theme="oscuro"] .auth-alt a:hover {
 /* router-outlet + page host no deben romper el centrado del card */
 .auth-panel > router-outlet + *,
 .auth-panel app-login-page,
-.auth-panel app-login-mfa-page,
 .auth-panel app-login-charter-page,
-.auth-panel app-registro-hub-page {
+.auth-panel app-login-nh-page {
   display: block;
   width: min(100%, 520px);
   max-width: 100%;
@@ -740,6 +958,201 @@ html[data-portal-theme="oscuro"] .btn-ghost {
   box-shadow: var(--shadow);
   position: relative;
   overflow: hidden;
+}
+
+/* Card login centrado (referencia Impuestos) */
+.auth-card.auth-card--siat {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: clamp(1.55rem, 3vh, 2.35rem) clamp(1.6rem, 3.4vw, 2.6rem) 1.55rem;
+  border-radius: 20px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  background: linear-gradient(165deg, rgba(18, 58, 92, 0.94) 0%, rgba(11, 39, 72, 0.98) 100%);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 22px 48px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(201, 162, 39, 0.12);
+  text-align: center;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.auth-card--siat .aduana-login-logo {
+  margin: 0 auto 0.75rem;
+  justify-content: center;
+  min-height: 72px;
+}
+
+.auth-card--siat .aduana-login-logo__img {
+  width: min(100%, 340px);
+  height: auto;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+/* En login centrado oscuro forzar logo blanco visible */
+html[data-portal-theme="oscuro"] .auth-card--siat .aduana-login-logo__img--color {
+  display: none !important;
+}
+
+html[data-portal-theme="oscuro"] .auth-card--siat .aduana-login-logo__img--blanco {
+  display: block !important;
+}
+
+.auth-card--siat .auth-card-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.5vh, 1.6rem);
+  font-weight: 700;
+  color: #f3f7ff;
+  text-align: center;
+}
+
+.auth-card--siat .auth-card-sub,
+.auth-card--siat .sub {
+  text-align: center;
+  color: rgba(238, 245, 255, 0.78);
+}
+
+.auth-card--siat .mat-auth-form {
+  text-align: left;
+  margin-top: 0.75rem;
+}
+
+.auth-card--siat .mat-auth-field {
+  width: 100%;
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.auth-card--siat .sub--entry {
+  margin-top: 0.15rem;
+  margin-bottom: 0;
+}
+
+.auth-card--siat .auth-submit--wide {
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.55rem;
+  min-height: 3rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow: visible;
+}
+
+.auth-card--siat .auth-submit-label {
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+}
+
+.auth-card--siat .auth-eye {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.auth-actions-mat--siat {
+  margin-top: 0.55rem;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.auth-panel--centered {
+  overflow: visible !important;
+  max-height: none;
+}
+
+.auth-actions-mat--siat > a.mat-mdc-button-base,
+.auth-actions-mat--siat .auth-link-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5rem;
+  font-size: 0.95rem;
+}
+
+html[data-portal-theme="claro"] .auth-card.auth-card--siat {
+  background: #ffffff;
+  border-color: rgba(19, 87, 166, 0.18);
+  box-shadow: 0 18px 40px rgba(11, 39, 72, 0.14);
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .auth-card-title {
+  color: var(--an-ink);
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .auth-card-sub,
+html[data-portal-theme="claro"] .auth-card--siat .sub {
+  color: var(--an-muted);
+}
+
+/* Campos outline legibles sobre card oscura del login centrado */
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field .mdc-floating-label,
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field label {
+  color: rgba(243, 247, 255, 0.88) !important;
+}
+
+html[data-portal-theme="oscuro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element {
+  color: #ffffff !important;
+  caret-color: #e2c15a;
+}
+
+.auth-card--siat .mat-auth-field .mat-mdc-form-field-infix {
+  min-height: 3.1rem;
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+}
+
+/* Tema claro: bordes/labels/texto visibles sobre card blanca */
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: rgba(11, 39, 72, 0.38) !important;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: #1357a6 !important;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-floating-label,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field label,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field .mdc-floating-label--float-above {
+  color: rgba(11, 39, 72, 0.72) !important;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused .mdc-floating-label,
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field.mat-focused label {
+  color: #1357a6 !important;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element {
+  color: #12233a !important;
+  caret-color: #1357a6;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .mat-auth-field input.mat-mdc-input-element::placeholder {
+  color: rgba(11, 39, 72, 0.4);
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .auth-eye,
+html[data-portal-theme="claro"] .auth-card--siat .mat-mdc-icon-button {
+  color: #1357a6 !important;
+}
+
+html[data-portal-theme="claro"] .auth-card--siat .auth-actions-mat--siat a,
+html[data-portal-theme="claro"] .auth-card--siat .auth-link-btn,
+html[data-portal-theme="claro"] .auth-card--siat .mat-mdc-button:not(.auth-submit--wide) {
+  color: #1357a6 !important;
 }
 
 .aduana-login-logo {
@@ -1176,6 +1589,34 @@ button.captcha-refresh.mat-mdc-icon-button {
       "panel";
   }
 
+  .auth-shell.auth-shell--centered {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto !important;
+  }
+
+  .auth-shell--centered {
+    --auth-login-width: min(820px, calc(100vw - 1.5rem));
+  }
+
+  .auth-stage {
+    justify-content: flex-start;
+    gap: 0.85rem;
+    padding-top: 1rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .auth-stage-brand {
+    width: var(--auth-login-width);
+    max-width: 100%;
+  }
+
+  .auth-brand-bolivia {
+    width: clamp(68px, 18vw, 112px);
+  }
+
   .auth-visual {
     min-height: auto;
   }
@@ -1184,4 +1625,360 @@ button.captcha-refresh.mat-mdc-icon-button {
   body {
     overflow: auto;
   }
+}
+
+@media (max-width: 640px) {
+  .auth-shell--centered {
+    --auth-login-width: calc(100vw - 1.25rem);
+  }
+
+  .auth-stage {
+    justify-content: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 0.65rem 1.15rem;
+  }
+
+  .auth-stage-brand {
+    align-items: flex-end;
+    gap: 0.45rem;
+  }
+
+  .auth-stage-eyebrow {
+    letter-spacing: 0.18em;
+  }
+
+  .auth-stage-title {
+    font-size: clamp(1.7rem, 11vw, 2.35rem);
+    letter-spacing: 0.1em;
+  }
+
+  .auth-stage-sub {
+    display: none;
+  }
+
+  .auth-brand-bolivia {
+    width: clamp(64px, 22vw, 96px);
+  }
+
+  .portal-edition-bar--centered {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .portal-edition-btn--round {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-height: 820px) {
+  .auth-shell.auth-shell--centered {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+
+  .auth-stage {
+    justify-content: flex-start;
+    min-height: auto;
+  }
+
+  .auth-stage-title {
+    font-size: clamp(1.75rem, 5.5vh, 3rem);
+  }
+
+  .auth-brand-bolivia {
+    width: clamp(64px, 12vh, 120px);
+  }
+}
+
+/* —— Conmutador V1 / V2 (login) —— */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
+  align-content: stretch;
+}
+
+.auth-panel > router-outlet + *:not(.portal-edition-bar),
+.auth-panel > app-login-page,
+.auth-panel > app-login-charter-page,
+.auth-panel > app-login-nh-page,
+.auth-panel > app-registro-ope-page,
+.auth-panel > app-forgot-password-page,
+.auth-panel > app-reset-password-page {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin-inline: auto;
+  min-height: 0;
+}
+
+.auth-panel--centered > router-outlet + *:not(.portal-edition-bar),
+.auth-panel--centered > app-login-page,
+.auth-panel--centered > app-login-charter-page,
+.auth-panel--centered > app-login-nh-page,
+.auth-panel--centered > app-registro-ope-page,
+.auth-panel--centered > app-forgot-password-page,
+.auth-panel--centered > app-reset-password-page {
+  width: 100%;
+  max-width: 100%;
+}
+
+.portal-edition-bar {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.85rem;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0.25rem auto 0;
+  padding: 0.85rem 0 0.35rem;
+  z-index: 5;
+}
+
+@keyframes portal-edition-shine {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes portal-edition-pulse-v1 {
+  0%,
+  100% {
+    box-shadow: 0 10px 22px rgba(11, 39, 72, 0.32), 0 0 0 0 rgba(31, 122, 212, 0.45);
+  }
+  50% {
+    box-shadow: 0 14px 28px rgba(11, 39, 72, 0.4), 0 0 0 10px rgba(31, 122, 212, 0);
+  }
+}
+
+@keyframes portal-edition-pulse-v2 {
+  0%,
+  100% {
+    box-shadow: 0 10px 22px rgba(201, 162, 39, 0.4), 0 0 0 0 rgba(226, 193, 90, 0.55);
+  }
+  50% {
+    box-shadow: 0 16px 32px rgba(201, 162, 39, 0.5), 0 0 0 10px rgba(226, 193, 90, 0);
+  }
+}
+
+@keyframes portal-edition-gradient-v1 {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes portal-edition-gradient-v2 {
+  0%,
+  100% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+}
+
+@keyframes portal-edition-tag-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
+.portal-edition-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-family: var(--font-display);
+  text-align: center;
+  background-size: 200% 200%;
+  transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease),
+    border-color 0.28s var(--ease), filter 0.28s var(--ease);
+}
+
+.portal-edition-btn--round {
+  width: 3.15rem;
+  height: 3.15rem;
+  min-width: 3.15rem;
+  min-height: 3.15rem;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.portal-edition-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.28) 48%,
+    transparent 62%
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.portal-edition-btn::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.portal-edition-btn:hover::before,
+.portal-edition-btn:focus-visible::before {
+  animation: portal-edition-shine 0.85s var(--ease) 1;
+}
+
+.portal-edition-btn--v1 {
+  color: #fff;
+  background-image: linear-gradient(125deg, #061526 0%, #0b2748 35%, #1357a6 70%, #1f7ad4 100%);
+  box-shadow: 0 10px 24px rgba(11, 39, 72, 0.32);
+  animation: portal-edition-gradient-v1 7s ease-in-out infinite;
+}
+
+.portal-edition-btn--v2 {
+  color: #0b2748;
+  background-image: linear-gradient(125deg, #8f6f12 0%, #c9a227 32%, #f0d56a 58%, #b8921f 100%);
+  box-shadow: 0 10px 24px rgba(201, 162, 39, 0.38);
+  animation: portal-edition-gradient-v2 6s ease-in-out infinite;
+}
+
+.portal-edition-btn:hover {
+  transform: translateY(-3px) scale(1.06);
+  filter: brightness(1.06);
+}
+
+.portal-edition-btn:active {
+  transform: translateY(-1px) scale(0.96);
+  filter: brightness(0.98);
+}
+
+.portal-edition-btn--v1:hover {
+  box-shadow: 0 16px 34px rgba(19, 87, 166, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.portal-edition-btn--v2:hover {
+  box-shadow: 0 16px 34px rgba(201, 162, 39, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.portal-edition-btn.is-active {
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+.portal-edition-btn--v1.is-active {
+  animation: portal-edition-gradient-v1 7s ease-in-out infinite,
+    portal-edition-pulse-v1 2.2s ease-out infinite;
+}
+
+.portal-edition-btn--v2.is-active {
+  animation: portal-edition-gradient-v2 6s ease-in-out infinite,
+    portal-edition-pulse-v2 2.2s ease-out infinite;
+}
+
+.portal-edition-tag,
+.portal-edition-label {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-edition-tag {
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.96;
+  line-height: 1;
+  animation: portal-edition-tag-bob 2.8s ease-in-out infinite;
+}
+
+.portal-edition-btn--round .portal-edition-tag {
+  letter-spacing: 0.06em;
+}
+
+.portal-edition-label {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-edition-btn,
+  .portal-edition-btn--v1,
+  .portal-edition-btn--v2,
+  .portal-edition-btn.is-active,
+  .portal-edition-tag,
+  .portal-edition-btn:hover::before {
+    animation: none !important;
+  }
+
+  .portal-edition-btn:hover {
+    transform: none;
+  }
+}
+
+/* V1: iframe indexOce a pantalla completa, sin banner */
+.auth-shell--legacy {
+  display: flex !important;
+  grid-template-columns: none;
+  grid-template-areas: none;
+  flex-direction: column;
+}
+
+.legacy-oce-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b2748;
+}
+
+.legacy-oce-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #fff;
+}
+
+.portal-edition-bar--legacy {
+  background: #0b2748;
+  padding: 0.75rem 1rem 1rem;
+  justify-content: center;
+}
+
+.portal-edition-bar--legacy .portal-edition-btn {
+  margin-inline: auto;
 }

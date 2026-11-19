@@ -1,7 +1,7 @@
 import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -19,45 +19,39 @@ import { NhOpsPage } from './pages/nh-ops/nh-ops.page';
 import { NhRegistroPage } from './pages/nh-registro/nh-registro.page';
 import { environment } from 'src/environments/environment';
 import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
+import { MatIconModule } from '@angular/material/icon';
 import { KeycloakSessionService } from './services/keycloak-session.service';
 
 function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> {
   return () => keycloak.init();
 }
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    PortalHomePage,
-    PublicHubPage,
-    NhHubPage,
-    NhOpsPage,
-    NhRegistroPage,
-  ],
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    HttpClientModule,
-    AppRoutingModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatButtonModule,
-    KeycloakAngularModule,
-  ],
-  providers: [
-    { provide: 'ENV', useValue: environment },
-    {
-      provide: APP_INITIALIZER,
-      useFactory: initKeycloak,
-      deps: [KeycloakSessionService],
-      multi: true,
-    },
-    { provide: HTTP_INTERCEPTORS, useClass: SumaAuthInterceptor, multi: true },
-  ],
-  bootstrap: [AppComponent],
-})
+
+@NgModule({ declarations: [
+        AppComponent,
+        PortalHomePage,
+        PublicHubPage,
+        NhHubPage,
+        NhOpsPage,
+        NhRegistroPage,
+    ],
+    bootstrap: [AppComponent], 
+    imports: [
+        BrowserModule,
+        BrowserAnimationsModule,
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        AppRoutingModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatButtonModule,
+        MatIconModule,
+        KeycloakAngularModule
+      ], providers: [
+        { provide: 'ENV', useValue: environment },
+        { provide: HTTP_INTERCEPTORS, useClass: SumaAuthInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi()),
+    ] })
 export class AppModule {}

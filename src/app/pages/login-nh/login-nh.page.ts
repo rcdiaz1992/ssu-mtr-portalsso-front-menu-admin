@@ -6,9 +6,10 @@ import { SsoAuthService } from '../../services/sso-auth.service';
  * Registro · No Habituales (indexOce): captcha → usuario/login/NP.
  */
 @Component({
-  selector: 'app-login-nh-page',
-  templateUrl: './login-nh.page.html',
-  styleUrls: ['./login-nh.page.scss'],
+    selector: 'app-login-nh-page',
+    templateUrl: './login-nh.page.html',
+    styleUrls: ['./login-nh.page.scss'],
+    standalone: false
 })
 export class LoginNhPage implements OnInit {
   loading = false;

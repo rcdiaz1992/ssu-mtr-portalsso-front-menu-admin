@@ -4,9 +4,10 @@ import { SumaSessionService } from '../../services/suma-session.service';
 import { ThemeService } from '../../services/theme.service';
 
 @Component({
-  selector: 'app-nh-hub',
-  templateUrl: './nh-hub.page.html',
-  styleUrls: ['./nh-hub.page.scss'],
+    selector: 'app-nh-hub',
+    templateUrl: './nh-hub.page.html',
+    styleUrls: ['./nh-hub.page.scss'],
+    standalone: false
 })
 export class NhHubPage implements OnInit {
   constructor(

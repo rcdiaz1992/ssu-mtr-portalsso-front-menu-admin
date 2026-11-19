@@ -1,11 +1,16 @@
 # build
-FROM registry.aduana.gob.bo/node-compiler:1.0 AS node
+FROM registry.aduana.gob.bo/base/node:20.20.2 AS build
+ENV NODE_OPTIONS=--max-old-space-size=4096
 WORKDIR /app
+COPY package*.json .npmrc ./
+RUN npm i
 COPY . .
-RUN npm install --force
-RUN npm run set-version
-RUN npm run build
+# GitFlow → Angular: dev→desa | test→cali | pre→pre | main→production
+ARG CI_COMMIT_BRANCH=dev
+ENV CI_COMMIT_BRANCH=${CI_COMMIT_BRANCH}
+RUN npm run build:ci
+
 # image
-FROM registry.aduana.gob.bo/nginx:1.0
-COPY --from=node /app/dist/demo /usr/share/nginx/html/demo/
-COPY --from=node /app/nginx.conf /etc/nginx/conf.d/default.conf
+FROM registry.aduana.gob.bo/base/nginx:1.0 AS production
+COPY --from=build /app/dist /usr/share/nginx/html/suma-portal/
+COPY --from=build /app/nginx.conf /etc/nginx/conf.d/default.conf

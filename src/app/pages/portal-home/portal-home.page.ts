@@ -16,9 +16,10 @@ const FAV_SLOTS = 12;
 const FAV_EMPTY_HINT = 2;
 
 @Component({
-  selector: 'app-portal-home',
-  templateUrl: './portal-home.page.html',
-  styleUrls: ['./portal-home.page.scss'],
+    selector: 'app-portal-home',
+    templateUrl: './portal-home.page.html',
+    styleUrls: ['./portal-home.page.scss'],
+    standalone: false
 })
 export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   usuario = '';
@@ -317,12 +318,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private normalizeEmbedHref(raw: string): string {
-    let href = String(raw || '').trim();
-    if (!href) return '';
-    href = href.replace(/^https?:\/\/suma-dev\.aduana\.gob\.bo/i, '');
-    href = href.replace(/^https?:\/\/[^/]+/i, '');
-    if (!href.startsWith('/')) href = `/${href}`;
-    return href;
+    return this.sso.toEmbedSrc(raw);
   }
 
   openEmbedUrl(href: string, title: string, direct = false): void {
@@ -550,8 +546,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       }
       return;
     }
-    href = href.replace(/^https?:\/\/suma-dev\.aduana\.gob\.bo/i, '');
-    if (!href.startsWith('/')) href = '/' + href;
+    // Misma regla que hub: no strippear hostIp (en desa-suma2 /sso y /oce no son el SSO).
+    href = this.sso.toEmbedSrc(href);
     this.moduleWarning = '';
     this.seedLegacySessionCookies();
     const framed = this.withCacheBust(href);

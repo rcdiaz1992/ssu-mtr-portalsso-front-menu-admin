@@ -4,9 +4,10 @@ import { SsoAuthService } from '../../services/sso-auth.service';
 
 /** Recuperación de clave · pantalla completa · API b-sso (sin indexLogin). */
 @Component({
-  selector: 'app-forgot-password-page',
-  templateUrl: './forgot-password.page.html',
-  styleUrls: ['./forgot-password.page.scss'],
+    selector: 'app-forgot-password-page',
+    templateUrl: './forgot-password.page.html',
+    styleUrls: ['./forgot-password.page.scss'],
+    standalone: false
 })
 export class ForgotPasswordPage implements OnInit {
   loading = false;
