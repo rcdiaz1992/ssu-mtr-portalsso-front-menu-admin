@@ -21,3 +21,55 @@
 .kc-entry__toggle {
   align-self: center;
 }
+
+.otp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0.15rem 0 0.35rem;
+}
+
+.otp-field__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--an-muted, #5c6b7a);
+  text-align: center;
+}
+
+.otp-digits {
+  display: flex;
+  justify-content: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+}
+
+.otp-digit {
+  box-sizing: border-box;
+  width: 2.55rem;
+  height: 2.85rem;
+  border: 1.5px solid color-mix(in srgb, var(--an-primary, #0b5cab) 35%, #c5d0db);
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, #fff 92%, var(--an-primary, #0b5cab) 8%);
+  color: var(--an-ink, #1a2430);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.otp-digit:focus {
+  border-color: var(--an-primary, #0b5cab);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--an-primary, #0b5cab) 22%, transparent);
+}
+
+html[data-portal-theme='oscuro'] .otp-digit {
+  background: color-mix(in srgb, #0f1720 88%, var(--an-primary, #4ea1ff) 12%);
+  border-color: color-mix(in srgb, var(--an-primary, #4ea1ff) 40%, #334155);
+  color: #f1f5f9;
+}
+
+html[data-portal-theme='oscuro'] .otp-field__label {
+  color: #94a3b8;
+}

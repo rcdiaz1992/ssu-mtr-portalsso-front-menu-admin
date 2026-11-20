@@ -117,18 +117,30 @@
           <strong>{{ codeChallenge.maskedEmail }}</strong>. Vence en
           {{ codeChallenge.ttlSeconds / 60 | number: '1.0-0' }} minutos.
         </p>
-        <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-          <mat-label>Código enviado al correo</mat-label>
-          <input
-            matInput
-            id="codigo"
-            formControlName="codigo"
-            autocomplete="one-time-code"
-            inputmode="numeric"
-            [attr.maxlength]="codeChallenge.codeLength"
-            />
-          <mat-icon matPrefix>mark_email_read</mat-icon>
-        </mat-form-field>
+        <div class="otp-field" role="group" aria-labelledby="otp-label">
+          <label id="otp-label" class="otp-field__label" for="otp-digit-0">Código enviado al correo</label>
+          <div class="otp-digits">
+            @for (digit of codeDigits; track $index; let i = $index) {
+              <input
+                #otpDigit
+                class="otp-digit"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                autocomplete="one-time-code"
+                maxlength="1"
+                [id]="'otp-digit-' + i"
+                [attr.aria-label]="'Dígito ' + (i + 1) + ' de ' + codeDigits.length"
+                [value]="digit"
+                (input)="onCodeDigitInput(i, $event)"
+                (keydown)="onCodeKeydown(i, $event)"
+                (paste)="onCodePaste($event)"
+                (focus)="onCodeDigitFocus(i)"
+                />
+            }
+          </div>
+          <input type="hidden" formControlName="codigo" id="codigo" />
+        </div>
       }
       @if (info) {
         <p class="kc-entry__hint" role="status">{{ info }}</p>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -43,9 +43,13 @@ export class LoginPage implements OnInit {
   /** Ingreso por el formulario con Keycloak: usuario y contraseña, luego el código del correo. */
   step: 'credenciales' | 'codigo' = 'credenciales';
   codeChallenge: EmailCodeChallenge | null = null;
+  /** Casillas del OTP (un dígito por índice); se sincroniza con form.codigo. */
+  codeDigits: string[] = [];
   resending = false;
   /** Keycloak ya verificó usuario, contraseña y código; falta (o falló) la sesión SUMA de b-sso. */
   private identity: KeycloakDirectIdentity | null = null;
+
+  @ViewChildren('otpDigit') private otpDigitInputs?: QueryList<ElementRef<HTMLInputElement>>;
 
   form = this.fb.group({
     nombreUsuario: ['', Validators.required],
@@ -188,7 +192,17 @@ export class LoginPage implements OnInit {
       this.form.controls.captcha.setValidators([Validators.required]);
       this.form.controls.captcha.updateValueAndValidity();
     }
-    this.form.controls.codigo.setValidators(this.step === 'codigo' ? [Validators.required] : []);
+    if (this.step === 'codigo') {
+      const len = this.codeDigits.length || this.codeChallenge?.codeLength || 6;
+      this.form.controls.codigo.setValidators([
+        Validators.required,
+        Validators.minLength(len),
+        Validators.maxLength(len),
+        Validators.pattern(/^\d+$/),
+      ]);
+    } else {
+      this.form.controls.codigo.setValidators([]);
+    }
     this.form.controls.codigo.updateValueAndValidity();
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -238,7 +252,7 @@ export class LoginPage implements OnInit {
       next: (challenge) => {
         this.resending = false;
         this.codeChallenge = challenge;
-        this.form.controls.codigo.setValue('');
+        this.resetCodeDigits(challenge.codeLength);
         this.info = 'Enviamos un código nuevo a su correo.';
       },
       error: (err) => {
@@ -253,11 +267,63 @@ export class LoginPage implements OnInit {
     this.keycloakDirect.logout().subscribe();
     this.identity = null;
     this.codeChallenge = null;
+    this.codeDigits = [];
     this.step = 'credenciales';
     this.error = '';
     this.info = '';
     this.form.controls.password.setValue('');
     this.form.controls.codigo.setValue('');
+  }
+
+  onCodeDigitInput(index: number, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const raw = (input.value || '').replace(/\D/g, '');
+    if (raw.length > 1) {
+      this.applyCodeDigits(raw, index);
+      return;
+    }
+    this.codeDigits[index] = raw.slice(0, 1);
+    input.value = this.codeDigits[index];
+    this.syncCodigoFromDigits();
+    if (this.codeDigits[index] && index < this.codeDigits.length - 1) {
+      this.focusDigit(index + 1);
+    }
+  }
+
+  onCodeKeydown(index: number, event: KeyboardEvent): void {
+    if (event.key === 'Backspace') {
+      if (this.codeDigits[index]) {
+        this.codeDigits[index] = '';
+        this.syncCodigoFromDigits();
+        return;
+      }
+      if (index > 0) {
+        event.preventDefault();
+        this.codeDigits[index - 1] = '';
+        this.syncCodigoFromDigits();
+        this.focusDigit(index - 1);
+      }
+      return;
+    }
+    if (event.key === 'ArrowLeft' && index > 0) {
+      event.preventDefault();
+      this.focusDigit(index - 1);
+    } else if (event.key === 'ArrowRight' && index < this.codeDigits.length - 1) {
+      event.preventDefault();
+      this.focusDigit(index + 1);
+    }
+  }
+
+  onCodePaste(event: ClipboardEvent): void {
+    event.preventDefault();
+    const text = (event.clipboardData?.getData('text') || '').replace(/\D/g, '');
+    if (!text) return;
+    this.applyCodeDigits(text, 0);
+  }
+
+  onCodeDigitFocus(index: number): void {
+    const el = this.otpDigitInputs?.get(index)?.nativeElement;
+    el?.select();
   }
 
   private submitDirect(captcha?: string, captchaToken?: string): void {
@@ -280,6 +346,7 @@ export class LoginPage implements OnInit {
           this.loading = false;
           this.codeChallenge = result.challenge;
           this.step = 'codigo';
+          this.resetCodeDigits(result.challenge.codeLength);
         },
         error: (err) => this.onDirectErr(err),
       });
@@ -291,10 +358,39 @@ export class LoginPage implements OnInit {
         this.openSumaSession(password, captcha, captchaToken);
       },
       error: (err) => {
-        this.form.controls.codigo.setValue('');
+        this.resetCodeDigits(this.codeChallenge?.codeLength || this.codeDigits.length || 6);
         this.onDirectErr(err);
       },
     });
+  }
+
+  private resetCodeDigits(length: number): void {
+    const len = Math.max(4, Math.min(12, Number(length) || 6));
+    this.codeDigits = Array.from({ length: len }, () => '');
+    this.form.controls.codigo.setValue('');
+    setTimeout(() => this.focusDigit(0), 0);
+  }
+
+  private applyCodeDigits(digits: string, start: number): void {
+    const chars = digits.slice(0, this.codeDigits.length - start).split('');
+    for (let i = 0; i < this.codeDigits.length; i++) {
+      if (i < start) continue;
+      this.codeDigits[i] = chars[i - start] || '';
+    }
+    this.syncCodigoFromDigits();
+    const filled = start + chars.length;
+    this.focusDigit(Math.min(filled, this.codeDigits.length - 1));
+  }
+
+  private syncCodigoFromDigits(): void {
+    this.form.controls.codigo.setValue(this.codeDigits.join(''), { emitEvent: false });
+  }
+
+  private focusDigit(index: number): void {
+    const el = this.otpDigitInputs?.get(index)?.nativeElement;
+    if (!el) return;
+    el.focus();
+    el.select();
   }
 
   /** Keycloak verificó al usuario: abre la sesión SUMA de b-sso con el mismo login que el clásico. */
