@@ -13,6 +13,14 @@ const routes: Routes = [
     path: 'login',
     loadChildren: () => import('./pages/login/login.module').then((m) => m.LoginModule),
   },
+  /** indexOce público: 4 cubos (registro / ops NH / consultas / utilitarios). */
+  //{ path: 'hub', component: PublicHubPage },
+  {
+    path: 'portal',
+    component: PortalHomePage,
+    canActivate: [SumaAuthGuard],
+    data: { allowKeycloak: true },
+  },
   /** Rutas NH específicas antes del hub con parámetros. */
   { path: 'hub/no-habituales', component: NhHubPage, canActivate: [SumaAuthGuard] },
   { path: 'hub/no-habituales/ops', component: NhOpsPage, canActivate: [SumaAuthGuard] },

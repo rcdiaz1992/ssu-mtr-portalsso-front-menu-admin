@@ -1,0 +1,29 @@
+# Canje Keycloak -> sesion SUMA (b-sso).
+# Ubicacion por defecto: /u02/jboss/data/auth/config/keycloak-canje.properties
+# (otra ruta: -Dsso.keycloak.canje.config=/ruta/archivo.properties)
+
+keycloak.canje.enabled=true
+
+# iss exacto de los tokens del realm (Realm settings -> OpenID Endpoint Configuration -> issuer).
+keycloak.canje.issuer=https://sso.aduana.gob.bo/realms/suma
+
+# Claves del realm. Opcion A (recomendada): JWKS. Por defecto {issuer}/protocol/openid-connect/certs.
+#keycloak.canje.jwks-url=https://sso.aduana.gob.bo/realms/suma/protocol/openid-connect/certs
+# Opcion B: clave publica fija (Realm settings -> Keys -> RS256 -> Public key), si b-sso no alcanza
+# la URL JWKS. Hay que actualizarla cuando se rote la clave del realm. Si se define, se ignora el JWKS.
+#keycloak.canje.public-key=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...
+
+# Solo desarrollo: permite JWKS por http. Nunca en produccion.
+keycloak.canje.allow-http=false
+
+# Id del proveedor sso-suma (User federation -> sso-suma -> id en la URL de la consola).
+# Solo se aceptan usuarios de ese proveedor; los usuarios locales de Keycloak se rechazan.
+keycloak.canje.federation-component-id=
+
+keycloak.canje.audience=b-sso
+keycloak.canje.allowed-clients=suma-portal-ux
+keycloak.canje.codigos=portal
+keycloak.canje.leeway-seconds=30
+keycloak.canje.connect-timeout-ms=3000
+keycloak.canje.read-timeout-ms=5000
+keycloak.canje.jwks-min-refresh-seconds=60
