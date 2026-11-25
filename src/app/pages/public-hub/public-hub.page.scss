@@ -51,14 +51,9 @@
   align-items: flex-start;
   box-sizing: border-box;
   scrollbar-width: thin;
-  scrollbar-color: rgba(201, 162, 39, 0.4) transparent;
-  background: var(
-    --form-page-bg,
-    radial-gradient(700px 400px at 18% 12%, rgba(212, 175, 55, 0.08), transparent 60%),
-    radial-gradient(520px 360px at 88% 78%, rgba(18, 28, 40, 0.85), transparent 55%),
-    linear-gradient(160deg, #0a0e14, #10161e 55%, #121820)
-  );
-  color: var(--form-ink, #eef5ff);
+  scrollbar-color: color-mix(in srgb, var(--theme-accent, #d4af37) 40%, transparent) transparent;
+  background: var(--form-page-bg, var(--theme-page));
+  color: var(--form-ink, var(--theme-ink, #eef5ff));
 }
 
 .pub-panel > .tsparticles-bg {

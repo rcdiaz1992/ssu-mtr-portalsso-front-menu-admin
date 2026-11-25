@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { SumaSessionService } from '../../services/suma-session.service';
-import { ThemeService } from '../../services/theme.service';
+import { AccentOption, PortalAccent, ThemeService } from '../../services/theme.service';
 
 @Component({
     selector: 'app-nh-hub',
@@ -10,6 +10,8 @@ import { ThemeService } from '../../services/theme.service';
     standalone: false
 })
 export class NhHubPage implements OnInit {
+  accentPanelOpen = false;
+
   constructor(
     private router: Router,
     private session: SumaSessionService,
@@ -20,8 +22,44 @@ export class NhHubPage implements OnInit {
     return this.themeSvc.theme;
   }
 
+  get accent(): PortalAccent {
+    return this.themeSvc.accent;
+  }
+
+  get accentHex(): string {
+    return this.themeSvc.accentHex;
+  }
+
+  get accentOptions(): AccentOption[] {
+    return this.themeSvc.accentOptions;
+  }
+
+  get accentLabel(): string {
+    return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
+  }
+
+  @HostListener('document:click')
+  onDocClick(): void {
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
+  }
+
   toggleTheme(): void {
+    this.accentPanelOpen = false;
     this.themeSvc.toggle();
+  }
+
+  toggleAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+    this.accentPanelOpen = !this.accentPanelOpen;
+  }
+
+  keepAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+  }
+
+  setAccent(id: PortalAccent, ev?: Event): void {
+    ev?.stopPropagation();
+    this.themeSvc.setAccent(id);
   }
 
   ngOnInit(): void {

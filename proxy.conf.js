@@ -283,6 +283,64 @@ function patchOceModuleListener(body, url) {
   );
 }
 
+/**
+ * Registro NP OCE: Cancelar / Salir → #/logout → auth.logout() → $location.path('/home')
+ * (se queda en el home del iframe). Forzar salida al login Angular del shell.
+ */
+function patchOceAuthLogoutToLogin(body, url) {
+  if (!/\/oce\/[^/]+\/.*(?:app|FormularioRegistroOCEController)\.js/i.test(url || '')) {
+    return body;
+  }
+  let out = body;
+  // Igual que el OCE viejo (top → indexOce), pero al login Angular nuevo.
+  const goLogin =
+    "try{(window.__sumaGoLogin||function(){try{window.parent.postMessage({type:'SUMA_LEGACY_LOGIN',url:'/login'},'*');}catch(e){}try{window.location.href='/login';}catch(e2){}})();}catch(_e){try{window.location.href='/login';}catch(_e2){}}";
+
+  // Cancelar / Finalizar registro NP (volverIngresar)
+  if (
+    /FormularioRegistroOCEController\.js/i.test(url || '') &&
+    !out.includes('/*suma-oce-volver-login*/')
+  ) {
+    out = out.replace(
+      /\$scope\.volverIngresar\s*=\s*function\s*\(\s*\)\s*\{[\s\S]*?window\.location\s*=\s*["']#\/logout["']\s*;/,
+      [
+        '$scope.volverIngresar = function() {',
+        '/*suma-oce-volver-login*/',
+        goLogin,
+        'return;',
+        'window.location="#/logout";',
+      ].join('\n')
+    );
+  }
+
+  // auth.logout() en app.js: tras invalidar token iba a /home del iframe
+  if (/\/app\.js/i.test(url || '') && !out.includes('/*suma-oce-logout-login*/')) {
+    out = out.replace(
+      /\$cookieStore\.remove\(\s*["']token["']\s*\)\s*;\s*\/\/\s*mandamos al login\s*\$location\.path\(\s*["']\/home["']\s*\)\s*;/,
+      [
+        '$cookieStore.remove("token");',
+        '/*suma-oce-logout-login*/',
+        goLogin,
+      ].join('\n')
+    );
+    // Si no hay token, el logout original no hacía nada
+    out = out.replace(
+      /logout\s*:\s*function\s*\(\s*\)\s*\{\s*if\s*\(\s*typeof\s*\(\s*\$cookies\.token\s*\)\s*!=\s*["']undefined["']\s*\)\s*\{/,
+      [
+        'logout : function() {',
+        '/*suma-oce-logout-login*/',
+        'if (typeof ($cookies.token) == "undefined" || !$cookies.token) {',
+        goLogin + ';',
+        'return;',
+        '}',
+        'if ( typeof ($cookies.token) != "undefined") {',
+      ].join('\n')
+    );
+  }
+
+  return out;
+}
+
 /** app.run OCE: rehidratar Auth-Token/nit desde document.cookie tras el reload del listener. */
 function patchOceAppRunHeaders(body, url) {
   if (!/\/oce\/[^/]+\/.*app\.js/i.test(url || '')) return body;
@@ -368,10 +426,16 @@ function patchOceCharterIndex(body, url) {
  * Evitar que el legacy saque el portal a suma-dev/indexOce:
  * - top/parent.location → location (iframe)
  * - redirects a url_frontEnd_login → postMessage al shell
+ * - Cancelar/Enviar a portal home / sumaPortalHomeUrl → postMessage SUMA_OCE_HOME
+ *   (no reescribir ENV.sumaPortalHomeUrl: eso rompía el boot NP/OCE)
  */
 function patchTopBreakout(body) {
+  // Antes: top → sso/indexOce.html. Ahora: top real → /login (vía __sumaGoLogin del frame-guard).
   const loginMsg =
-    "try{window.parent.postMessage({type:'SUMA_LEGACY_LOGIN'},'*');}catch(e){}";
+    "try{(window.__sumaGoLogin||function(){try{window.parent.postMessage({type:'SUMA_LEGACY_LOGIN',url:'/login'},'*');}catch(e){}window.location.href='/login';})();}catch(e){try{window.location.href='/login';}catch(e2){}}";
+  // Solo en asignaciones explícitas a home (Cancelar/Enviar ops). En iframe → shell; full-page → /hub.
+  const hubHomeMsg =
+    "try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'SUMA_OCE_HOME',url:'/hub'},'*');}else{window.location.href='/hub';}}catch(e){try{window.location.href='/hub';}catch(e2){}}";
   return body
     .replace(/window\.top\.location\.href\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
     .replace(/window\.top\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
@@ -381,12 +445,20 @@ function patchTopBreakout(body) {
     .replace(/window\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
     .replace(/([^.\w])top\.location\.href\s*=\s*ENV\.url_frontEnd_login\s*;?/g, `$1${loginMsg}`)
     .replace(/([^.\w])top\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, `$1${loginMsg}`)
-    // Salida Charter a portal legacy: mantener top real (no atrapar en iframe).
+    // Cancelar / Enviar (top → portal home): avisar al shell Angular.
+    .replace(
+      /window\.top\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*);/g,
+      hubHomeMsg
+    )
+    .replace(
+      /window\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*);/g,
+      hubHomeMsg
+    )
     .replace(
       /window\.top\.location\.href\s*=\s*([^;]+);/g,
       (full, rhs) => {
         if (/portal\/index\.html|sumaPortalHomeUrl/i.test(String(rhs))) {
-          return full;
+          return hubHomeMsg;
         }
         return `window.location.href=${rhs};`;
       }
@@ -517,14 +589,23 @@ function patchSsoAppAdmin(body, url) {
  * Guard en HTML: solo reescribe `top` → self (evita sacar el shell).
  * NO tocar `parent`: OCE usa parent.hideScroll / parent.showScroll / postMessage
  * para modales y volver al login Angular; si parent===self se rompen alertas y el wizard.
+ *
+ * Guarda top/parent reales en __sumaRealTop / __sumaGoLogin:
+ * Cancelar/Salir del registro NP usaban window.top → indexOce; ahora → /login Angular.
  */
 function injectFrameGuard(body, url) {
   // No inyectar en partials Angular (src/views/*.html): rompe ng-view / resolve.
   if (/\/src\/views\//i.test(url || '')) return body;
   if (!/\/(sso|oce|portal|ingreso|frvmr)\//i.test(url || '')) return body;
-  if (!/\.html/i.test(url || '')) return body;
+  // Entry OCE es /oce/oceImpExpNp/{token} (HTML sin ".html" en la URL).
+  // Antes se exigía .html y el guard (y __sumaGoLogin) nunca corría → Cancelar no salía.
+  const looksLikeDocument =
+    /<!DOCTYPE\s+html/i.test(body) || /<html[\s>]/i.test(body);
+  const isHtmlPath = /\.html(?:\?|#|$)/i.test(url || '');
+  if (!looksLikeDocument && !isHtmlPath) return body;
+  if (/\.js(?:\?|#|$)/i.test(url || '')) return body;
   if (body.includes('/*suma-frame-guard*/')) return body;
-  const guard = `<script>/*suma-frame-guard*/(function(){var noop=function(){};try{if(typeof window.hideScroll!=='function')window.hideScroll=noop;if(typeof window.showScroll!=='function')window.showScroll=noop;}catch(e){}try{var p=window.parent;if(p){if(typeof p.hideScroll!=='function')p.hideScroll=noop;if(typeof p.showScroll!=='function')p.showScroll=noop;}}catch(e){}if(window.self===window.top)return;var s=window.self;try{Object.defineProperty(window,'top',{configurable:true,get:function(){return s;}});}catch(e){}try{window.top=s;}catch(e){}})();</script>`;
+  const guard = `<script>/*suma-frame-guard*/(function(){var noop=function(){};try{if(typeof window.hideScroll!=='function')window.hideScroll=noop;if(typeof window.showScroll!=='function')window.showScroll=noop;}catch(e){}try{var p=window.parent;if(p){if(typeof p.hideScroll!=='function')p.hideScroll=noop;if(typeof p.showScroll!=='function')p.showScroll=noop;}}catch(e){}if(window.self===window.top)return;var realTop=window.top;var realParent=window.parent;try{window.__sumaRealTop=realTop;window.__sumaRealParent=realParent;window.__sumaGoLogin=function(){try{if(realParent&&realParent!==window){realParent.postMessage({type:'SUMA_LEGACY_LOGIN',url:'/login'},'*');}}catch(e){}try{realTop.location.href='/login';}catch(e2){try{window.location.href='/login';}catch(e3){}}};}catch(e){}var s=window.self;try{Object.defineProperty(window,'top',{configurable:true,get:function(){return s;}});}catch(e){}try{window.top=s;}catch(e){}})();</script>`;
   if (/<head[^>]*>/i.test(body)) {
     return body.replace(/<head[^>]*>/i, (m) => m + guard);
   }
@@ -661,6 +742,7 @@ function onProxyRes(proxyRes, req, res) {
     body = patchOceCharterIndex(body, req.url || '');
     body = patchTopBreakout(body);
     body = patchOceModuleListener(body, req.url || '');
+    body = patchOceAuthLogoutToLogin(body, req.url || '');
     body = patchOceAppRunHeaders(body, req.url || '');
     body = patchSsoAdminListener(body, req.url || '');
     body = patchSsoAppAdmin(body, req.url || '');

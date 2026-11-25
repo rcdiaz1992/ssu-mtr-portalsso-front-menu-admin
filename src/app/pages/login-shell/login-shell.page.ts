@@ -1,9 +1,9 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { SsoAuthService } from '../../services/sso-auth.service';
-import { ThemeService } from '../../services/theme.service';
+import { AccentOption, PortalAccent, ThemeService } from '../../services/theme.service';
 
 /** V2 = login nuevo · V1 = portal SUMA anterior (indexOce) en iframe. */
 type PortalEdition = 'v1' | 'v2';
@@ -19,11 +19,13 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
 
   fullBleed = false;
   portalEdition: PortalEdition = 'v2';
+  accentPanelOpen = false;
   readonly legacyOceUrl: SafeResourceUrl;
   private mapTick = Date.now();
 
   private routeSub?: Subscription;
   private themeSub?: Subscription;
+  private accentSub?: Subscription;
   private mapReplayTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
@@ -39,11 +41,13 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     this.routeSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe((e) => this.updateBleed(e.urlAfterRedirects || e.url));
-    this.themeSub = this.themeSvc.changes$.subscribe(() => {
+    const remount = () => {
       if (this.portalEdition !== 'v2') return;
       queueMicrotask(() => void this.mountEffects());
       setTimeout(() => void this.mountEffects(), 160);
-    });
+    };
+    this.themeSub = this.themeSvc.changes$.subscribe(remount);
+    this.accentSub = this.themeSvc.accentChanges$.subscribe(remount);
   }
 
   /** Bolivia + wordmark SUMA con stroke animation (reinicio periódico). */
@@ -55,9 +59,8 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     return `assets/img/suma-wordmark.svg?v=sg-tight&t=${this.mapTick}`;
   }
 
-  /** Acento Aduana: oro logo en nocturno · azul institucional en claro. */
   get particleColor(): string {
-    return this.theme === 'oscuro' ? '#d4af37' : '#1357a6';
+    return this.accentHex;
   }
 
   get particleLink(): string {
@@ -79,8 +82,44 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     return this.themeSvc.theme;
   }
 
+  get accent(): PortalAccent {
+    return this.themeSvc.accent;
+  }
+
+  get accentHex(): string {
+    return this.themeSvc.accentHex;
+  }
+
+  get accentOptions(): AccentOption[] {
+    return this.themeSvc.accentOptions;
+  }
+
+  get accentLabel(): string {
+    return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
+  }
+
+  @HostListener('document:click')
+  onDocClick(): void {
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
+  }
+
   toggleTheme(): void {
+    this.accentPanelOpen = false;
     this.themeSvc.toggle();
+  }
+
+  toggleAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+    this.accentPanelOpen = !this.accentPanelOpen;
+  }
+
+  keepAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+  }
+
+  setAccent(id: PortalAccent, ev?: Event): void {
+    ev?.stopPropagation();
+    this.themeSvc.setAccent(id);
   }
 
   ngAfterViewInit(): void {
@@ -93,6 +132,7 @@ export class LoginShellPage implements AfterViewInit, OnDestroy {
     this.stopMapReplay();
     this.routeSub?.unsubscribe();
     this.themeSub?.unsubscribe();
+    this.accentSub?.unsubscribe();
   }
 
   private startMapReplay(): void {

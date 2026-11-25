@@ -4,15 +4,55 @@
   [class.auth-shell--legacy]="portalEdition === 'v1'"
   >
   @if (portalEdition === 'v2') {
-    <button
-      type="button"
-      class="theme-fab"
-      (click)="toggleTheme()"
-      [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
-      [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
-      >
-      {{ theme === 'oscuro' ? '☀' : '☾' }}
-    </button>
+    <div class="theme-fab-group">
+      <div class="accent-menu accent-menu--fab" (click)="keepAccentPanel($event)">
+        <button
+          type="button"
+          class="theme-fab theme-fab--accent"
+          (click)="toggleAccentPanel($event)"
+          [attr.aria-expanded]="accentPanelOpen"
+          aria-haspopup="dialog"
+          aria-label="Color de acento"
+          title="Color de acento"
+          >
+          <span
+            class="accent-swatch-btn"
+            [style.background]="accentHex"
+            aria-hidden="true"
+          ></span>
+        </button>
+        @if (accentPanelOpen) {
+          <div class="accent-panel accent-panel--fab" role="dialog" aria-label="Elegir color de acento">
+            <p class="accent-panel-title">Acento</p>
+            <div class="accent-swatches">
+              @for (opt of accentOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="accent-swatch"
+                  [class.accent-swatch--neutral]="!!opt.isNeutral"
+                  [class.is-active]="accent === opt.id"
+                  [style.--swatch]="opt.swatch"
+                  
+                  [attr.aria-label]="opt.label"
+                  [title]="opt.label"
+                  (click)="setAccent(opt.id, $event)"
+                ></button>
+              }
+            </div>
+            <span class="accent-swatch-label">{{ accentLabel }}</span>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="theme-fab"
+        (click)="toggleTheme()"
+        [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+        [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
+        >
+        {{ theme === 'oscuro' ? '☀' : '☾' }}
+      </button>
+    </div>
   }
 
   @if (portalEdition === 'v2') {
