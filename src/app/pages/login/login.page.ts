@@ -53,6 +53,7 @@ export class LoginPage implements OnInit {
 
   form = this.fb.group({
     nombreUsuario: ['', Validators.required],
+    email: [''],
     password: ['', Validators.required],
     captcha: [''],
     codigo: [''],
@@ -129,6 +130,7 @@ export class LoginPage implements OnInit {
       this.canal = canalRaw;
       this.setCaptchaVisible(true);
     }
+    this.syncEmailValidators();
 
     const msg = this.route.snapshot.queryParamMap.get('msg');
     const razon = this.route.snapshot.queryParamMap.get('razon');
@@ -204,6 +206,11 @@ export class LoginPage implements OnInit {
       this.form.controls.codigo.setValidators([]);
     }
     this.form.controls.codigo.updateValueAndValidity();
+    this.syncEmailValidators();
+    const email = (this.form.controls.email.value || '').trim();
+    if (email !== (this.form.controls.email.value || '')) {
+      this.form.controls.email.setValue(email);
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -248,7 +255,7 @@ export class LoginPage implements OnInit {
     this.error = '';
     this.info = '';
     this.resending = true;
-    this.keycloakDirect.resendCode(v.nombreUsuario || '', v.password || '').subscribe({
+    this.keycloakDirect.resendCode(v.nombreUsuario || '', v.password || '', (v.email || '').trim()).subscribe({
       next: (challenge) => {
         this.resending = false;
         this.codeChallenge = challenge;
@@ -330,13 +337,14 @@ export class LoginPage implements OnInit {
     const v = this.form.getRawValue();
     const user = v.nombreUsuario || '';
     const password = v.password || '';
+    const email = (v.email || '').trim();
 
     if (this.identity) {
       this.openSumaSession(password, captcha, captchaToken);
       return;
     }
     if (this.step === 'credenciales') {
-      this.keycloakDirect.submitCredentials(user, password).subscribe({
+      this.keycloakDirect.submitCredentials(user, password, email).subscribe({
         next: (result) => {
           if (result.kind === 'ok') {
             this.identity = result.identity;
@@ -352,7 +360,7 @@ export class LoginPage implements OnInit {
       });
       return;
     }
-    this.keycloakDirect.verifyCode(user, password, v.codigo || '').subscribe({
+    this.keycloakDirect.verifyCode(user, password, v.codigo || '', email).subscribe({
       next: (identity) => {
         this.identity = identity;
         this.openSumaSession(password, captcha, captchaToken);
@@ -417,6 +425,20 @@ export class LoginPage implements OnInit {
           if (this.showCaptcha) this.refreshCaptcha();
         },
       });
+  }
+
+  /** El correo solo lo exige el ingreso con Keycloak; el clásico sigue con usuario y contraseña. */
+  private syncEmailValidators(): void {
+    const email = this.form.controls.email;
+    if (this.directMode) {
+      email.setValidators([
+        Validators.required,
+        Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
+      ]);
+    } else {
+      email.setValidators([]);
+    }
+    email.updateValueAndValidity({ emitEvent: false });
   }
 
   private onDirectErr(err: any): void {
