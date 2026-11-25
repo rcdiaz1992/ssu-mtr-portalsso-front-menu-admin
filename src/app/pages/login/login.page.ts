@@ -53,6 +53,7 @@ export class LoginPage implements OnInit {
 
   form = this.fb.group({
     nombreUsuario: ['', Validators.required],
+    email: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)]],
     password: ['', Validators.required],
     captcha: [''],
     codigo: [''],
@@ -204,6 +205,10 @@ export class LoginPage implements OnInit {
       this.form.controls.codigo.setValidators([]);
     }
     this.form.controls.codigo.updateValueAndValidity();
+    const email = (this.form.controls.email.value || '').trim();
+    if (email !== (this.form.controls.email.value || '')) {
+      this.form.controls.email.setValue(email);
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -224,6 +229,7 @@ export class LoginPage implements OnInit {
         .login({
           nombreUsuario: v.nombreUsuario || '',
           password: v.password || '',
+          email,
           tipo: 'EXTERNO',
           captcha,
           captchaToken,
@@ -236,7 +242,7 @@ export class LoginPage implements OnInit {
       return;
     }
 
-    this.sso.loginAuto(v.nombreUsuario || '', v.password || '', captcha, captchaToken).subscribe({
+    this.sso.loginAuto(v.nombreUsuario || '', v.password || '', email, captcha, captchaToken).subscribe({
       next: (res) => this.onLoginOk(res),
       error: (err) => this.onLoginErr(err),
     });
@@ -397,7 +403,14 @@ export class LoginPage implements OnInit {
   private openSumaSession(password: string, captcha?: string, captchaToken?: string): void {
     const id = this.identity as KeycloakDirectIdentity;
     this.sso
-      .loginAs(this.sso.normalizeUsername(id.nombreUsuario, id.tipo), id.tipo, password, captcha, captchaToken)
+      .loginAs(
+        this.sso.normalizeUsername(id.nombreUsuario, id.tipo),
+        id.tipo,
+        password,
+        (this.form.controls.email.value || '').trim(),
+        captcha,
+        captchaToken
+      )
       .subscribe({
         next: (res) => {
           this.identity = null;
