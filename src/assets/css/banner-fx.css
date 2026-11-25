@@ -284,7 +284,7 @@ html[data-portal-theme="oscuro"] .suma-banner-slot > .suma-banner-aduana-logo .s
 
 /* Slot opaco; hps/hero transparentes para que se vea tsparticles debajo del slider */
 .suma-banner-slot {
-  background-color: #0a0e14;
+  background-color: var(--theme-banner-solid, #0a0e14);
 }
 
 .suma-banner-slot [data-suma-banner],
@@ -309,19 +309,13 @@ html[data-portal-theme="oscuro"] .suma-banner-slot > .suma-banner-aduana-logo .s
   height: 168px;
   max-height: 180px;
   z-index: 3;
-  /* Oscuro (default): carbón institucional — sin halo dorado */
-  background: linear-gradient(115deg, #0a0e14 0%, #121820 48%, #161d27 100%);
+  background: var(--theme-banner);
 }
 
-/* Claro: mismo navy del menú lateral */
-html[data-portal-theme="claro"] .suma-banner-slot {
-  background-color: #0b2748;
-  background: linear-gradient(115deg, #0e3558 0%, #0b2748 48%, #061526 100%);
-}
-
+html[data-portal-theme="claro"] .suma-banner-slot,
 html[data-portal-theme="oscuro"] .suma-banner-slot {
-  background-color: #0a0e14;
-  background: linear-gradient(115deg, #0a0e14 0%, #121820 48%, #161d27 100%);
+  background-color: var(--theme-banner-solid);
+  background: var(--theme-banner);
 }
 
 /* Claro: tipografía clara sobre navy; logo Aduana a color (según tema) */

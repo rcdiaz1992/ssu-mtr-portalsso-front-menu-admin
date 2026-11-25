@@ -9,7 +9,7 @@
     data-particles
     data-density="0.85"
     data-speed="1"
-    [attr.data-color]="theme === 'oscuro' ? '#d4af37' : '#1357a6'"
+    [attr.data-color]="accentHex"
     [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
     >
     <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
@@ -290,6 +290,44 @@
               />
           </svg>
         </button>
+        <div class="accent-menu" (click)="keepAccentPanel($event)">
+          <button
+            type="button"
+            class="icon-btn"
+            (click)="toggleAccentPanel($event)"
+            [attr.aria-expanded]="accentPanelOpen"
+            aria-haspopup="dialog"
+            aria-label="Color de acento"
+            title="Color de acento"
+            >
+            <span
+              class="accent-swatch-btn"
+              [style.background]="accentHex"
+              aria-hidden="true"
+            ></span>
+          </button>
+          @if (accentPanelOpen) {
+            <div class="accent-panel" role="dialog" aria-label="Elegir color de acento">
+              <p class="accent-panel-title">Acento</p>
+              <div class="accent-swatches">
+                @for (opt of accentOptions; track opt.id) {
+                  <button
+                    type="button"
+                    class="accent-swatch"
+                    [class.accent-swatch--neutral]="!!opt.isNeutral"
+                    [class.is-active]="accent === opt.id"
+                    [style.--swatch]="opt.swatch"
+                    
+                    [attr.aria-label]="opt.label"
+                    [title]="opt.label"
+                    (click)="setAccent(opt.id, $event)"
+                  ></button>
+                }
+              </div>
+              <span class="accent-swatch-label">{{ accentLabel }}</span>
+            </div>
+          }
+        </div>
         <button
           type="button"
           class="icon-btn"

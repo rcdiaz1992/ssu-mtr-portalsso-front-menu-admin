@@ -6,8 +6,8 @@ body {
   max-height: 100%;
   overflow: hidden !important;
   overscroll-behavior: none;
-  background: #f3f7fb;
-  color: #12233a;
+  background: var(--theme-bg-2, #f3f7fb);
+  color: var(--theme-ink, #12233a);
   font-family: "DM Sans", system-ui, sans-serif;
 }
 
