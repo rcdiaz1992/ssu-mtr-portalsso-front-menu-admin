@@ -59,7 +59,7 @@ export class KeycloakSessionService {
         }
         return true;
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         console.warn('Keycloak no disponible; queda solo el login clásico.', err);
         this.ready = false;
         return false;
@@ -103,7 +103,9 @@ export class KeycloakSessionService {
       tipo: text('suma_tipo'),
       gerencia: text('suma_codigoGerencia'),
       unidad: text('suma_codigoUnidad'),
-      roles: (kc.tokenParsed?.realm_access?.roles ?? []).filter((r) => !BUILT_IN_ROLES.test(r)),
+      roles: (kc.tokenParsed?.realm_access?.roles ?? []).filter(
+        (r: string) => !BUILT_IN_ROLES.test(r)
+      ),
     };
   }
 }
