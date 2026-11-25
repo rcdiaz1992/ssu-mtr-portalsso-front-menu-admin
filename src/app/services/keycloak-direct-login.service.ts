@@ -143,6 +143,16 @@ export class KeycloakDirectLoginService {
   private toError(err: HttpErrorResponse): Error {
     const body = err?.error || {};
     if (!err?.status) return new Error('El servicio SSO SUMA no responde. Intente más tarde.');
+    const code = String(body.error || '').trim();
+    const description = String(body.error_description || '').trim();
+    // autenticar-email devuelve un texto (correo no registrado, cambio de clave...).
+    // Keycloak 21 a veces lo deja en error_description y a veces lo pone en error.
+    if (code === 'invalid_grant' && description && !/invalid user credentials/i.test(description)) {
+      return new Error(description);
+    }
+    if (/\s/.test(code)) {
+      return new Error(code);
+    }
     switch (body.error) {
       case 'sso_suma_email_otp_invalid':
         return new Error('Código incorrecto.');
