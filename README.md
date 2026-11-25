@@ -31,8 +31,10 @@ Keycloak de la VM de desarrollo (`http://localhost:8888`, realm `suma`, cliente 
 de verificación por correo). El formulario de `/login` envía usuario y contraseña a Keycloak, pide el
 código que llega al correo y, verificado, abre la sesión de b-sso con el mismo servicio del ingreso
 clásico, con lo que se cargan menú, roles y módulos (`keycloakSumaSession: 'formulario'`; la contraseña
-se escribe una vez y no requiere cambios en b-sso). La alternativa con la página de Keycloak es el canje
-de token (`'canje'`), que necesita un endpoint nuevo en b-sso (contrato y referencia en
-[`docs/canje-keycloak/`](docs/canje-keycloak/README.md)). Arquitectura y diagramas:
-[`Readme-Arquitectura.md`](Readme-Arquitectura.md). Detalle y cliente:
+se escribe una vez). Opcionalmente el usuario puede **confiar en el dispositivo** (UUID en
+`localStorage`, params `trusted_device` / `trusted_device_trust`) para omitir el OTP en logins
+siguientes — requiere SPI + b-sso actualizados (`keycloak-sso-suma-spi/docs/contrato-api-sso.md` §5).
+La alternativa con la página de Keycloak es el canje de token (`'canje'`), que necesita un endpoint
+nuevo en b-sso (contrato y referencia en [`docs/canje-keycloak/`](docs/canje-keycloak/README.md)).
+Arquitectura y diagramas: [`Readme-Arquitectura.md`](Readme-Arquitectura.md). Detalle y cliente:
 [`docs/AUTH-HIBRIDO.md`](docs/AUTH-HIBRIDO.md).

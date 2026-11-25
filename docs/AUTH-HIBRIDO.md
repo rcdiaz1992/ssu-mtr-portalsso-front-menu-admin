@@ -48,9 +48,13 @@ El login UI (slice Externo/Interno, captcha, no habituales) puede vivir en Angul
   - `'formulario'` (local; **no requiere cambios en b-sso**; `KeycloakDirectLoginService`): el formulario
     de `/login` hace todo y la contraseña se escribe **una sola vez**:
     1. Usuario y contraseña → Keycloak (*direct grant* del cliente `suma-portal-ux`, flujo
-       `direct-grant-sso-suma-otp`). Keycloak valida contra SUMA y envía el código al correo.
-    2. El formulario pide el código (con *Reenviar código* y *Cambiar usuario*). Con el código correcto
-       Keycloak emite los tokens, con `suma_nombreUsuario` y `suma_tipo`.
+       `direct-grant-sso-suma-otp`). Se envían también `trusted_device` (UUID en `localStorage`) y,
+       si el usuario marcó el checkbox, `trusted_device_trust=true`. Keycloak valida contra SUMA;
+       si el dispositivo ya es de confianza omite el OTP; si no, envía el código al correo.
+    2. El formulario pide el código (con *Reenviar código*, *Cambiar usuario* y checkbox de
+       dispositivo de confianza). Con el código correcto Keycloak emite los tokens
+       (`suma_nombreUsuario` / `suma_tipo`) y, si correspondía, registra el dispositivo en b-sso
+       (tope 5 / FIFO). Detalle: `keycloak-sso-suma-spi/docs/contrato-api-sso.md` §5.
     3. El portal abre la sesión SUMA con el mismo `autenticar-captcha/portal` del ingreso clásico, para
        el usuario que verificó Keycloak (`SsoAuthService.loginAs`; EXTERNO con operador `ip` y, si b-sso
        lo deriva al Registro de Operadores, `OPE2`). Menú, roles y módulos quedan como antes.
