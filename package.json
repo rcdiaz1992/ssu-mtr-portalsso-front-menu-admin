@@ -1,7 +1,7 @@
 {
   "name": "ssu-mtr-portalsso-front",
-  "version": "0.0.15",
-  "description": "Portal SUMA UX — login unificado y shell SSO",
+  "version": "0.0.16",
+  "description": "Portal SUMA UX — login unificado, shell SSO y dispositivos de confianza",
   "engines": {
     "node": "^20.19.0 || ^22.12.0 || ^24.0.0"
   },

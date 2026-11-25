@@ -50,9 +50,17 @@ export class KeycloakDirectLoginService {
     return `${url}/realms/${encodeURIComponent(realm)}/protocol/openid-connect`;
   }
 
-  /** Paso 1: valida usuario y contraseña; Keycloak envía el código al correo. */
-  submitCredentials(username: string, password: string, email: string): Observable<CredentialsResult> {
-    return this.token(username, password, email, {}).pipe(
+  /**
+   * Paso 1: valida usuario y contraseña.
+   * Si el dispositivo ya es de confianza, Keycloak emite tokens sin OTP; si no, envía el código al correo.
+   */
+  submitCredentials(
+    username: string,
+    password: string,
+    email: string,
+    opts?: { trustedDevice?: string; trustDevice?: boolean }
+  ): Observable<CredentialsResult> {
+    return this.token(username, password, email, this.deviceFields(opts)).pipe(
       map((res): CredentialsResult => ({ kind: 'ok', identity: this.accept(res) })),
       catchError((err: HttpErrorResponse) => {
         const challenge = this.challengeFrom(err);
@@ -62,8 +70,16 @@ export class KeycloakDirectLoginService {
   }
 
   /** Pide otro código (respeta la espera y el límite de envíos configurados en Keycloak). */
-  resendCode(username: string, password: string, email: string): Observable<EmailCodeChallenge> {
-    return this.token(username, password, email, { email_otp_resend: 'true' }).pipe(
+  resendCode(
+    username: string,
+    password: string,
+    email: string,
+    opts?: { trustedDevice?: string }
+  ): Observable<EmailCodeChallenge> {
+    return this.token(username, password, email, {
+      email_otp_resend: 'true',
+      ...this.deviceFields(opts),
+    }).pipe(
       map(() => {
         throw new Error('Respuesta inesperada de SSO SUMA');
       }),
@@ -74,12 +90,33 @@ export class KeycloakDirectLoginService {
     );
   }
 
-  /** Paso 2: con el código correcto Keycloak emite los tokens. */
-  verifyCode(username: string, password: string, code: string, email: string): Observable<KeycloakDirectIdentity> {
-    return this.token(username, password, email, { email_otp: code.replace(/\s/g, '') }).pipe(
+  /** Paso 2: con el código correcto Keycloak emite los tokens; opcionalmente registra el dispositivo. */
+  verifyCode(
+    username: string,
+    password: string,
+    code: string,
+    email: string,
+    opts?: { trustedDevice?: string; trustDevice?: boolean }
+  ): Observable<KeycloakDirectIdentity> {
+    return this.token(username, password, email, {
+      email_otp: code.replace(/\s/g, ''),
+      ...this.deviceFields(opts),
+    }).pipe(
       map((res) => this.accept(res)),
       catchError((err) => throwError(() => (err instanceof HttpErrorResponse ? this.toError(err) : err)))
     );
+  }
+
+  private deviceFields(opts?: { trustedDevice?: string; trustDevice?: boolean }): Record<string, string> {
+    const fields: Record<string, string> = {};
+    const device = (opts?.trustedDevice || '').trim();
+    if (device) {
+      fields['trusted_device'] = device;
+    }
+    if (opts?.trustDevice) {
+      fields['trusted_device_trust'] = 'true';
+    }
+    return fields;
   }
 
   /** Cierra la sesión de Keycloak de este ingreso (si la hay). Nunca falla. */
