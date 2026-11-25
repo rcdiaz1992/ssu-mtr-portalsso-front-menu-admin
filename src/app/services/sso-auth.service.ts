@@ -9,7 +9,6 @@ export type UserKind = 'EXTERNO' | 'INTERNO';
 export interface LoginRequest {
   nombreUsuario: string;
   password: string;
-  email: string;
   tipo: UserKind;
   /** Código que el usuario escribe (header Captcha-Code). */
   captcha?: string;
@@ -63,7 +62,7 @@ export interface SsoPortalSession {
  * EXTERNO: usuario OCE corto.
  * INTERNO: usuario corto; backend resuelve @aduana.gob.bo.
  *
- * Mock local o POST {ssoApi}/autenticar-captcha-email/portal.
+ * Mock local o POST {ssoApi}/autenticar-captcha/portal.
  */
 @Injectable({ providedIn: 'root' })
 export class SsoAuthService {
@@ -307,20 +306,11 @@ export class SsoAuthService {
     }
     const headers = new HttpHeaders(headersObj);
     const url =
-      `${environment.ssoApi}/autenticar-captcha-email/portal` +
+      `${environment.ssoApi}/autenticar-captcha/portal` +
       (operador ? `?operador=${encodeURIComponent(operador)}` : '');
 
     return this.http
-      .post<any>(
-        url,
-        {
-          nombreUsuario: usuario,
-          password: req.password,
-          email: (req.email || '').trim(),
-          tipo: req.tipo,
-        },
-        { headers }
-      )
+      .post<any>(url, { nombreUsuario: usuario, password: req.password, tipo: req.tipo }, { headers })
       .pipe(
         map((data) => {
           if (!data?.success || !data?.result?.token) {
@@ -350,7 +340,6 @@ export class SsoAuthService {
   loginAuto(
     nombreUsuario: string,
     password: string,
-    email: string,
     captcha?: string,
     captchaToken?: string
   ): Observable<LoginResult> {
@@ -358,7 +347,6 @@ export class SsoAuthService {
       this.login({
         nombreUsuario,
         password,
-        email,
         tipo,
         captcha,
         captchaToken,
@@ -393,12 +381,11 @@ export class SsoAuthService {
     nombreUsuario: string,
     tipo: UserKind,
     password: string,
-    email: string,
     captcha?: string,
     captchaToken?: string
   ): Observable<LoginResult> {
     const attempt = (operador: string) =>
-      this.login({ nombreUsuario, password, email, tipo, captcha, captchaToken, operador });
+      this.login({ nombreUsuario, password, tipo, captcha, captchaToken, operador });
     if (tipo !== 'EXTERNO') {
       return attempt('');
     }
