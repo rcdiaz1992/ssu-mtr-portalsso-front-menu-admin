@@ -51,8 +51,8 @@ export class KeycloakDirectLoginService {
   }
 
   /** Paso 1: valida usuario y contraseña; Keycloak envía el código al correo. */
-  submitCredentials(username: string, password: string): Observable<CredentialsResult> {
-    return this.token(username, password, {}).pipe(
+  submitCredentials(username: string, password: string, email: string): Observable<CredentialsResult> {
+    return this.token(username, password, email, {}).pipe(
       map((res): CredentialsResult => ({ kind: 'ok', identity: this.accept(res) })),
       catchError((err: HttpErrorResponse) => {
         const challenge = this.challengeFrom(err);
@@ -62,8 +62,8 @@ export class KeycloakDirectLoginService {
   }
 
   /** Pide otro código (respeta la espera y el límite de envíos configurados en Keycloak). */
-  resendCode(username: string, password: string): Observable<EmailCodeChallenge> {
-    return this.token(username, password, { email_otp_resend: 'true' }).pipe(
+  resendCode(username: string, password: string, email: string): Observable<EmailCodeChallenge> {
+    return this.token(username, password, email, { email_otp_resend: 'true' }).pipe(
       map(() => {
         throw new Error('Respuesta inesperada de SSO SUMA');
       }),
@@ -75,8 +75,8 @@ export class KeycloakDirectLoginService {
   }
 
   /** Paso 2: con el código correcto Keycloak emite los tokens. */
-  verifyCode(username: string, password: string, code: string): Observable<KeycloakDirectIdentity> {
-    return this.token(username, password, { email_otp: code.replace(/\s/g, '') }).pipe(
+  verifyCode(username: string, password: string, code: string, email: string): Observable<KeycloakDirectIdentity> {
+    return this.token(username, password, email, { email_otp: code.replace(/\s/g, '') }).pipe(
       map((res) => this.accept(res)),
       catchError((err) => throwError(() => (err instanceof HttpErrorResponse ? this.toError(err) : err)))
     );
@@ -95,13 +95,19 @@ export class KeycloakDirectLoginService {
   }
 
   /** URLSearchParams y no HttpParams: HttpParams deja '+' sin codificar y el servidor lo lee como espacio. */
-  private token(username: string, password: string, extra: Record<string, string>): Observable<TokenResponse> {
+  private token(
+    username: string,
+    password: string,
+    email: string,
+    extra: Record<string, string>
+  ): Observable<TokenResponse> {
     return this.form<TokenResponse>('token', {
       grant_type: 'password',
       client_id: environment.keycloak.clientId,
       scope: 'openid',
       username: username.trim(),
       password,
+      email: (email || '').trim(),
       ...extra,
     });
   }
