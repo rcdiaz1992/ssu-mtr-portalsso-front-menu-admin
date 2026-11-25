@@ -1,13 +1,13 @@
 /* Layout login alineado a proposal/login.html + portal.css */
 :root {
-  --an-navy: #0b2748;
-  --an-blue: #1357a6;
-  --an-sky: #1f7ad4;
-  --an-teal: #0f9d8a;
-  --an-ink: #12233a;
-  --an-muted: #5b6b7f;
+  --an-navy: var(--theme-navy, #0b2748);
+  --an-blue: var(--theme-blue, #1357a6);
+  --an-sky: var(--theme-sky, #1f7ad4);
+  --an-teal: var(--theme-teal, #0f9d8a);
+  --an-ink: var(--theme-ink, #12233a);
+  --an-muted: var(--theme-muted, #5b6b7f);
   --an-line: #d7e1ee;
-  --an-surface: #f3f7fb;
+  --an-surface: var(--theme-bg-2, #f3f7fb);
   --an-white: #ffffff;
   --an-panel: #ffffff;
   --an-mist: #eef3f9;
@@ -19,72 +19,7 @@
   --dur: 0.28s;
   --space-4: 1.35rem;
 
-  /* Oscuro por defecto: carbón institucional + oro */
-  --form-page-bg:
-    radial-gradient(900px 520px at 50% 16%, rgba(212, 175, 55, 0.1), transparent 62%),
-    radial-gradient(640px 380px at 88% 78%, rgba(18, 28, 40, 0.9), transparent 55%),
-    linear-gradient(165deg, #0a0e14 0%, #10161e 48%, #121820 100%);
-  --form-surface: linear-gradient(165deg, #1a222e 0%, #161d27 55%, #121820 100%);
-  --form-border: rgba(212, 175, 55, 0.28);
-  --form-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 22px 48px rgba(0, 0, 0, 0.45),
-    0 0 36px rgba(212, 175, 55, 0.1);
-  --form-ink: #f3f7ff;
-  --form-muted: rgba(220, 228, 238, 0.72);
-  --form-field-outline: rgba(255, 255, 255, 0.32);
-  --form-field-outline-hover: rgba(255, 255, 255, 0.55);
-  --form-field-outline-focus: #d4af37;
-  --form-field-label: rgba(243, 247, 255, 0.86);
-  --form-field-label-focus: #d4af37;
-  --form-field-ink: #ffffff;
-  --form-field-caret: #d4af37;
-  --form-field-autofill-bg: #161d27;
-  --form-link: #d4af37;
-}
-
-html[data-portal-theme="claro"] {
-  --form-page-bg:
-    radial-gradient(900px 520px at 50% 18%, rgba(19, 87, 166, 0.14), transparent 62%),
-    linear-gradient(165deg, #e8f1fa 0%, #d5e4f4 48%, #c5d8ec 100%);
-  --form-surface: #ffffff;
-  --form-border: rgba(19, 87, 166, 0.16);
-  --form-shadow: 0 18px 40px rgba(11, 39, 72, 0.12);
-  --form-ink: #0b2748;
-  --form-muted: #5b6b7f;
-  --form-field-outline: rgba(11, 39, 72, 0.38);
-  --form-field-outline-hover: rgba(19, 87, 166, 0.65);
-  --form-field-outline-focus: #1357a6;
-  --form-field-label: rgba(11, 39, 72, 0.72);
-  --form-field-label-focus: #1357a6;
-  --form-field-ink: #12233a;
-  --form-field-caret: #1357a6;
-  --form-field-autofill-bg: #ffffff;
-  --form-link: #1357a6;
-}
-
-html[data-portal-theme="oscuro"] {
-  --form-page-bg:
-    radial-gradient(900px 520px at 50% 16%, rgba(212, 175, 55, 0.1), transparent 62%),
-    radial-gradient(640px 380px at 88% 78%, rgba(18, 28, 40, 0.9), transparent 55%),
-    linear-gradient(165deg, #0a0e14 0%, #10161e 48%, #121820 100%);
-  --form-surface: linear-gradient(165deg, #1a222e 0%, #161d27 55%, #121820 100%);
-  --form-border: rgba(212, 175, 55, 0.28);
-  --form-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
-    0 22px 48px rgba(0, 0, 0, 0.45),
-    0 0 36px rgba(212, 175, 55, 0.1);
-  --form-ink: #f3f7ff;
-  --form-muted: rgba(220, 228, 238, 0.72);
-  --form-field-outline: rgba(255, 255, 255, 0.32);
-  --form-field-outline-hover: rgba(255, 255, 255, 0.55);
-  --form-field-outline-focus: #d4af37;
-  --form-field-label: rgba(243, 247, 255, 0.86);
-  --form-field-label-focus: #d4af37;
-  --form-field-ink: #ffffff;
-  --form-field-caret: #d4af37;
-  --form-field-autofill-bg: #161d27;
-  --form-link: #d4af37;
+  /* --form-* / --ux-* vienen de theme-tokens.css */
 }
 
 body {
@@ -116,12 +51,8 @@ body {
   flex-direction: column;
   align-items: stretch;
   justify-content: stretch;
-  /* Alternativa 1: carbón institucional + oro #d4af37 */
-  background:
-    radial-gradient(780px 420px at 18% 12%, rgba(212, 175, 55, 0.14), transparent 58%),
-    radial-gradient(900px 520px at 78% 88%, rgba(107, 114, 128, 0.1), transparent 60%),
-    linear-gradient(168deg, #0a0e14 0%, #121820 42%, #161d27 100%) !important;
-  color: #e8e8ea;
+  background: var(--theme-page) !important;
+  color: var(--theme-ink, #e8e8ea);
 }
 
 .auth-shell--centered .auth-stage-bg {
@@ -472,17 +403,24 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
   z-index: 1;
 }
 
-.theme-fab {
+.theme-fab-group {
   position: fixed;
   top: 1rem;
   right: 1rem;
   z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.theme-fab {
+  position: relative;
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 50%;
-  border: 1px solid rgba(19, 87, 166, 0.22);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 28%, transparent);
   background: #fff;
-  color: #1357a6;
+  color: var(--theme-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -492,11 +430,26 @@ html[data-portal-theme="oscuro"] .auth-shell--centered .auth-card {
   box-shadow: 0 8px 20px rgba(11, 39, 72, 0.14);
 }
 
+.theme-fab--accent {
+  font-size: 0;
+}
+
 html[data-portal-theme="oscuro"] .theme-fab {
-  border-color: rgba(197, 160, 77, 0.4);
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
   background: linear-gradient(165deg, #2b2b2b 0%, #1a1c22 100%);
-  color: #c5a04d;
-  box-shadow: 0 0 0 1px rgba(197, 160, 77, 0.22), 0 8px 20px rgba(0, 0, 0, 0.4);
+  color: var(--theme-accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--theme-accent) 22%, transparent),
+    0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.accent-menu--fab {
+  position: relative;
+}
+
+.accent-panel--fab {
+  right: 0;
+  left: auto;
 }
 
 /* Paneles / cards: claro = claro, oscuro = oscuro (tokens --form-*) */

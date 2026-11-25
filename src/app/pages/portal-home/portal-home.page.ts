@@ -19,7 +19,7 @@ import { KeycloakDirectLoginService } from '../../services/keycloak-direct-login
 import { KeycloakSessionService } from '../../services/keycloak-session.service';
 import { SsoAuthService, SsoMenuNode } from '../../services/sso-auth.service';
 import { SumaSessionService } from '../../services/suma-session.service';
-import { ThemeService } from '../../services/theme.service';
+import { AccentOption, PortalAccent, ThemeService } from '../../services/theme.service';
 
 const FAV_KEY = 'suma.menu.favorites';
 const MENU_EDITION_KEY = MENU_CONFIG.editionStorageKey;
@@ -55,6 +55,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   sideCollapsed = false;
   private readonly sideCollapsedKey = 'suma-portal-side-collapsed';
   userPanelOpen = false;
+  accentPanelOpen = false;
   /** Tab del banner: firma | soporte | seguimiento. */
   bannerTab: 'firma' | 'soporte' | 'seguimiento' = 'firma';
   private readonly bannerTabs: Array<'firma' | 'soporte' | 'seguimiento'> = [
@@ -129,6 +130,22 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     return this.themeSvc.theme;
   }
 
+  get accent(): PortalAccent {
+    return this.themeSvc.accent;
+  }
+
+  get accentHex(): string {
+    return this.themeSvc.accentHex;
+  }
+
+  get accentOptions(): AccentOption[] {
+    return this.themeSvc.accentOptions;
+  }
+
+  get accentLabel(): string {
+    return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
+  }
+
   get boliviaBannerSvgSrc(): string {
     return `assets/img/bolivia-departments-outline.svg?v=stroke&t=${this.mapTick}`;
   }
@@ -162,10 +179,12 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   @HostListener('document:click')
   onDocClick(): void {
     if (this.userPanelOpen) this.userPanelOpen = false;
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
   }
 
   @HostListener('document:keydown.escape')
   onEsc(): void {
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
     if (this.v2OpenFamilyId) this.closeV2Panels();
   }
 
@@ -326,13 +345,32 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   toggleTheme(ev?: Event): void {
     ev?.stopPropagation();
+    this.accentPanelOpen = false;
     this.themeSvc.toggle();
+    queueMicrotask(() => void this.mountEffects());
+    setTimeout(() => void this.mountEffects(), 160);
+  }
+
+  toggleAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+    this.userPanelOpen = false;
+    this.accentPanelOpen = !this.accentPanelOpen;
+  }
+
+  keepAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+  }
+
+  setAccent(id: PortalAccent, ev?: Event): void {
+    ev?.stopPropagation();
+    this.themeSvc.setAccent(id);
     queueMicrotask(() => void this.mountEffects());
     setTimeout(() => void this.mountEffects(), 160);
   }
 
   toggleUserPanel(ev: Event): void {
     ev.stopPropagation();
+    this.accentPanelOpen = false;
     this.userPanelOpen = !this.userPanelOpen;
   }
 

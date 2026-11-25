@@ -1,4 +1,4 @@
-/* Shell portal post-login (subset de proposal/portal.css) */
+/* Shell portal post-login — colores/degradados en theme-tokens.css */
 :root {
   --side: 280px;
   --an-topbar: rgba(255, 255, 255, 0.92);
@@ -10,55 +10,6 @@
   --space-3: 1rem;
   --space-5: 1.75rem;
   --space-6: 2.25rem;
-  /* Oscuro: carbón institucional + oro Aduana */
-  --ux-accent: #d4af37;
-  --ux-accent-soft: rgba(212, 175, 55, 0.18);
-  --ux-glow: rgba(212, 175, 55, 0.32);
-  --ux-ink: #f3f7ff;
-  --ux-muted: #9aa6b5;
-  --ux-line: rgba(212, 175, 55, 0.26);
-  --ux-panel: linear-gradient(165deg, #161d27 0%, #121820 55%, #0a0e14 100%);
-  --ux-surface: linear-gradient(160deg, #0a0e14 0%, #10161e 52%, #121820 100%);
-  --ux-topbar: linear-gradient(180deg, #161d27 0%, #121820 100%);
-  --ux-card: linear-gradient(
-    145deg,
-    rgba(26, 34, 46, 0.96) 0%,
-    rgba(22, 29, 39, 0.96) 48%,
-    rgba(10, 14, 20, 0.98) 100%
-  );
-}
-
-html[data-portal-theme="oscuro"] {
-  --ux-accent: #d4af37;
-  --ux-accent-soft: rgba(212, 175, 55, 0.18);
-  --ux-glow: rgba(212, 175, 55, 0.32);
-  --ux-ink: #f3f7ff;
-  --ux-muted: #9aa6b5;
-  --ux-line: rgba(212, 175, 55, 0.26);
-  --ux-panel: linear-gradient(165deg, #161d27 0%, #121820 55%, #0a0e14 100%);
-  --ux-surface: linear-gradient(160deg, #0a0e14 0%, #10161e 52%, #121820 100%);
-  --ux-topbar: linear-gradient(180deg, #161d27 0%, #121820 100%);
-  --ux-card: linear-gradient(
-    145deg,
-    rgba(26, 34, 46, 0.96) 0%,
-    rgba(22, 29, 39, 0.96) 48%,
-    rgba(10, 14, 20, 0.98) 100%
-  );
-}
-
-html[data-portal-theme="claro"] {
-  /* Claro SUMA: blanco + cielo + navy (oro solo como acento fino) */
-  --ux-accent: #1357a6;
-  --ux-accent-soft: rgba(31, 122, 212, 0.12);
-  --ux-glow: rgba(31, 122, 212, 0.2);
-  --ux-ink: #0b2748;
-  --ux-muted: #5b6b7f;
-  --ux-line: rgba(19, 87, 166, 0.16);
-  --ux-gold: #c9a227;
-  --ux-panel: linear-gradient(180deg, #ffffff 0%, #f3f8fc 100%);
-  --ux-surface: linear-gradient(180deg, #f5f9fc 0%, #eaf2f9 48%, #ddebf6 100%);
-  --ux-topbar: linear-gradient(180deg, #ffffff 0%, #f0f6fb 100%);
-  --ux-card: linear-gradient(155deg, #ffffff 0%, #f7fbfe 55%, #eef5fb 100%);
 }
 
 .shell {
@@ -213,6 +164,106 @@ html[data-portal-theme="claro"] {
 .icon-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 0 12px var(--ux-glow);
+}
+
+.accent-menu {
+  position: relative;
+}
+
+.accent-swatch-btn {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  background: var(--theme-accent);
+  display: block;
+}
+
+.accent-panel {
+  position: absolute;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  z-index: 220;
+  min-width: 12.5rem;
+  padding: 0.65rem 0.7rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--ux-line);
+  background: var(--ux-card);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+.accent-panel-title {
+  margin: 0 0 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ux-muted);
+}
+
+.accent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-width: 11.2rem;
+}
+
+.accent-swatch {
+  position: relative;
+  width: 1.55rem;
+  height: 1.55rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  background: var(--swatch, #888);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.accent-swatch--split {
+  background: linear-gradient(
+    135deg,
+    var(--swatch) 50%,
+    var(--swatch2, var(--swatch)) 50%
+  );
+}
+
+.accent-swatch--neutral::after {
+  content: 'N';
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  background: var(--ux-ink);
+  color: var(--theme-bg-0, #fff);
+  font-size: 0.55rem;
+  font-weight: 800;
+  line-height: 0.85rem;
+  text-align: center;
+  box-shadow: 0 0 0 1px var(--ux-line);
+}
+
+.accent-swatch:hover {
+  transform: scale(1.08);
+}
+
+.accent-swatch.is-active {
+  border-color: var(--ux-ink);
+  box-shadow:
+    0 0 0 2px var(--ux-glow),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.accent-swatch-label {
+  display: block;
+  margin-top: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ux-ink);
 }
 
 .user-menu {
@@ -1077,8 +1128,8 @@ html[data-portal-embed="1"] .module-frame {
 
 /* —— Home SUMA: fondo carbón + cubos oro —— */
 .home-board {
-  --cube-bg: #161d27;
-  --cube-bg-2: #1a222e;
+  --cube-bg: var(--theme-cube-bg);
+  --cube-bg-2: var(--theme-cube-bg-2);
   --cube-ink: var(--ux-ink);
   --cube-muted: var(--ux-muted);
   --cube-line: var(--ux-line);
@@ -1095,11 +1146,8 @@ html[data-portal-embed="1"] .module-frame {
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(212, 175, 55, 0.4) transparent;
-  background:
-    radial-gradient(700px 400px at 18% 12%, rgba(212, 175, 55, 0.08), transparent 60%),
-    radial-gradient(520px 360px at 88% 78%, rgba(18, 28, 40, 0.85), transparent 55%),
-    linear-gradient(160deg, #0a0e14, #10161e 55%, #121820);
+  scrollbar-color: color-mix(in srgb, var(--theme-accent) 40%, transparent) transparent;
+  background: var(--theme-board);
   color: var(--cube-ink);
 }
 
@@ -1136,17 +1184,14 @@ html[data-portal-embed="1"] .module-frame {
 }
 
 html[data-portal-theme="claro"] .home-board {
-  --cube-bg: #ffffff;
-  --cube-bg-2: #f7fbfe;
-  --cube-ink: #0b2748;
-  --cube-muted: #5b6b7f;
-  --cube-line: rgba(19, 87, 166, 0.16);
-  --cube-accent: #1357a6;
-  --cube-glow: rgba(31, 122, 212, 0.22);
-  background:
-    radial-gradient(720px 420px at 12% 8%, rgba(31, 122, 212, 0.12), transparent 58%),
-    radial-gradient(560px 380px at 92% 82%, rgba(15, 157, 138, 0.1), transparent 55%),
-    linear-gradient(165deg, #f8fbfe 0%, #eaf3fa 48%, #dceaf5 100%);
+  --cube-bg: var(--theme-cube-bg);
+  --cube-bg-2: var(--theme-cube-bg-2);
+  --cube-ink: var(--theme-ink);
+  --cube-muted: var(--theme-muted);
+  --cube-line: var(--theme-line);
+  --cube-accent: var(--theme-accent);
+  --cube-glow: var(--theme-glow);
+  background: var(--theme-board);
 }
 
 html[data-portal-theme="claro"] .home-board > .tsparticles-bg {
@@ -1371,7 +1416,7 @@ html[data-portal-theme="claro"] .user-panel-logout:hover {
 }
 
 html[data-portal-theme="claro"] .shell-side {
-  background: linear-gradient(180deg, #0e3558 0%, #0b2748 55%, #061526 100%);
+  background: var(--theme-side);
   color: #eef5ff;
   border-right: 1px solid rgba(31, 122, 212, 0.25);
 }

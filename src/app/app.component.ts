@@ -17,5 +17,13 @@ export class AppComponent {
   constructor(private theme: ThemeService) {
     // Aplica tema claro/oscuro global al arrancar (login, portal, hub…).
     void this.theme.theme;
+    // Backup: Cancelar/Salir OCE (registro NP) → login nuevo cuando estamos en /hub.
+    // En /portal lo maneja portal-home (no forzar logout de sesión autenticada).
+    window.addEventListener('message', (ev: MessageEvent) => {
+      if (ev?.data?.type !== 'SUMA_LEGACY_LOGIN') return;
+      const path = String(window.location.pathname || '');
+      if (!path.startsWith('/hub') && path !== '/') return;
+      window.location.assign('/login');
+    });
   }
 }

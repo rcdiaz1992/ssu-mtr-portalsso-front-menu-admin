@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -15,7 +15,7 @@ import {
   PublicConsultasService,
 } from '../../services/public-consultas.service';
 import { SumaSessionService } from '../../services/suma-session.service';
-import { ThemeService } from '../../services/theme.service';
+import { AccentOption, PortalAccent, ThemeService } from '../../services/theme.service';
 import { LinkCryptoService } from '../../services/link-crypto.service';
 import { environment } from 'src/environments/environment';
 
@@ -102,6 +102,7 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
   /** Menú lateral retraído (solo iconos), como en el portal. */
   sideCollapsed = false;
   private readonly sideCollapsedKey = 'suma-hub-side-collapsed';
+  accentPanelOpen = false;
   menuFilter = '';
   homeFilter = '';
   error = '';
@@ -149,6 +150,22 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
 
   get theme() {
     return this.themeSvc.theme;
+  }
+
+  get accent(): PortalAccent {
+    return this.themeSvc.accent;
+  }
+
+  get accentHex(): string {
+    return this.themeSvc.accentHex;
+  }
+
+  get accentOptions(): AccentOption[] {
+    return this.themeSvc.accentOptions;
+  }
+
+  get accentLabel(): string {
+    return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
   }
 
   get boliviaBannerSvgSrc(): string {
@@ -328,9 +345,57 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     document.documentElement.removeAttribute('data-portal-view');
   }
 
+  @HostListener('document:click')
+  onDocClick(): void {
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
+  }
+
+  @HostListener('document:keydown.escape')
+  onEsc(): void {
+    if (this.accentPanelOpen) this.accentPanelOpen = false;
+  }
+
+  /** Evita cerrar el embed si OCE dispara un home espurio al boot (NP/Charter). */
+  private oceEmbedOpenedAt = 0;
+
+  /**
+   * Salidas OCE embebido:
+   * - SUMA_LEGACY_LOGIN → Cancelar / Salir registro NP → /login Angular
+   * - SUMA_OCE_HOME → salida a portal home (ops) → /hub
+   */
+  @HostListener('window:message', ['$event'])
+  onFrameMessage(ev: MessageEvent): void {
+    const type = ev?.data?.type;
+    if (type === 'SUMA_LEGACY_LOGIN') {
+      this.zone.run(() => this.exitOceToLogin());
+      return;
+    }
+    if (type !== 'SUMA_OCE_HOME') return;
+    // Ignorar redirects de arranque del módulo (rompe captcha → Continuar).
+    if (Date.now() - this.oceEmbedOpenedAt < 3500) return;
+    this.zone.run(() => this.returnFromOceModule());
+  }
+
   toggleTheme(ev?: Event): void {
     ev?.stopPropagation();
+    this.accentPanelOpen = false;
     this.themeSvc.toggle();
+    queueMicrotask(() => void this.mountEffects());
+    setTimeout(() => void this.mountEffects(), 160);
+  }
+
+  toggleAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+    this.accentPanelOpen = !this.accentPanelOpen;
+  }
+
+  keepAccentPanel(ev: Event): void {
+    ev.stopPropagation();
+  }
+
+  setAccent(id: PortalAccent, ev?: Event): void {
+    ev?.stopPropagation();
+    this.themeSvc.setAccent(id);
     queueMicrotask(() => void this.mountEffects());
     setTimeout(() => void this.mountEffects(), 160);
   }
@@ -1111,6 +1176,7 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.error = '';
+    this.oceEmbedOpenedAt = Date.now();
     this.seedOceEntryCookies(href, cod);
     if (/registroUsuarioNotificacion/i.test(href) || cod === 'NOTIF') {
       this.seedNotifCookies();
@@ -1182,6 +1248,17 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     try {
       const href = iframe.contentWindow?.location?.href || '';
       if (!href || href === 'about:blank') return;
+
+      // Cancelar/Enviar que cayó en portal home legacy dentro del iframe.
+      if (
+        /portal\/index\.html/i.test(href) &&
+        /#\/home/i.test(href) &&
+        Date.now() - this.oceEmbedOpenedAt >= 3500
+      ) {
+        this.returnFromOceModule();
+        return;
+      }
+
       // Embed intencional: notificación / portal valija / ingreso.
       if (
         /registroUsuarioNotificacion/i.test(href) ||
@@ -1207,6 +1284,30 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     } catch {
       /* cross-origin: ok */
     }
+  }
+
+  /** Salida limpia de un módulo OCE embebido → cubos del hub. */
+  private returnFromOceModule(): void {
+    this.error = '';
+    this.clearOceFrame();
+    this.activeLeaf = null;
+    this.activePanel = '';
+    this.syncPortalView();
+    this.syncHubUrl();
+    if (!/\/hub/i.test(this.router.url)) {
+      void this.router.navigateByUrl('/hub');
+    }
+  }
+
+  /** Cancelar / Finalizar registro NP (OCE top → indexOce) → login Angular nuevo. */
+  private exitOceToLogin(): void {
+    this.error = '';
+    this.clearOceFrame();
+    this.activeLeaf = null;
+    this.activePanel = '';
+    this.activeSection = null;
+    // Navegación dura: mismo efecto que el top.location del OCE legacy.
+    window.location.assign('/login');
   }
 
   submitOpsPanel(): void {
