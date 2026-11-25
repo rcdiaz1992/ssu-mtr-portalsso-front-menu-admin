@@ -12,6 +12,7 @@ import {
 import { KeycloakSessionService } from '../../services/keycloak-session.service';
 import { SsoAuthService } from '../../services/sso-auth.service';
 import { SumaSessionService } from '../../services/suma-session.service';
+import { TrustedDeviceService } from '../../services/trusted-device.service';
 
 type CanalOpe = 'OPE2' | 'OPE3' | 'OPE8' | '';
 
@@ -48,6 +49,8 @@ export class LoginPage implements OnInit {
   resending = false;
   /** Keycloak ya verificó usuario, contraseña y código; falta (o falló) la sesión SUMA de b-sso. */
   private identity: KeycloakDirectIdentity | null = null;
+  /** Marcar este navegador como dispositivo de confianza tras el OTP (máx. 5 en SSO). */
+  trustThisDevice = true;
 
   @ViewChildren('otpDigit') private otpDigitInputs?: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -65,6 +68,7 @@ export class LoginPage implements OnInit {
     private session: SumaSessionService,
     private keycloak: KeycloakSessionService,
     private keycloakDirect: KeycloakDirectLoginService,
+    private trustedDevice: TrustedDeviceService,
     private router: Router,
     private route: ActivatedRoute
   ) {}
@@ -255,18 +259,22 @@ export class LoginPage implements OnInit {
     this.error = '';
     this.info = '';
     this.resending = true;
-    this.keycloakDirect.resendCode(v.nombreUsuario || '', v.password || '', (v.email || '').trim()).subscribe({
-      next: (challenge) => {
-        this.resending = false;
-        this.codeChallenge = challenge;
-        this.resetCodeDigits(challenge.codeLength);
-        this.info = 'Enviamos un código nuevo a su correo.';
-      },
-      error: (err) => {
-        this.resending = false;
-        this.error = String(err?.message || 'No se pudo reenviar el código');
-      },
-    });
+    this.keycloakDirect
+      .resendCode(v.nombreUsuario || '', v.password || '', (v.email || '').trim(), {
+        trustedDevice: this.trustedDevice.getOrCreateDeviceId(),
+      })
+      .subscribe({
+        next: (challenge) => {
+          this.resending = false;
+          this.codeChallenge = challenge;
+          this.resetCodeDigits(challenge.codeLength);
+          this.info = 'Enviamos un código nuevo a su correo.';
+        },
+        error: (err) => {
+          this.resending = false;
+          this.error = String(err?.message || 'No se pudo reenviar el código');
+        },
+      });
   }
 
   /** Vuelve al paso de usuario y contraseña, descartando el ingreso en curso. */
@@ -338,13 +346,17 @@ export class LoginPage implements OnInit {
     const user = v.nombreUsuario || '';
     const password = v.password || '';
     const email = (v.email || '').trim();
+    const deviceOpts = {
+      trustedDevice: this.trustedDevice.getOrCreateDeviceId(),
+      trustDevice: this.trustThisDevice,
+    };
 
     if (this.identity) {
       this.openSumaSession(password, captcha, captchaToken);
       return;
     }
     if (this.step === 'credenciales') {
-      this.keycloakDirect.submitCredentials(user, password, email).subscribe({
+      this.keycloakDirect.submitCredentials(user, password, email, deviceOpts).subscribe({
         next: (result) => {
           if (result.kind === 'ok') {
             this.identity = result.identity;
@@ -360,7 +372,7 @@ export class LoginPage implements OnInit {
       });
       return;
     }
-    this.keycloakDirect.verifyCode(user, password, v.codigo || '', email).subscribe({
+    this.keycloakDirect.verifyCode(user, password, v.codigo || '', email, deviceOpts).subscribe({
       next: (identity) => {
         this.identity = identity;
         this.openSumaSession(password, captcha, captchaToken);

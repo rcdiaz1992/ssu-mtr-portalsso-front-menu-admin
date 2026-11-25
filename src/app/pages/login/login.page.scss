@@ -18,6 +18,22 @@
   text-align: center;
 }
 
+.trust-device {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.35rem 0 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--an-muted, #5c6b7a);
+  cursor: pointer;
+}
+
+.trust-device input {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
 .kc-entry__toggle {
   align-self: center;
 }

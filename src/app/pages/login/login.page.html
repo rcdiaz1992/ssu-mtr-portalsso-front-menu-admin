@@ -126,8 +126,16 @@
         </mat-form-field>
         @if (directMode) {
           <p class="kc-entry__hint">
-            Se enviará un código de verificación a su correo.
+            Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
           </p>
+          <label class="trust-device">
+            <input
+              type="checkbox"
+              [checked]="trustThisDevice"
+              (change)="trustThisDevice = $any($event.target).checked"
+              />
+            <span>Confiar en este dispositivo (no pedir código las próximas veces)</span>
+          </label>
         }
       }
 
@@ -162,6 +170,14 @@
           </div>
           <input type="hidden" formControlName="codigo" id="codigo" />
         </div>
+        <label class="trust-device">
+          <input
+            type="checkbox"
+            [checked]="trustThisDevice"
+            (change)="trustThisDevice = $any($event.target).checked"
+            />
+          <span>Confiar en este dispositivo (máximo 5; el más antiguo se revoca)</span>
+        </label>
       }
       @if (info) {
         <p class="kc-entry__hint" role="status">{{ info }}</p>
