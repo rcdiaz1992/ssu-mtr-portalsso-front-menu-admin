@@ -5,6 +5,7 @@ import {
   moveItemInArray,
   transferArrayItem,
 } from '@angular/cdk/drag-drop';
+import { menuV2IconClass } from '../../data/menu-v2.adapter';
 import {
   MenuAdminCatalog,
   MenuAdminCatalogItem,
@@ -93,6 +94,14 @@ export class MenuAdminPage implements OnInit {
         /* catálogo opcional si el WAR aún no tiene fase 2 */
       },
     });
+  }
+
+  iconOf(fam: MenuAdminFamily): string {
+    return menuV2IconClass(fam.icon);
+  }
+
+  groupCountLabel(n: number): string {
+    return n === 1 ? '1 menú' : `${n} menús`;
   }
 
   isFamilyOpen(id: number): boolean {
