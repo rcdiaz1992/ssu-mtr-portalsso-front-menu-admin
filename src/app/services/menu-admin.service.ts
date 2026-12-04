@@ -96,21 +96,22 @@ export class MenuAdminService {
     );
   }
 
+  /** POST (no PUT): CORS de b-sso bloquea PUT/DELETE con Origin → 405. */
   renameFamily(token: string, id: number, body: { name?: string; description?: string; icon?: string; color?: string; enabled?: boolean }): Observable<void> {
     return this.http
-      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/family/${id}`, body)
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/family/${id}`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudo renombrar el cubo'); }));
   }
 
   renameGroup(token: string, id: number, body: { name?: string; icon?: string; enabled?: boolean }): Observable<void> {
     return this.http
-      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/group/${id}`, body)
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/group/${id}`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudo renombrar el grupo'); }));
   }
 
   renameItem(token: string, id: number, body: { title?: string; enabled?: boolean }): Observable<void> {
     return this.http
-      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/item/${id}`, body)
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/item/${id}`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudo renombrar la opción'); }));
   }
 
@@ -119,7 +120,7 @@ export class MenuAdminService {
     body: { level: 'family' | 'group' | 'option'; parentId?: number; orderedIds: number[] }
   ): Observable<void> {
     return this.http
-      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/reorder`, body)
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/reorder`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudo reordenar'); }));
   }
 
@@ -152,15 +153,16 @@ export class MenuAdminService {
 
   unlinkOption(token: string, groupId: number, menuItemId: number): Observable<void> {
     return this.http
-      .delete<any>(
-        `${this.base(token)}/${encodeURIComponent(token)}/group/${groupId}/item/${menuItemId}`
-      )
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/unlink-option`, {
+        groupId,
+        menuItemId,
+      })
       .pipe(map((data) => { this.unwrap(data, 'No se pudo quitar la opción del grupo'); }));
   }
 
   setOptionRoles(token: string, body: { menuItemId: number; roleIds: number[] }): Observable<void> {
     return this.http
-      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/item-roles`, body)
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/item-roles`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudieron guardar los roles'); }));
   }
 }

@@ -18,10 +18,17 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 Gestor (WAR con API admin + FE): ruta `/portal/menu-admin`, también como opción de cubo tras correr `03_…sql`.
 Soporta drag-and-drop de cubos/grupos/opciones con persistencia en BD.
 
-### Fase 2 — API
+### API admin (mutaciones en **POST** — CORS de b-sso bloquea PUT/DELETE)
 | Método | Ruta | Uso |
 |--------|------|-----|
+| GET | `/rest/menu/admin/tree/{token}` | árbol V2 |
 | GET | `/rest/menu/admin/catalog/{token}` | items OPTION, módulos, roles |
-| POST | `/rest/menu/admin/{token}/link-option` | `groupId`, `menuItemId`, opcional `moduleId`+`path` |
-| DELETE | `/rest/menu/admin/{token}/group/{groupId}/item/{menuItemId}` | quitar del grupo |
-| PUT | `/rest/menu/admin/{token}/item-roles` | `{ menuItemId, roleIds: [] }` |
+| POST | `/rest/menu/admin/{token}/family` | crear cubo |
+| POST | `/rest/menu/admin/{token}/family/{id}` | renombrar cubo |
+| POST | `/rest/menu/admin/{token}/group` | crear grupo |
+| POST | `/rest/menu/admin/{token}/group/{id}` | renombrar grupo |
+| POST | `/rest/menu/admin/{token}/item/{id}` | renombrar opción |
+| POST | `/rest/menu/admin/{token}/reorder` | reordenar |
+| POST | `/rest/menu/admin/{token}/link-option` | enlazar opción |
+| POST | `/rest/menu/admin/{token}/unlink-option` | quitar del grupo `{ groupId, menuItemId }` |
+| POST | `/rest/menu/admin/{token}/item-roles` | `{ menuItemId, roleIds: [] }` |
