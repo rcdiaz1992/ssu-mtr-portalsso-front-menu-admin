@@ -1,6 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import {
+  CdkDragDrop,
+  moveItemInArray,
+  transferArrayItem,
+} from '@angular/cdk/drag-drop';
+import {
   MenuAdminCatalog,
   MenuAdminCatalogItem,
   MenuAdminFamily,
@@ -27,11 +32,13 @@ export class MenuAdminPage implements OnInit {
   saving = false;
   error = '';
   okMsg = '';
-  openFamilyId: number | null = null;
-  openGroupId: number | null = null;
+  openFamilyIds = new Set<number>();
+  openGroupIds = new Set<number>();
   rolesForOptionId: number | null = null;
   roleFilter = '';
   draftRoleIds: number[] = [];
+  /** Destino de reparentado por optionId → groupId */
+  moveDraft: Record<number, number | null> = {};
 
   newFamily = { code: '', name: '', icon: 'box', color: '#1f6fb2' };
   newGroup = { code: '', name: '', icon: 'folder' };
@@ -88,15 +95,264 @@ export class MenuAdminPage implements OnInit {
     });
   }
 
+  isFamilyOpen(id: number): boolean {
+    return this.openFamilyIds.has(id);
+  }
+
+  isGroupOpen(id: number): boolean {
+    return this.openGroupIds.has(id);
+  }
+
   toggleFamily(id: number): void {
-    this.openFamilyId = this.openFamilyId === id ? null : id;
-    this.openGroupId = null;
-    this.rolesForOptionId = null;
+    const next = new Set(this.openFamilyIds);
+    if (next.has(id)) {
+      next.delete(id);
+      const closed = new Set(this.openGroupIds);
+      const fam = this.families.find((f) => f.id === id);
+      for (const g of fam?.groups || []) closed.delete(g.id);
+      this.openGroupIds = closed;
+      this.rolesForOptionId = null;
+    } else {
+      next.add(id);
+    }
+    this.openFamilyIds = next;
   }
 
   toggleGroup(id: number): void {
-    this.openGroupId = this.openGroupId === id ? null : id;
+    const next = new Set(this.openGroupIds);
+    if (next.has(id)) {
+      next.delete(id);
+      this.rolesForOptionId = null;
+    } else {
+      next.add(id);
+    }
+    this.openGroupIds = next;
+  }
+
+  expandAll(): void {
+    this.openFamilyIds = new Set(this.families.map((f) => f.id));
+    this.openGroupIds = new Set(this.families.flatMap((f) => (f.groups || []).map((g) => g.id)));
+  }
+
+  collapseAll(): void {
+    this.openFamilyIds = new Set();
+    this.openGroupIds = new Set();
     this.rolesForOptionId = null;
+  }
+
+  otherGroupTargets(excludeGroupId: number): { groupId: number; groupName: string; familyName: string }[] {
+    const out: { groupId: number; groupName: string; familyName: string }[] = [];
+    for (const fam of this.families) {
+      for (const g of fam.groups || []) {
+        if (g.id === excludeGroupId) continue;
+        out.push({ groupId: g.id, groupName: g.name, familyName: fam.name });
+      }
+    }
+    return out;
+  }
+
+  setMoveDraft(optionId: number, groupId: number | null): void {
+    this.moveDraft = { ...this.moveDraft, [optionId]: groupId };
+  }
+
+  /** Ids de listas CDK conectadas para arrastrar opciones entre grupos. */
+  optionDropListIds(): string[] {
+    return this.families.flatMap((f) => (f.groups || []).map((g) => this.optionListId(g.id)));
+  }
+
+  optionListId(groupId: number): string {
+    return `opts-${groupId}`;
+  }
+
+  dropFamily(ev: CdkDragDrop<MenuAdminFamily[]>): void {
+    if (ev.previousIndex === ev.currentIndex) return;
+    moveItemInArray(this.families, ev.previousIndex, ev.currentIndex);
+    this.persistFamilyOrder();
+  }
+
+  dropGroup(ev: CdkDragDrop<MenuAdminGroup[]>, fam: MenuAdminFamily): void {
+    if (ev.previousIndex === ev.currentIndex) return;
+    moveItemInArray(fam.groups, ev.previousIndex, ev.currentIndex);
+    this.persistGroupOrder(fam);
+  }
+
+  dropOption(ev: CdkDragDrop<MenuAdminOption[]>, toGroup: MenuAdminGroup): void {
+    if (ev.previousContainer === ev.container) {
+      if (ev.previousIndex === ev.currentIndex) return;
+      moveItemInArray(toGroup.options, ev.previousIndex, ev.currentIndex);
+      this.persistOptionOrder(toGroup);
+      return;
+    }
+    const fromGroupId = Number(String(ev.previousContainer.id).replace(/^opts-/, ''));
+    const fromGroup = this.families
+      .flatMap((f) => f.groups || [])
+      .find((g) => g.id === fromGroupId);
+    transferArrayItem(ev.previousContainer.data, ev.container.data, ev.previousIndex, ev.currentIndex);
+    const moved = toGroup.options[ev.currentIndex];
+    if (!moved || !fromGroup) {
+      this.reload();
+      return;
+    }
+    this.persistReparentAndOrders(fromGroup, toGroup, moved);
+  }
+
+  private persistFamilyOrder(): void {
+    this.withToken((token) => {
+      this.saving = true;
+      this.menuAdmin.reorder(token, { level: 'family', orderedIds: this.families.map((f) => f.id) }).subscribe({
+        next: () => {
+          this.saving = false;
+          this.okMsg = 'Orden de cubos guardado en BD';
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = String(err?.message || err);
+          this.reload();
+        },
+      });
+    });
+  }
+
+  private persistGroupOrder(fam: MenuAdminFamily): void {
+    this.withToken((token) => {
+      this.saving = true;
+      this.menuAdmin.reorder(token, { level: 'group', orderedIds: fam.groups.map((g) => g.id) }).subscribe({
+        next: () => {
+          this.saving = false;
+          this.okMsg = 'Orden de grupos guardado en BD';
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = String(err?.message || err);
+          this.reload();
+        },
+      });
+    });
+  }
+
+  private persistOptionOrder(group: MenuAdminGroup): void {
+    this.withToken((token) => {
+      this.saving = true;
+      this.menuAdmin
+        .reorder(token, {
+          level: 'option',
+          parentId: group.id,
+          orderedIds: group.options.map((o) => o.id),
+        })
+        .subscribe({
+          next: () => {
+            this.saving = false;
+            this.okMsg = 'Orden de opciones guardado en BD';
+          },
+          error: (err) => {
+            this.saving = false;
+            this.error = String(err?.message || err);
+            this.reload();
+          },
+        });
+    });
+  }
+
+  private persistReparentAndOrders(
+    fromGroup: MenuAdminGroup,
+    toGroup: MenuAdminGroup,
+    opt: MenuAdminOption
+  ): void {
+    this.withToken((token) => {
+      this.saving = true;
+      this.menuAdmin.unlinkOption(token, fromGroup.id, opt.id).subscribe({
+        next: () => {
+          this.menuAdmin
+            .linkOption(token, {
+              groupId: toGroup.id,
+              menuItemId: opt.id,
+              sortOrder: (Math.max(0, toGroup.options.findIndex((o) => o.id === opt.id)) + 1) * 10,
+              moduleId: opt.moduleId,
+              path: opt.path,
+            })
+            .subscribe({
+              next: () => {
+                this.menuAdmin
+                  .reorder(token, {
+                    level: 'option',
+                    parentId: toGroup.id,
+                    orderedIds: toGroup.options.map((o) => o.id),
+                  })
+                  .subscribe({
+                    next: () => {
+                      this.saving = false;
+                      this.okMsg = `«${opt.title}» movida a «${toGroup.name}» (persistido)`;
+                    },
+                    error: () => {
+                      this.saving = false;
+                      this.okMsg = `«${opt.title}» movida (orden parcial)`;
+                      this.reload();
+                    },
+                  });
+              },
+              error: (err) => {
+                this.saving = false;
+                this.error = String(err?.message || err);
+                this.reload();
+              },
+            });
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = String(err?.message || err);
+          this.reload();
+        },
+      });
+    });
+  }
+
+  reparentOption(fromGroup: MenuAdminGroup, opt: MenuAdminOption): void {
+    const toGroupId = this.moveDraft[opt.id];
+    if (!toGroupId || toGroupId === fromGroup.id) {
+      this.error = 'Elegí otra rama (grupo) destino';
+      return;
+    }
+    const dest = this.families
+      .flatMap((f) => f.groups || [])
+      .find((g) => g.id === toGroupId);
+    if (!dest) {
+      this.error = 'Grupo destino no encontrado';
+      return;
+    }
+    this.withToken((token) => {
+      this.saving = true;
+      this.menuAdmin.unlinkOption(token, fromGroup.id, opt.id).subscribe({
+        next: () => {
+          this.menuAdmin
+            .linkOption(token, {
+              groupId: toGroupId,
+              menuItemId: opt.id,
+              sortOrder: ((dest.options || []).length + 1) * 10,
+              moduleId: opt.moduleId,
+              path: opt.path,
+            })
+            .subscribe({
+              next: () => {
+                this.saving = false;
+                this.moveDraft = { ...this.moveDraft, [opt.id]: null };
+                this.okMsg = `«${opt.title}» movida a «${dest.name}»`;
+                this.openFamilyIds = new Set([...this.openFamilyIds, ...this.families.filter((f) => f.groups?.some((g) => g.id === toGroupId)).map((f) => f.id)]);
+                this.openGroupIds = new Set([...this.openGroupIds, toGroupId]);
+                this.reload();
+              },
+              error: (err) => {
+                this.saving = false;
+                this.error = String(err?.message || err);
+                this.reload();
+              },
+            });
+        },
+        error: (err) => {
+          this.saving = false;
+          this.error = String(err?.message || err);
+        },
+      });
+    });
   }
 
   filteredItems(): MenuAdminCatalogItem[] {

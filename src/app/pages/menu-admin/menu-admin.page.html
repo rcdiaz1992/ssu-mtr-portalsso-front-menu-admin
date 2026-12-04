@@ -2,10 +2,14 @@
   <header class="ma-head">
     <div>
       <button type="button" class="ma-back" (click)="back()">← Portal</button>
-      <h1>Administrar menú V2</h1>
-      <p>Cubos → grupos → opciones · enlazar catálogo · roles por opción.</p>
+      <h1>Gestor de contenido y ubicación de cubos</h1>
+      <p>
+        Arrastrá cubos, grupos u opciones · el orden y el cambio de rama se guardan en BD (no solo en memoria).
+      </p>
     </div>
     <div class="ma-actions">
+      <button type="button" class="ma-btn" (click)="expandAll()" [disabled]="loading">Expandir</button>
+      <button type="button" class="ma-btn" (click)="collapseAll()" [disabled]="loading">Colapsar</button>
       <button type="button" class="ma-btn" (click)="reload()" [disabled]="loading || saving">Recargar</button>
     </div>
   </header>
@@ -19,9 +23,12 @@
   @if (loading) {
     <p class="ma-note">Cargando árbol…</p>
   }
+  @if (saving) {
+    <p class="ma-note ma-note--save">Guardando en BD…</p>
+  }
 
   <section class="ma-create">
-    <h2>Nuevo cubo</h2>
+    <h2>Nueva raíz (cubo)</h2>
     <div class="ma-form-row">
       <input [(ngModel)]="newFamily.code" placeholder="código (ej. demo)" />
       <input [(ngModel)]="newFamily.name" placeholder="nombre visible" />
@@ -30,122 +37,269 @@
     </div>
   </section>
 
-  <div class="ma-tree">
-    @for (fam of families; track fam.id; let fi = $index) {
-      <article class="ma-family" [class.is-open]="openFamilyId === fam.id" [style.--c]="fam.color || '#1f6fb2'">
-        <div class="ma-row ma-row--family">
-          <button type="button" class="ma-toggle" (click)="toggleFamily(fam.id)">
-            {{ openFamilyId === fam.id ? '▾' : '▸' }}
-          </button>
-          <span class="ma-badge">cubo</span>
-          <input class="ma-input" [(ngModel)]="fam.name" (keyup.enter)="saveFamilyName(fam)" />
-          <button type="button" class="ma-mini" (click)="saveFamilyName(fam)" [disabled]="saving">Guardar</button>
-          <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || saving">↑</button>
-          <button type="button" class="ma-mini" (click)="moveFamily(fi, 1)" [disabled]="fi === families.length - 1 || saving">↓</button>
-          <code class="ma-code">{{ fam.code }}</code>
+  <div class="ma-lineage" aria-hidden="true">
+    <span class="ma-lineage__chip ma-lineage__chip--root">Cubo</span>
+    <span class="ma-lineage__arrow">→</span>
+    <span class="ma-lineage__chip ma-lineage__chip--mid">Grupo</span>
+    <span class="ma-lineage__arrow">→</span>
+    <span class="ma-lineage__chip ma-lineage__chip--leaf">Opción</span>
+    <span class="ma-lineage__hint">· arrastrá con ⋮⋮</span>
+  </div>
+
+  <div
+    class="ma-tree"
+    role="tree"
+    cdkDropList
+    [cdkDropListData]="families"
+    [cdkDropListDisabled]="saving"
+    (cdkDropListDropped)="dropFamily($event)"
+  >
+    @for (fam of families; track fam.id; let fi = $index; let flast = $last) {
+      <article
+        class="ma-node ma-node--root"
+        cdkDrag
+        [cdkDragDisabled]="saving"
+        [class.is-open]="isFamilyOpen(fam.id)"
+        [class.is-last]="flast"
+        [style.--c]="fam.color || '#1f6fb2'"
+        role="treeitem"
+        [attr.aria-expanded]="isFamilyOpen(fam.id)"
+      >
+        <div class="ma-drag-preview" *cdkDragPreview>
+          <span class="ma-badge">cubo</span> {{ fam.name }}
         </div>
+        <div class="ma-node__rail" aria-hidden="true"></div>
+        <div class="ma-node__body">
+          <div class="ma-row ma-row--family">
+            <button type="button" class="ma-drag-handle" cdkDragHandle title="Arrastrar cubo" [disabled]="saving">
+              ⋮⋮
+            </button>
+            <button type="button" class="ma-toggle" (click)="toggleFamily(fam.id)" [attr.aria-label]="'Expandir ' + fam.name">
+              {{ isFamilyOpen(fam.id) ? '▾' : '▸' }}
+            </button>
+            <span class="ma-badge">cubo</span>
+            <input class="ma-input" [(ngModel)]="fam.name" (keyup.enter)="saveFamilyName(fam)" />
+            <button type="button" class="ma-mini" (click)="saveFamilyName(fam)" [disabled]="saving">Guardar</button>
+            <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || saving">↑</button>
+            <button type="button" class="ma-mini" (click)="moveFamily(fi, 1)" [disabled]="fi === families.length - 1 || saving">↓</button>
+            <code class="ma-code">{{ fam.code }}</code>
+            <span class="ma-count">{{ fam.groups.length }} grupo(s)</span>
+          </div>
 
-        @if (openFamilyId === fam.id) {
-          <div class="ma-groups">
-            <div class="ma-form-row ma-form-row--nested">
-              <input [(ngModel)]="newGroup.code" placeholder="código grupo" />
-              <input [(ngModel)]="newGroup.name" placeholder="nombre grupo" />
-              <button type="button" class="ma-btn" (click)="createGroup(fam)" [disabled]="saving">+ Grupo</button>
-            </div>
+          @if (isFamilyOpen(fam.id)) {
+            <div class="ma-children">
+              <div class="ma-graft ma-form-row">
+                <input [(ngModel)]="newGroup.code" placeholder="código rama (grupo)" />
+                <input [(ngModel)]="newGroup.name" placeholder="nombre grupo" />
+                <button type="button" class="ma-btn" (click)="createGroup(fam)" [disabled]="saving">+ Rama grupo</button>
+              </div>
 
-            @for (group of fam.groups; track group.id; let gi = $index) {
-              <div class="ma-group" [class.is-open]="openGroupId === group.id">
-                <div class="ma-row">
-                  <button type="button" class="ma-toggle" (click)="toggleGroup(group.id)">
-                    {{ openGroupId === group.id ? '▾' : '▸' }}
-                  </button>
-                  <span class="ma-badge ma-badge--group">grupo</span>
-                  <input class="ma-input" [(ngModel)]="group.name" (keyup.enter)="saveGroupName(group)" />
-                  <button type="button" class="ma-mini" (click)="saveGroupName(group)" [disabled]="saving">Guardar</button>
-                  <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || saving">↑</button>
-                  <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, 1)" [disabled]="gi === fam.groups.length - 1 || saving">↓</button>
-                  <code class="ma-code">{{ group.code }}</code>
-                </div>
-
-                @if (openGroupId === group.id) {
-                  <div class="ma-link-box">
-                    <h3>Enlazar opción existente</h3>
-                    <div class="ma-form-row">
-                      <input [(ngModel)]="linkForm.itemQuery" placeholder="buscar título / id / legacy…" />
-                      <select [(ngModel)]="linkForm.menuItemId">
-                        <option [ngValue]="null">— elegir opción —</option>
-                        @for (it of filteredItems(); track it.id) {
-                          <option [ngValue]="it.id">
-                            {{ it.title }} (id {{ it.id }}{{ it.legacyMenuId ? ', legacy ' + it.legacyMenuId : '' }})
-                          </option>
-                        }
-                      </select>
+              <div
+                class="ma-group-list"
+                cdkDropList
+                [cdkDropListData]="fam.groups"
+                [cdkDropListDisabled]="saving"
+                (cdkDropListDropped)="dropGroup($event, fam)"
+              >
+                @for (group of fam.groups; track group.id; let gi = $index; let glast = $last) {
+                  <div
+                    class="ma-node ma-node--mid"
+                    cdkDrag
+                    [cdkDragDisabled]="saving"
+                    [class.is-open]="isGroupOpen(group.id)"
+                    [class.is-last]="glast"
+                    role="treeitem"
+                    [attr.aria-expanded]="isGroupOpen(group.id)"
+                  >
+                    <div class="ma-drag-preview" *cdkDragPreview>
+                      <span class="ma-badge ma-badge--group">grupo</span> {{ group.name }}
                     </div>
-                    <div class="ma-form-row">
-                      <select [(ngModel)]="linkForm.moduleId">
-                        <option [ngValue]="null">módulo (opcional)</option>
-                        @for (m of modules; track m.id) {
-                          <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
-                        }
-                      </select>
-                      <input [(ngModel)]="linkForm.path" placeholder="path (ej. gestionRoles)" />
-                      <button type="button" class="ma-btn ma-btn--primary" (click)="linkOption(group)" [disabled]="saving">
-                        Enlazar
-                      </button>
-                    </div>
-                  </div>
+                    <div class="ma-node__rail" aria-hidden="true"></div>
+                    <div class="ma-node__body">
+                      <div class="ma-row">
+                        <button type="button" class="ma-drag-handle" cdkDragHandle title="Arrastrar grupo" [disabled]="saving">
+                          ⋮⋮
+                        </button>
+                        <button type="button" class="ma-toggle" (click)="toggleGroup(group.id)">
+                          {{ isGroupOpen(group.id) ? '▾' : '▸' }}
+                        </button>
+                        <span class="ma-badge ma-badge--group">grupo</span>
+                        <input class="ma-input" [(ngModel)]="group.name" (keyup.enter)="saveGroupName(group)" />
+                        <button type="button" class="ma-mini" (click)="saveGroupName(group)" [disabled]="saving">Guardar</button>
+                        <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || saving">↑</button>
+                        <button
+                          type="button"
+                          class="ma-mini"
+                          (click)="moveGroup(fam, gi, 1)"
+                          [disabled]="gi === fam.groups.length - 1 || saving"
+                        >
+                          ↓
+                        </button>
+                        <code class="ma-code">{{ group.code }}</code>
+                        <span class="ma-count">{{ group.options.length }} hoja(s)</span>
+                      </div>
+                      <p class="ma-path">{{ fam.name }} › {{ group.name }}</p>
 
-                  <ul class="ma-options">
-                    @for (opt of group.options; track opt.id; let oi = $index) {
-                      <li>
-                        <div class="ma-row ma-row--opt">
-                          <span class="ma-badge ma-badge--opt">opción</span>
-                          <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
-                          <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">Guardar</button>
-                          <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">↑</button>
-                          <button type="button" class="ma-mini" (click)="moveOption(group, oi, 1)" [disabled]="oi === group.options.length - 1 || saving">↓</button>
-                          <button type="button" class="ma-mini" (click)="openRoles(opt)" [disabled]="saving">Roles</button>
-                          <button type="button" class="ma-mini ma-mini--danger" (click)="unlinkOption(group, opt)" [disabled]="saving">Quitar</button>
-                          <span class="ma-meta"
-                            >{{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }} ·
-                            {{ (opt.roleIds || []).length }} rol(es)</span
-                          >
-                        </div>
-
-                        @if (rolesForOptionId === opt.id) {
-                          <div class="ma-roles">
+                      @if (isGroupOpen(group.id)) {
+                        <div class="ma-children">
+                          <div class="ma-link-box">
+                            <h3>Injertar hoja (opción del catálogo)</h3>
                             <div class="ma-form-row">
-                              <input [(ngModel)]="roleFilter" placeholder="filtrar roles…" />
-                              <button type="button" class="ma-btn ma-btn--primary" (click)="saveRoles(opt)" [disabled]="saving">
-                                Guardar roles ({{ draftRoleIds.length }})
+                              <input [(ngModel)]="linkForm.itemQuery" placeholder="buscar título / id / legacy…" />
+                              <select [(ngModel)]="linkForm.menuItemId">
+                                <option [ngValue]="null">— elegir opción —</option>
+                                @for (it of filteredItems(); track it.id) {
+                                  <option [ngValue]="it.id">
+                                    {{ it.title }} (id {{ it.id }}{{ it.legacyMenuId ? ', legacy ' + it.legacyMenuId : '' }})
+                                  </option>
+                                }
+                              </select>
+                            </div>
+                            <div class="ma-form-row">
+                              <select [(ngModel)]="linkForm.moduleId">
+                                <option [ngValue]="null">módulo (opcional)</option>
+                                @for (m of modules; track m.id) {
+                                  <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
+                                }
+                              </select>
+                              <input [(ngModel)]="linkForm.path" placeholder="path (ej. gestionRoles)" />
+                              <button type="button" class="ma-btn ma-btn--primary" (click)="linkOption(group)" [disabled]="saving">
+                                Enlazar
                               </button>
                             </div>
-                            <div class="ma-role-list">
-                              @for (r of filteredRoles(); track r.id) {
-                                <label class="ma-role-chip" [class.is-on]="draftRoleIds.includes(r.id)">
-                                  <input
-                                    type="checkbox"
-                                    [checked]="draftRoleIds.includes(r.id)"
-                                    (change)="toggleDraftRole(r.id)"
-                                  />
-                                  <span>{{ r.nombreRole }}</span>
-                                </label>
-                              }
-                            </div>
                           </div>
-                        }
-                      </li>
-                    } @empty {
-                      <li class="ma-note">Sin opciones en este grupo.</li>
-                    }
-                  </ul>
+
+                          <ul
+                            class="ma-leaves"
+                            cdkDropList
+                            [id]="optionListId(group.id)"
+                            [cdkDropListData]="group.options"
+                            [cdkDropListConnectedTo]="optionDropListIds()"
+                            [cdkDropListDisabled]="saving"
+                            (cdkDropListDropped)="dropOption($event, group)"
+                          >
+                            @for (opt of group.options; track opt.id; let oi = $index; let olast = $last) {
+                              <li
+                                class="ma-node ma-node--leaf"
+                                cdkDrag
+                                [cdkDragDisabled]="saving"
+                                [class.is-last]="olast"
+                                [class.is-roles]="rolesForOptionId === opt.id"
+                              >
+                                <div class="ma-drag-preview" *cdkDragPreview>
+                                  <span class="ma-badge ma-badge--opt">opción</span> {{ opt.title }}
+                                </div>
+                                <div class="ma-node__rail" aria-hidden="true"></div>
+                                <div class="ma-node__body">
+                                  <div class="ma-row ma-row--opt">
+                                    <button
+                                      type="button"
+                                      class="ma-drag-handle"
+                                      cdkDragHandle
+                                      title="Arrastrar a otra rama o reordenar"
+                                      [disabled]="saving"
+                                    >
+                                      ⋮⋮
+                                    </button>
+                                    <span class="ma-badge ma-badge--opt">opción</span>
+                                    <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
+                                    <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">
+                                      Guardar
+                                    </button>
+                                    <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">
+                                      ↑
+                                    </button>
+                                    <button
+                                      type="button"
+                                      class="ma-mini"
+                                      (click)="moveOption(group, oi, 1)"
+                                      [disabled]="oi === group.options.length - 1 || saving"
+                                    >
+                                      ↓
+                                    </button>
+                                    <button type="button" class="ma-mini" (click)="openRoles(opt)" [disabled]="saving">Roles</button>
+                                    <button
+                                      type="button"
+                                      class="ma-mini ma-mini--danger"
+                                      (click)="unlinkOption(group, opt)"
+                                      [disabled]="saving"
+                                    >
+                                      Quitar
+                                    </button>
+                                  </div>
+                                  <p class="ma-path">
+                                    {{ fam.name }} › {{ group.name }} › {{ opt.title }}
+                                    <span class="ma-meta-inline"
+                                      >· {{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }} ·
+                                      {{ (opt.roleIds || []).length }} rol(es)</span
+                                    >
+                                  </p>
+
+                                  <div class="ma-reparent">
+                                    <label>Mover a otra rama</label>
+                                    <select
+                                      [ngModel]="moveDraft[opt.id] ?? null"
+                                      (ngModelChange)="setMoveDraft(opt.id, $event)"
+                                    >
+                                      <option [ngValue]="null">— elegir grupo destino —</option>
+                                      @for (t of otherGroupTargets(group.id); track t.groupId) {
+                                        <option [ngValue]="t.groupId">{{ t.familyName }} › {{ t.groupName }}</option>
+                                      }
+                                    </select>
+                                    <button
+                                      type="button"
+                                      class="ma-mini"
+                                      (click)="reparentOption(group, opt)"
+                                      [disabled]="saving || !moveDraft[opt.id]"
+                                    >
+                                      Mover
+                                    </button>
+                                  </div>
+
+                                  @if (rolesForOptionId === opt.id) {
+                                    <div class="ma-roles">
+                                      <div class="ma-form-row">
+                                        <input [(ngModel)]="roleFilter" placeholder="filtrar roles…" />
+                                        <button
+                                          type="button"
+                                          class="ma-btn ma-btn--primary"
+                                          (click)="saveRoles(opt)"
+                                          [disabled]="saving"
+                                        >
+                                          Guardar roles ({{ draftRoleIds.length }})
+                                        </button>
+                                      </div>
+                                      <div class="ma-role-list">
+                                        @for (r of filteredRoles(); track r.id) {
+                                          <label class="ma-role-chip" [class.is-on]="draftRoleIds.includes(r.id)">
+                                            <input
+                                              type="checkbox"
+                                              [checked]="draftRoleIds.includes(r.id)"
+                                              (change)="toggleDraftRole(r.id)"
+                                            />
+                                            <span>{{ r.nombreRole }}</span>
+                                          </label>
+                                        }
+                                      </div>
+                                    </div>
+                                  }
+                                </div>
+                              </li>
+                            } @empty {
+                              <li class="ma-note ma-note--pad ma-drop-empty">Soltá aquí una opción de otra rama</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                } @empty {
+                  <p class="ma-note ma-note--pad">Sin grupos. Creá una rama arriba.</p>
                 }
               </div>
-            } @empty {
-              <p class="ma-note">Sin grupos. Creá uno arriba.</p>
-            }
-          </div>
-        }
+            </div>
+          }
+        </div>
       </article>
     } @empty {
       @if (!loading) {

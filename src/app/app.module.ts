@@ -21,6 +21,7 @@ import { MenuAdminPage } from './pages/menu-admin/menu-admin.page';
 import { environment } from 'src/environments/environment';
 import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
 import { MatIconModule } from '@angular/material/icon';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { KeycloakSessionService } from './services/keycloak-session.service';
 
 function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> {
@@ -50,6 +51,7 @@ function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> 
         MatSelectModule,
         MatButtonModule,
         MatIconModule,
+        DragDropModule,
         KeycloakAngularModule
       ],       providers: [
         { provide: 'ENV', useValue: environment },

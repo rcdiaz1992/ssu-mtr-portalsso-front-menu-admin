@@ -691,7 +691,16 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openNode(node: SsoMenuNode): void {
-    let href = this.sso.resolveMenuUrl(node.url);
+    const rawUrl = String(node.url || '').trim();
+    // Rutas nativas del portal (menu_target.open_mode = PORTAL_ROUTE)
+    if (/^portal:\/\//i.test(rawUrl)) {
+      const route = '/' + rawUrl.replace(/^portal:\/\//i, '').replace(/^\/+/, '');
+      this.navOpen = false;
+      this.closeV2Panels();
+      this.router.navigateByUrl(route);
+      return;
+    }
+    let href = this.sso.resolveMenuUrl(rawUrl);
     if (!href) {
       if (node.opciones.length) {
         this.enterSection(node);
