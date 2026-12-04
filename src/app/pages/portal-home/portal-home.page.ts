@@ -7,8 +7,10 @@ import { switchMap } from 'rxjs/operators';
 import { MENU_CONFIG } from '../../config/menu';
 import {
   buildMenuV2View,
+  mapPortalMenuV2FromApi,
   menuCubeColor,
   menuV2IconClass,
+  retintMenuV2Families,
   MenuEdition,
   MenuV2Catalog,
   MenuV2Family,
@@ -76,6 +78,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   /** Si false, se ocultan los botones V1/V2 (ver menu.config.ts). */
   readonly showMenuEditionToggle = MENU_CONFIG.showEditionToggle;
   private menuV2Catalog: MenuV2Catalog | null = null;
+  /** Familias V2 desde API DB (useDbMenuV2); null = usar catálogo JSON. */
+  private menuV2FromDb: MenuV2Family[] | null = null;
   menuV2Families: MenuV2Family[] = [];
   /** Familia expandida en home (acordeón). */
   v2OpenFamilyId: string | null = null;
@@ -269,6 +273,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
         this.dependencia = session.dependencia || this.perfil;
         this.menus = session.menus;
         this.rebuildMenuV2();
+        this.loadMenuV2FromDb(token);
         this.initials = this.makeInitials(this.nombre || this.usuario || 'SU');
         if (session.tipo) sessionStorage.setItem('suma.tipoUser', session.tipo);
         if (session.usuario) sessionStorage.setItem('suma.usuario', session.usuario);
@@ -347,6 +352,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     ev?.stopPropagation();
     this.accentPanelOpen = false;
     this.themeSvc.toggle();
+    this.retintCubes();
     queueMicrotask(() => void this.mountEffects());
     setTimeout(() => void this.mountEffects(), 160);
   }
@@ -364,6 +370,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   setAccent(id: PortalAccent, ev?: Event): void {
     ev?.stopPropagation();
     this.themeSvc.setAccent(id);
+    this.retintCubes();
     queueMicrotask(() => void this.mountEffects());
     setTimeout(() => void this.mountEffects(), 160);
   }
@@ -613,7 +620,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   cubeColor(index: number): string {
-    return menuCubeColor(index);
+    return menuCubeColor(index, this.accentHex);
   }
 
   cubeOptionsLabel(n: number): string {
@@ -1301,10 +1308,34 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  private rebuildMenuV2(): void {
-    this.menuV2Families = buildMenuV2View(this.menus, this.menuV2Catalog, {
-      showUnmappedAsOtros: MENU_CONFIG.showUnmappedAsOtros,
+  /** Carga V2 desde tablas menu_* (API); fallback al catálogo JSON si falla. */
+  private loadMenuV2FromDb(token: string): void {
+    if (!MENU_CONFIG.useDbMenuV2 || !token) return;
+    this.sso.menuPortalV2(token).subscribe({
+      next: (res) => {
+        const families = mapPortalMenuV2FromApi({ families: res.families });
+        this.menuV2FromDb = families.length ? families : null;
+        this.rebuildMenuV2();
+      },
+      error: () => {
+        this.menuV2FromDb = null;
+        this.rebuildMenuV2();
+      },
     });
+  }
+
+  private rebuildMenuV2(): void {
+    if (MENU_CONFIG.useDbMenuV2 && this.menuV2FromDb?.length) {
+      this.menuV2Families = this.menuV2FromDb.map((f) => ({
+        ...f,
+        menus: f.menus.map((m) => ({ ...m, options: [...m.options] })),
+      }));
+    } else {
+      this.menuV2Families = buildMenuV2View(this.menus, this.menuV2Catalog, {
+        showUnmappedAsOtros: MENU_CONFIG.showUnmappedAsOtros,
+      });
+    }
+    this.retintCubes();
     if (this.v2OpenFamilyId && !this.menuV2Families.some((f) => f.id === this.v2OpenFamilyId)) {
       this.v2OpenFamilyId = null;
       this.v2OpenMenuId = null;
@@ -1315,11 +1346,11 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  /*
-  logout(): void {
-    this.session.logout('logout');
+  /** Cubos V1/V2 siguen la tonalidad del acento del tema. */
+  private retintCubes(): void {
+    if (!this.menuV2Families.length) return;
+    this.menuV2Families = retintMenuV2Families(this.menuV2Families, this.accentHex);
   }
-  */
 
   toggleNav(): void {
     this.navOpen = !this.navOpen;

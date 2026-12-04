@@ -544,6 +544,31 @@ export class SsoAuthService {
   }
 
   /**
+   * Menú V2 desde tablas sga_auth.menu_* (familia → grupo → opción).
+   * GET /rest/menu/portal/{token}?edition=v2
+   */
+  menuPortalV2(token: string): Observable<{ edition: string; token: string; families: unknown }> {
+    return this.http
+      .get<any>(`${environment.ssoApi}/menu/portal/${encodeURIComponent(token)}`, {
+        params: { edition: 'v2' },
+      })
+      .pipe(
+        map((data) => {
+          if (!data?.success || !data?.result) {
+            const msg =
+              typeof data?.result === 'string' ? data.result : 'No se pudo cargar el menú V2';
+            throw new Error(msg);
+          }
+          return {
+            edition: String(data.result.edition || 'v2'),
+            token: String(data.result.token || token),
+            families: data.result.families || [],
+          };
+        })
+      );
+  }
+
+  /**
    * El SSO deja %ip + ruta del módulo + opción + código + token + rol.
    * Igual que OCE/portal: en local hostIp vacío → mismo origen vía proxy.
    *

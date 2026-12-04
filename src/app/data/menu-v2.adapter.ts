@@ -68,6 +68,7 @@ export interface BuildMenuV2Options {
   showUnmappedAsOtros?: boolean;
 }
 
+/** Fallback si no hay acento de tema (tonos institucionales). */
 const FAMILY_COLORS = [
   '#1f6fb2',
   '#0f7a6c',
@@ -84,6 +85,66 @@ const FAMILY_COLORS = [
   '#475569',
   '#15803d',
 ];
+
+/** Pasos de matiz alrededor del acento (cubos distintos pero misma familia). */
+const HUE_STEPS = [0, 28, 56, 84, 112, 148, 188, 220, 252, 288, 318, 340];
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n = parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+  else if (max === g) h = ((b - r) / d + 2) / 6;
+  else h = ((r - g) / d + 4) / 6;
+  return [h * 360, s, l];
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hue = ((h % 360) + 360) % 360;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    const c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+    return Math.round(255 * Math.min(1, Math.max(0, c)));
+  };
+  const to = (v: number) => v.toString(16).padStart(2, '0');
+  return `#${to(f(0))}${to(f(8))}${to(f(4))}`;
+}
+
+/** Variante armónica del acento para el cubo `index` (misma tonalidad / familia). */
+function accentHarmonic(accentHex: string, index: number): string {
+  try {
+    const [r, g, b] = hexToRgb(accentHex);
+    let [h, s, l] = rgbToHsl(r, g, b);
+    // Neutro / gris: subir saturación para que los cubos se distingan.
+    if (s < 0.12) {
+      s = 0.42;
+      h = 210;
+    }
+    const step = HUE_STEPS[index % HUE_STEPS.length];
+    const hue = (h + step) % 360;
+    const sat = Math.min(0.82, Math.max(0.38, s * 0.92 + 0.08));
+    // Íconos legibles sobre cards oscuras/claras
+    const lit = Math.min(0.58, Math.max(0.36, l < 0.35 ? 0.48 : l > 0.62 ? 0.45 : l));
+    return hslToHex(hue, sat, lit);
+  } catch {
+    return FAMILY_COLORS[index % FAMILY_COLORS.length];
+  }
+}
 
 /** Lucide (bosquejo) → Tabler Icons del portal. */
 const ICON_MAP: Record<string, string> = {
@@ -130,9 +191,97 @@ function colorOf(index: number, explicit?: string): string {
   return FAMILY_COLORS[index % FAMILY_COLORS.length];
 }
 
-/** Color de acento por índice (V1 cubos / V2 familias). */
-export function menuCubeColor(index: number): string {
+/**
+ * Color de acento por índice (V1 cubos / V2 familias).
+ * Con `accentHex` (picker de tema) genera variantes de la misma tonalidad.
+ */
+export function menuCubeColor(index: number, accentHex?: string): string {
+  if (accentHex) return accentHarmonic(accentHex, index);
   return colorOf(index);
+}
+
+/** Reaplica colores de familias V2 según el acento actual del tema. */
+export function retintMenuV2Families(
+  families: MenuV2Family[],
+  accentHex: string
+): MenuV2Family[] {
+  return families.map((f, i) => {
+    const color = menuCubeColor(i, accentHex);
+    return {
+      ...f,
+      color,
+      menus: f.menus.map((m) => ({ ...m, color })),
+    };
+  });
+}
+
+/**
+ * Normaliza la respuesta de GET /rest/menu/portal/{token}?edition=v2
+ * al shape MenuV2Family que usa el portal.
+ */
+export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
+  const root = raw as { families?: unknown[] } | null;
+  if (!root || !Array.isArray(root.families)) return [];
+  return root.families
+    .map((famRaw): MenuV2Family | null => {
+      const fam = famRaw as Record<string, unknown>;
+      const id = String(fam.id || '');
+      if (!id) return null;
+      const menusRaw = Array.isArray(fam.menus) ? fam.menus : [];
+      const menus: MenuV2MenuCard[] = menusRaw
+        .map((menuRaw): MenuV2MenuCard | null => {
+          const menu = menuRaw as Record<string, unknown>;
+          const menuId = String(menu.id || '');
+          if (!menuId) return null;
+          const optionsRaw = Array.isArray(menu.options) ? menu.options : [];
+          const options: MenuV2OptionRef[] = optionsRaw
+            .map((optRaw): MenuV2OptionRef | null => {
+              const opt = optRaw as Record<string, unknown>;
+              const nodeRaw = opt.node as Record<string, unknown> | null | undefined;
+              if (!nodeRaw) return null;
+              const nodeId = Number(nodeRaw.id);
+              if (!Number.isFinite(nodeId)) return null;
+              const node: SsoMenuNode = {
+                id: nodeId,
+                orden: Number(nodeRaw.orden) || 0,
+                titulo: String(nodeRaw.titulo || opt.name || ''),
+                descripcion: String(nodeRaw.descripcion || ''),
+                url: String(nodeRaw.url || ''),
+                opciones: [],
+              };
+              return {
+                id: String(opt.id || nodeId),
+                name: String(opt.name || node.titulo),
+                orden: Number(opt.orden) || node.orden,
+                node,
+              };
+            })
+            .filter((o): o is MenuV2OptionRef => !!o)
+            .sort((a, b) => a.orden - b.orden);
+          return {
+            id: menuId,
+            name: String(menu.name || menuId),
+            familyId: String(menu.familyId || id),
+            familyName: String(menu.familyName || fam.name || ''),
+            color: String(menu.color || fam.color || '#1f6fb2'),
+            options,
+            available: options.length,
+          };
+        })
+        .filter((m): m is MenuV2MenuCard => !!m && m.available > 0);
+      const available = menus.reduce((n, m) => n + m.available, 0);
+      if (!available) return null;
+      return {
+        id,
+        name: String(fam.name || id),
+        desc: String(fam.desc || ''),
+        color: String(fam.color || '#1f6fb2'),
+        icon: String(fam.icon || ''),
+        menus,
+        available,
+      };
+    })
+    .filter((f): f is MenuV2Family => !!f);
 }
 
 export function menuV2IconClass(icon?: string): string {
