@@ -11,21 +11,19 @@ import { MenuEdition } from '../../data/menu-v2.adapter';
  */
 export const MENU_CONFIG = {
   /** Edición inicial si el usuario no eligió ninguna. */
-  defaultEdition: 'v1' as MenuEdition,
+  defaultEdition: 'v2' as MenuEdition,
 
   /** Mostrar botones V1 / V2 en el home. */
   showEditionToggle: true,
 
   /**
-   * true = V2 desde GET /rest/menu/portal/{token}?edition=v2 (tablas menu_*).
+   * true = V2 solo desde GET /rest/menu/portal/{token}?edition=v2 (sin catálogo JSON).
    * false = V2 desde catálogo JSON + match con credentialPortal (legacy).
-   * Si la API falla, se usa el catálogo JSON como fallback.
    */
   useDbMenuV2: true,
 
   /**
-   * Catálogo V2 (familias → menús → opciones).
-   * Fallback local cuando useDbMenuV2 es false o la API no responde.
+   * Catálogo V2 local. Solo se usa si useDbMenuV2 es false.
    */
   catalogUrl: 'assets/data/menu-v2-catalog.json',
 

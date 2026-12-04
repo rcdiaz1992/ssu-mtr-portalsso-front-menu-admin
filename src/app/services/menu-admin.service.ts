@@ -10,9 +10,11 @@ export interface MenuAdminOption {
   title: string;
   legacyMenuId?: number;
   path?: string;
+  moduleId?: number;
   moduleCode?: string;
   sortOrder: number;
   enabled: boolean;
+  roleIds?: number[];
 }
 
 export interface MenuAdminGroup {
@@ -42,6 +44,31 @@ export interface MenuAdminTree {
   families: MenuAdminFamily[];
 }
 
+export interface MenuAdminCatalogItem {
+  id: number;
+  title: string;
+  legacyMenuId?: number;
+  enabled?: boolean;
+}
+
+export interface MenuAdminModule {
+  id: number;
+  codigo: string;
+  url?: string;
+}
+
+export interface MenuAdminRole {
+  id: number;
+  nombreRole: string;
+  descripcion?: string;
+}
+
+export interface MenuAdminCatalog {
+  items: MenuAdminCatalogItem[];
+  modules: MenuAdminModule[];
+  roles: MenuAdminRole[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class MenuAdminService {
   constructor(private http: HttpClient) {}
@@ -60,6 +87,12 @@ export class MenuAdminService {
   getTree(token: string): Observable<MenuAdminTree> {
     return this.http.get<any>(`${this.base(token)}/tree/${encodeURIComponent(token)}`).pipe(
       map((data) => this.unwrap<MenuAdminTree>(data, 'No se pudo cargar el árbol V2'))
+    );
+  }
+
+  getCatalog(token: string): Observable<MenuAdminCatalog> {
+    return this.http.get<any>(`${this.base(token)}/catalog/${encodeURIComponent(token)}`).pipe(
+      map((data) => this.unwrap<MenuAdminCatalog>(data, 'No se pudo cargar el catálogo'))
     );
   }
 
@@ -106,5 +139,28 @@ export class MenuAdminService {
     return this.http
       .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/group`, body)
       .pipe(map((data) => { this.unwrap(data, 'No se pudo crear el grupo'); }));
+  }
+
+  linkOption(
+    token: string,
+    body: { groupId: number; menuItemId: number; sortOrder?: number; moduleId?: number; path?: string }
+  ): Observable<void> {
+    return this.http
+      .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/link-option`, body)
+      .pipe(map((data) => { this.unwrap(data, 'No se pudo enlazar la opción'); }));
+  }
+
+  unlinkOption(token: string, groupId: number, menuItemId: number): Observable<void> {
+    return this.http
+      .delete<any>(
+        `${this.base(token)}/${encodeURIComponent(token)}/group/${groupId}/item/${menuItemId}`
+      )
+      .pipe(map((data) => { this.unwrap(data, 'No se pudo quitar la opción del grupo'); }));
+  }
+
+  setOptionRoles(token: string, body: { menuItemId: number; roleIds: number[] }): Observable<void> {
+    return this.http
+      .put<any>(`${this.base(token)}/${encodeURIComponent(token)}/item-roles`, body)
+      .pipe(map((data) => { this.unwrap(data, 'No se pudieron guardar los roles'); }));
   }
 }

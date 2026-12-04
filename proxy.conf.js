@@ -19,6 +19,7 @@ const FRONT_PREFIXES = [
   // /portal: NO listar solo — choca con la ruta Angular /portal (shell nuevo).
   // Solo se proxea /portal/... (listener.html, src/, index.html legacy).
   '/sso',
+  '/rrhh', // Recursos Humanos (listener + pantallas)
   '/sgaLibs',
   '/firmaDigital',
   '/firmador',

@@ -3133,8 +3133,9 @@
           "options": [
             {
               "id": "admin:6:1",
-              "name": "Asignación de roles",
-              "orden": 1
+              "name": "Asignación de roles (SSO Admin)",
+              "orden": 1,
+              "ssoId": 132
             }
           ]
         },
@@ -3347,8 +3348,9 @@
             },
             {
               "id": "admin:13:2",
-              "name": "Asignación de Roles",
-              "orden": 2
+              "name": "Asignación de Roles (vía SSO Admin)",
+              "orden": 2,
+              "ssoId": 2282
             }
           ]
         }

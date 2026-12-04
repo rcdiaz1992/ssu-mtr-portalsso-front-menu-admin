@@ -3,7 +3,7 @@
     <div>
       <button type="button" class="ma-back" (click)="back()">← Portal</button>
       <h1>Administrar menú V2</h1>
-      <p>Cubos → grupos → opciones. El orden aquí es el del portal.</p>
+      <p>Cubos → grupos → opciones · enlazar catálogo · roles por opción.</p>
     </div>
     <div class="ma-actions">
       <button type="button" class="ma-btn" (click)="reload()" [disabled]="loading || saving">Recargar</button>
@@ -68,15 +68,72 @@
                 </div>
 
                 @if (openGroupId === group.id) {
+                  <div class="ma-link-box">
+                    <h3>Enlazar opción existente</h3>
+                    <div class="ma-form-row">
+                      <input [(ngModel)]="linkForm.itemQuery" placeholder="buscar título / id / legacy…" />
+                      <select [(ngModel)]="linkForm.menuItemId">
+                        <option [ngValue]="null">— elegir opción —</option>
+                        @for (it of filteredItems(); track it.id) {
+                          <option [ngValue]="it.id">
+                            {{ it.title }} (id {{ it.id }}{{ it.legacyMenuId ? ', legacy ' + it.legacyMenuId : '' }})
+                          </option>
+                        }
+                      </select>
+                    </div>
+                    <div class="ma-form-row">
+                      <select [(ngModel)]="linkForm.moduleId">
+                        <option [ngValue]="null">módulo (opcional)</option>
+                        @for (m of modules; track m.id) {
+                          <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
+                        }
+                      </select>
+                      <input [(ngModel)]="linkForm.path" placeholder="path (ej. gestionRoles)" />
+                      <button type="button" class="ma-btn ma-btn--primary" (click)="linkOption(group)" [disabled]="saving">
+                        Enlazar
+                      </button>
+                    </div>
+                  </div>
+
                   <ul class="ma-options">
                     @for (opt of group.options; track opt.id; let oi = $index) {
-                      <li class="ma-row ma-row--opt">
-                        <span class="ma-badge ma-badge--opt">opción</span>
-                        <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
-                        <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">Guardar</button>
-                        <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">↑</button>
-                        <button type="button" class="ma-mini" (click)="moveOption(group, oi, 1)" [disabled]="oi === group.options.length - 1 || saving">↓</button>
-                        <span class="ma-meta">{{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }}</span>
+                      <li>
+                        <div class="ma-row ma-row--opt">
+                          <span class="ma-badge ma-badge--opt">opción</span>
+                          <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
+                          <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">Guardar</button>
+                          <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">↑</button>
+                          <button type="button" class="ma-mini" (click)="moveOption(group, oi, 1)" [disabled]="oi === group.options.length - 1 || saving">↓</button>
+                          <button type="button" class="ma-mini" (click)="openRoles(opt)" [disabled]="saving">Roles</button>
+                          <button type="button" class="ma-mini ma-mini--danger" (click)="unlinkOption(group, opt)" [disabled]="saving">Quitar</button>
+                          <span class="ma-meta"
+                            >{{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }} ·
+                            {{ (opt.roleIds || []).length }} rol(es)</span
+                          >
+                        </div>
+
+                        @if (rolesForOptionId === opt.id) {
+                          <div class="ma-roles">
+                            <div class="ma-form-row">
+                              <input [(ngModel)]="roleFilter" placeholder="filtrar roles…" />
+                              <button type="button" class="ma-btn ma-btn--primary" (click)="saveRoles(opt)" [disabled]="saving">
+                                Guardar roles ({{ draftRoleIds.length }})
+                              </button>
+                            </div>
+                            <div class="ma-role-list">
+                              @for (r of filteredRoles(); track r.id) {
+                                <label class="ma-role-chip" [class.is-on]="draftRoleIds.includes(r.id)">
+                                  <input
+                                    type="checkbox"
+                                    [checked]="draftRoleIds.includes(r.id)"
+                                    (change)="toggleDraftRole(r.id)"
+                                  />
+                                  <span>{{ r.nombreRole }}</span>
+                                </label>
+                              }
+                            </div>
+                          </div>
+                        }
                       </li>
                     } @empty {
                       <li class="ma-note">Sin opciones en este grupo.</li>
