@@ -1,0 +1,99 @@
+<div class="ma-page">
+  <header class="ma-head">
+    <div>
+      <button type="button" class="ma-back" (click)="back()">← Portal</button>
+      <h1>Administrar menú V2</h1>
+      <p>Cubos → grupos → opciones. El orden aquí es el del portal.</p>
+    </div>
+    <div class="ma-actions">
+      <button type="button" class="ma-btn" (click)="reload()" [disabled]="loading || saving">Recargar</button>
+    </div>
+  </header>
+
+  @if (error) {
+    <p class="ma-alert ma-alert--err" role="alert">{{ error }}</p>
+  }
+  @if (okMsg) {
+    <p class="ma-alert ma-alert--ok">{{ okMsg }}</p>
+  }
+  @if (loading) {
+    <p class="ma-note">Cargando árbol…</p>
+  }
+
+  <section class="ma-create">
+    <h2>Nuevo cubo</h2>
+    <div class="ma-form-row">
+      <input [(ngModel)]="newFamily.code" placeholder="código (ej. demo)" />
+      <input [(ngModel)]="newFamily.name" placeholder="nombre visible" />
+      <input [(ngModel)]="newFamily.color" placeholder="#1f6fb2" />
+      <button type="button" class="ma-btn ma-btn--primary" (click)="createFamily()" [disabled]="saving">Crear cubo</button>
+    </div>
+  </section>
+
+  <div class="ma-tree">
+    @for (fam of families; track fam.id; let fi = $index) {
+      <article class="ma-family" [class.is-open]="openFamilyId === fam.id" [style.--c]="fam.color || '#1f6fb2'">
+        <div class="ma-row ma-row--family">
+          <button type="button" class="ma-toggle" (click)="toggleFamily(fam.id)">
+            {{ openFamilyId === fam.id ? '▾' : '▸' }}
+          </button>
+          <span class="ma-badge">cubo</span>
+          <input class="ma-input" [(ngModel)]="fam.name" (keyup.enter)="saveFamilyName(fam)" />
+          <button type="button" class="ma-mini" (click)="saveFamilyName(fam)" [disabled]="saving">Guardar</button>
+          <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || saving">↑</button>
+          <button type="button" class="ma-mini" (click)="moveFamily(fi, 1)" [disabled]="fi === families.length - 1 || saving">↓</button>
+          <code class="ma-code">{{ fam.code }}</code>
+        </div>
+
+        @if (openFamilyId === fam.id) {
+          <div class="ma-groups">
+            <div class="ma-form-row ma-form-row--nested">
+              <input [(ngModel)]="newGroup.code" placeholder="código grupo" />
+              <input [(ngModel)]="newGroup.name" placeholder="nombre grupo" />
+              <button type="button" class="ma-btn" (click)="createGroup(fam)" [disabled]="saving">+ Grupo</button>
+            </div>
+
+            @for (group of fam.groups; track group.id; let gi = $index) {
+              <div class="ma-group" [class.is-open]="openGroupId === group.id">
+                <div class="ma-row">
+                  <button type="button" class="ma-toggle" (click)="toggleGroup(group.id)">
+                    {{ openGroupId === group.id ? '▾' : '▸' }}
+                  </button>
+                  <span class="ma-badge ma-badge--group">grupo</span>
+                  <input class="ma-input" [(ngModel)]="group.name" (keyup.enter)="saveGroupName(group)" />
+                  <button type="button" class="ma-mini" (click)="saveGroupName(group)" [disabled]="saving">Guardar</button>
+                  <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || saving">↑</button>
+                  <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, 1)" [disabled]="gi === fam.groups.length - 1 || saving">↓</button>
+                  <code class="ma-code">{{ group.code }}</code>
+                </div>
+
+                @if (openGroupId === group.id) {
+                  <ul class="ma-options">
+                    @for (opt of group.options; track opt.id; let oi = $index) {
+                      <li class="ma-row ma-row--opt">
+                        <span class="ma-badge ma-badge--opt">opción</span>
+                        <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
+                        <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">Guardar</button>
+                        <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">↑</button>
+                        <button type="button" class="ma-mini" (click)="moveOption(group, oi, 1)" [disabled]="oi === group.options.length - 1 || saving">↓</button>
+                        <span class="ma-meta">{{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }}</span>
+                      </li>
+                    } @empty {
+                      <li class="ma-note">Sin opciones en este grupo.</li>
+                    }
+                  </ul>
+                }
+              </div>
+            } @empty {
+              <p class="ma-note">Sin grupos. Creá uno arriba.</p>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!loading) {
+        <p class="ma-note">No hay familias V2.</p>
+      }
+    }
+  </div>
+</div>
