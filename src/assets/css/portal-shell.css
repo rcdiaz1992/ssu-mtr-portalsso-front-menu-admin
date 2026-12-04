@@ -140,9 +140,9 @@
   height: 2.35rem;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--ux-line);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   background: var(--ux-panel);
-  color: var(--ux-accent);
+  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -150,7 +150,7 @@
   font: inherit;
   font-size: 1rem;
   line-height: 0;
-  box-shadow: 0 0 0 1px var(--ux-glow);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -1226,9 +1226,14 @@ html[data-portal-theme="claro"] .fav-slot.is-filled:hover {
 }
 
 html[data-portal-theme="claro"] .fav-slot-icon {
-  background: rgba(31, 122, 212, 0.1);
-  border-color: rgba(19, 87, 166, 0.22);
-  color: #1357a6;
+  background: var(--theme-accent, #1357a6);
+  border-color: color-mix(in srgb, var(--theme-accent, #1357a6) 55%, #0b2748);
+  color: #fff;
+}
+
+html[data-portal-theme="claro"] .fav-slot-icon i {
+  color: #fff;
+  filter: none;
 }
 
 html[data-portal-theme="claro"] .fav-slot .fav-btn,
@@ -1280,13 +1285,13 @@ html[data-portal-theme="claro"] .cube.is-open {
 
 html[data-portal-theme="claro"] .cube--v2style {
   background: #fff;
-  border-color: rgba(19, 87, 166, 0.16);
+  border-color: color-mix(in srgb, var(--c) 22%, rgba(11, 39, 72, 0.1));
   color: #0b2748;
   box-shadow: 0 1px 2px rgba(20, 32, 43, 0.06);
 }
 
 html[data-portal-theme="claro"] .cube--v2style .cube-body {
-  border-block-color: rgba(19, 87, 166, 0.12);
+  border-block-color: color-mix(in srgb, var(--c) 18%, rgba(11, 39, 72, 0.08));
 }
 
 html[data-portal-theme="claro"] .cube--v2style .cube-body small,
@@ -1295,21 +1300,28 @@ html[data-portal-theme="claro"] .cube--v2style .cube-meta {
 }
 
 html[data-portal-theme="claro"] .cube--v2style .cube-icon {
+  color: #fff;
   box-shadow:
     0 0 0 4px #fff,
     0 0 0 7px color-mix(in srgb, var(--c) 35%, #d9dfe5),
     0 0 16px color-mix(in srgb, var(--c) 35%, transparent);
 }
 
+html[data-portal-theme="claro"] .cube--v2style .cube-icon i,
+html[data-portal-theme="claro"] .cube-icon i {
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
 html[data-portal-theme="claro"] .cube--v2style .cube-chevron {
   background: #f3f8fc;
-  border-color: rgba(19, 87, 166, 0.16);
+  border-color: color-mix(in srgb, var(--c) 20%, rgba(11, 39, 72, 0.1));
   color: #5b6b7f;
 }
 
 html[data-portal-theme="claro"] .cube--v2style .cube-mini {
   background: #f6f8fa;
-  border-top-color: rgba(19, 87, 166, 0.12);
+  border-top-color: color-mix(in srgb, var(--c) 16%, rgba(11, 39, 72, 0.08));
 }
 
 html[data-portal-theme="claro"] .cube:not(.has-options) .cube-hit:hover {
@@ -1587,9 +1599,9 @@ html[data-portal-theme='claro'] .fav-drag-ghost {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  border: 1px solid var(--cube-line);
-  background: rgba(201, 162, 39, 0.14);
-  color: var(--cube-accent);
+  border: 1px solid color-mix(in srgb, var(--theme-accent, var(--cube-accent)) 55%, transparent);
+  background: var(--theme-accent, var(--cube-accent));
+  color: #fff;
   font-weight: 700;
   font-size: 0.68rem;
 }
@@ -1732,13 +1744,16 @@ html[data-portal-theme="claro"] .home-access-title {
 
 /* V1 con look V2 (misma tarjeta, misma estructura de menú SSO) */
 .cube--v2style {
-  --c: #1f6fb2;
+  --c: var(--theme-accent, #1f6fb2);
   isolation: isolate;
   min-height: 120px;
   border-radius: 14px;
-  border: 1px solid rgba(212, 175, 55, 0.24);
-  background: linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%);
-  color: #f3f7ff;
+  border: 1px solid color-mix(in srgb, var(--c) 28%, var(--theme-line, rgba(212, 175, 55, 0.24)));
+  background: var(
+    --theme-card,
+    linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%)
+  );
+  color: var(--theme-ink, #f3f7ff);
   box-shadow: none;
 }
 
@@ -2023,8 +2038,8 @@ html[data-portal-theme="claro"] .cube--v2style .cube-icon--sm {
 .fav-slot-icon i {
   font-size: 1.15rem;
   line-height: 1;
-  color: var(--cube-accent);
-  filter: drop-shadow(0 0 6px var(--cube-glow));
+  color: #fff;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
 }
 
 .brand-mark--icon {

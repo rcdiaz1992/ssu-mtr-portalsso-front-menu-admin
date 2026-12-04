@@ -417,11 +417,11 @@ export class PublicHubPage implements OnInit, AfterViewInit, OnDestroy {
     return menuIconClass(item.titulo, item.descripcion);
   }
 
-  /** Mismo acento de color que los cubos del portal. */
+  /** Mismo acento de color que los cubos del portal (sigue el picker de tema). */
   cubeColor(idOrIndex: string | number): string {
-    if (typeof idOrIndex === 'number') return menuCubeColor(idOrIndex);
+    if (typeof idOrIndex === 'number') return menuCubeColor(idOrIndex, this.accentHex);
     const idx = this.menus.findIndex((m) => m.id === idOrIndex);
-    return menuCubeColor(idx >= 0 ? idx : 0);
+    return menuCubeColor(idx >= 0 ? idx : 0, this.accentHex);
   }
 
   cubeOptionsLabel(n: number): string {
