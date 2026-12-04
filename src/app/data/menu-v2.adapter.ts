@@ -215,29 +215,64 @@ export function retintMenuV2Families(
   });
 }
 
+/** Payload crudo de GET /rest/menu/portal/{token}?edition=v2. */
+interface PortalMenuV2ApiNode {
+  id?: number | string;
+  orden?: number | string;
+  titulo?: string;
+  descripcion?: string;
+  url?: string;
+}
+
+interface PortalMenuV2ApiOption {
+  id?: string | number;
+  name?: string;
+  orden?: number | string;
+  node?: PortalMenuV2ApiNode | null;
+}
+
+interface PortalMenuV2ApiMenu {
+  id?: string;
+  name?: string;
+  familyId?: string;
+  familyName?: string;
+  color?: string;
+  options?: PortalMenuV2ApiOption[];
+}
+
+interface PortalMenuV2ApiFamily {
+  id?: string;
+  name?: string;
+  desc?: string;
+  color?: string;
+  icon?: string;
+  menus?: PortalMenuV2ApiMenu[];
+}
+
+interface PortalMenuV2ApiResponse {
+  families?: PortalMenuV2ApiFamily[];
+}
+
 /**
  * Normaliza la respuesta de GET /rest/menu/portal/{token}?edition=v2
  * al shape MenuV2Family que usa el portal.
  */
 export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
-  const root = raw as { families?: unknown[] } | null;
+  const root = raw as PortalMenuV2ApiResponse | null;
   if (!root || !Array.isArray(root.families)) return [];
   return root.families
-    .map((famRaw): MenuV2Family | null => {
-      const fam = famRaw as Record<string, unknown>;
+    .map((fam): MenuV2Family | null => {
       const id = String(fam.id || '');
       if (!id) return null;
       const menusRaw = Array.isArray(fam.menus) ? fam.menus : [];
       const menus: MenuV2MenuCard[] = menusRaw
-        .map((menuRaw): MenuV2MenuCard | null => {
-          const menu = menuRaw as Record<string, unknown>;
+        .map((menu): MenuV2MenuCard | null => {
           const menuId = String(menu.id || '');
           if (!menuId) return null;
           const optionsRaw = Array.isArray(menu.options) ? menu.options : [];
           const options: MenuV2OptionRef[] = optionsRaw
-            .map((optRaw): MenuV2OptionRef | null => {
-              const opt = optRaw as Record<string, unknown>;
-              const nodeRaw = opt.node as Record<string, unknown> | null | undefined;
+            .map((opt): MenuV2OptionRef | null => {
+              const nodeRaw = opt.node;
               if (!nodeRaw) return null;
               const nodeId = Number(nodeRaw.id);
               if (!Number.isFinite(nodeId)) return null;
