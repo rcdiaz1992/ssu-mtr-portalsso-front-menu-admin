@@ -35,6 +35,12 @@
     "changeOrigin": true,
     "logLevel": "info"
   },
+  "/rrhh": {
+    "target": "https://suma-dev.aduana.gob.bo",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "info"
+  },
   "/portal": {
     "target": "https://suma-dev.aduana.gob.bo",
     "secure": false,

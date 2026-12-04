@@ -47,3 +47,4 @@ package-lock.json
 # Maven (docs/canje-keycloak/referencia-java)
 docs/**/target/
 .env
+.archify/

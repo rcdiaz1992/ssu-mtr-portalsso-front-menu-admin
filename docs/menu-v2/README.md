@@ -1,0 +1,34 @@
+# Menú portal V2 — scripts a ejecutar en BD
+
+Solo **SQL operativo** para `bds01` / esquema `sga_auth`.  
+No mezclar estos fixes en el seed del repo SSO: el WAR y el portal consumen lo que haya en BD.
+
+Conexión típica (dev):
+
+```bash
+psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
+```
+
+| Script | Para qué |
+|--------|----------|
+| `01_fix_asignacion_roles.sql` | Separar opciones SSO Admin vs RRHH y retarget de `asignaRol` → `gestionRoles` |
+| `02_ejemplos_crud_cubo.sql` | Ejemplos: alta de cubo / rename (referencia; no correr a ciegas) |
+| `03_gestor_contenido_cubos.sql` | Opción de cubo **Gestor de contenido…** (`PORTAL_ROUTE` → `/portal/menu-admin`) |
+
+Gestor (WAR con API admin + FE): ruta `/portal/menu-admin`, también como opción de cubo tras correr `03_…sql`.
+Soporta drag-and-drop de cubos/grupos/opciones con persistencia en BD.
+
+### API admin (mutaciones en **POST** — CORS de b-sso bloquea PUT/DELETE)
+| Método | Ruta | Uso |
+|--------|------|-----|
+| GET | `/rest/menu/admin/tree/{token}` | árbol V2 |
+| GET | `/rest/menu/admin/catalog/{token}` | items OPTION, módulos, roles |
+| POST | `/rest/menu/admin/{token}/family` | crear cubo |
+| POST | `/rest/menu/admin/{token}/family/{id}` | renombrar cubo |
+| POST | `/rest/menu/admin/{token}/group` | crear grupo |
+| POST | `/rest/menu/admin/{token}/group/{id}` | renombrar grupo |
+| POST | `/rest/menu/admin/{token}/item/{id}` | renombrar opción |
+| POST | `/rest/menu/admin/{token}/reorder` | reordenar |
+| POST | `/rest/menu/admin/{token}/link-option` | enlazar opción |
+| POST | `/rest/menu/admin/{token}/unlink-option` | quitar del grupo `{ groupId, menuItemId }` |
+| POST | `/rest/menu/admin/{token}/item-roles` | `{ menuItemId, roleIds: [] }` |

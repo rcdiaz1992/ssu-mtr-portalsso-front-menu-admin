@@ -19,6 +19,7 @@ const FRONT_PREFIXES = [
   // /portal: NO listar solo — choca con la ruta Angular /portal (shell nuevo).
   // Solo se proxea /portal/... (listener.html, src/, index.html legacy).
   '/sso',
+  '/rrhh', // Recursos Humanos (listener + pantallas)
   '/sgaLibs',
   '/firmaDigital',
   '/firmador',
@@ -34,6 +35,22 @@ function isAngularShellPath(pathname) {
   if (!pathname) return false;
   if (pathname === '/' || pathname === '/index.html') return true;
   if (pathname === '/portal' || pathname === '/portal/') return true;
+  // /portal/menu-admin (y otras rutas SPA bajo /portal/*) NO son el portal legacy.
+  // Solo se proxea assets/html legacy (listener, index, src/, …).
+  if (pathname.startsWith('/portal/')) {
+    const leaf = pathname.slice('/portal/'.length);
+    const isLegacyAsset =
+      leaf.startsWith('src/') ||
+      leaf.startsWith('assets/') ||
+      leaf.startsWith('css/') ||
+      leaf.startsWith('js/') ||
+      leaf.startsWith('img/') ||
+      leaf.startsWith('fonts/') ||
+      leaf.startsWith('partials/') ||
+      /^(listener|index|login)(\.html)?([/?#]|$)/i.test(leaf) ||
+      /\.(js|css|map|png|jpe?g|gif|svg|ico|woff2?|ttf|eot)([?#]|$)/i.test(leaf);
+    if (!isLegacyAsset) return true;
+  }
   if (pathname === '/login' || pathname.startsWith('/login/')) return true;
   if (pathname === '/hub' || pathname.startsWith('/hub/')) return true;
   if (pathname.startsWith('/no-habituales')) return true;

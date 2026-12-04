@@ -204,13 +204,20 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       this.sideCollapsed = false;
     }
     try {
-      const stored = localStorage.getItem(MENU_EDITION_KEY);
-      this.menuEdition =
-        stored === 'v2' || stored === 'v1' ? stored : MENU_CONFIG.defaultEdition;
+      // Con useDbMenuV2 forzar V2 para validar el backend (ignora preferencia local).
+      if (MENU_CONFIG.useDbMenuV2) {
+        this.menuEdition = 'v2';
+      } else {
+        const stored = localStorage.getItem(MENU_EDITION_KEY);
+        this.menuEdition =
+          stored === 'v2' || stored === 'v1' ? stored : MENU_CONFIG.defaultEdition;
+      }
     } catch {
       this.menuEdition = MENU_CONFIG.defaultEdition;
     }
-    this.loadMenuV2Catalog();
+    if (!MENU_CONFIG.useDbMenuV2) {
+      this.loadMenuV2Catalog();
+    }
 
     const token = this.session.token;
     this.usuario = this.session.usuario;
@@ -684,7 +691,16 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openNode(node: SsoMenuNode): void {
-    let href = this.sso.resolveMenuUrl(node.url);
+    const rawUrl = String(node.url || '').trim();
+    // Rutas nativas del portal (menu_target.open_mode = PORTAL_ROUTE)
+    if (/^portal:\/\//i.test(rawUrl)) {
+      const route = '/' + rawUrl.replace(/^portal:\/\//i, '').replace(/^\/+/, '');
+      this.navOpen = false;
+      this.closeV2Panels();
+      this.router.navigateByUrl(route);
+      return;
+    }
+    let href = this.sso.resolveMenuUrl(rawUrl);
     if (!href) {
       if (node.opciones.length) {
         this.enterSection(node);
@@ -1308,17 +1324,27 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** Carga V2 desde tablas menu_* (API); fallback al catálogo JSON si falla. */
+  /** Carga V2 desde tablas menu_* (API); mantiene fallback estable del home si falla. */
   private loadMenuV2FromDb(token: string): void {
     if (!MENU_CONFIG.useDbMenuV2 || !token) return;
     this.sso.menuPortalV2(token).subscribe({
       next: (res) => {
         const families = mapPortalMenuV2FromApi({ families: res.families });
+        if (!families.length) {
+          this.error =
+            'Menú V2 vacío desde b-sso (/rest/menu/portal). Revisá roles/tablas menu_* o el WAR publicado.';
+        } else if (this.error?.includes('/rest/menu/portal') || this.error?.includes('Menú V2')) {
+          this.error = '';
+        }
         this.menuV2FromDb = families.length ? families : null;
         this.rebuildMenuV2();
       },
-      error: () => {
+      error: (err) => {
         this.menuV2FromDb = null;
+        const msg = String(err?.message || err?.error?.result || err || '');
+        this.error =
+          msg ||
+          'No se pudo cargar el menú V2 desde b-sso (/rest/menu/portal). El backend no respondió o no está publicado.';
         this.rebuildMenuV2();
       },
     });

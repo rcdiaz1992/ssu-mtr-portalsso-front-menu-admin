@@ -12,6 +12,8 @@ export interface MenuV2OptionRef {
 
 export interface MenuV2MenuCard {
   id: string;
+  /** PK sga_auth.menu_group (admin/reorder). */
+  dbId?: number;
   name: string;
   familyId: string;
   familyName: string;
@@ -23,6 +25,8 @@ export interface MenuV2MenuCard {
 
 export interface MenuV2Family {
   id: string;
+  /** PK sga_auth.menu_family (admin/reorder). */
+  dbId?: number;
   name: string;
   desc: string;
   color: string;
@@ -233,6 +237,7 @@ interface PortalMenuV2ApiOption {
 
 interface PortalMenuV2ApiMenu {
   id?: string;
+  dbId?: number | string;
   name?: string;
   familyId?: string;
   familyName?: string;
@@ -242,6 +247,7 @@ interface PortalMenuV2ApiMenu {
 
 interface PortalMenuV2ApiFamily {
   id?: string;
+  dbId?: number | string;
   name?: string;
   desc?: string;
   color?: string;
@@ -293,8 +299,10 @@ export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
             })
             .filter((o): o is MenuV2OptionRef => !!o)
             .sort((a, b) => a.orden - b.orden);
+          const menuDbId = Number(menu.dbId);
           return {
             id: menuId,
+            dbId: Number.isFinite(menuDbId) ? menuDbId : undefined,
             name: String(menu.name || menuId),
             familyId: String(menu.familyId || id),
             familyName: String(menu.familyName || fam.name || ''),
@@ -306,8 +314,10 @@ export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
         .filter((m): m is MenuV2MenuCard => !!m && m.available > 0);
       const available = menus.reduce((n, m) => n + m.available, 0);
       if (!available) return null;
+      const famDbId = Number(fam.dbId);
       return {
         id,
+        dbId: Number.isFinite(famDbId) ? famDbId : undefined,
         name: String(fam.name || id),
         desc: String(fam.desc || ''),
         color: String(fam.color || '#1f6fb2'),

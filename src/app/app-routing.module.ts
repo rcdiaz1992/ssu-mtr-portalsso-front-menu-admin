@@ -5,6 +5,7 @@ import { PublicHubPage } from './pages/public-hub/public-hub.page';
 import { NhHubPage } from './pages/nh-hub/nh-hub.page';
 import { NhOpsPage } from './pages/nh-ops/nh-ops.page';
 import { NhRegistroPage } from './pages/nh-registro/nh-registro.page';
+import { MenuAdminPage } from './pages/menu-admin/menu-admin.page';
 import { SumaAuthGuard } from './guards/suma-auth.guard';
 
 const routes: Routes = [
@@ -15,6 +16,11 @@ const routes: Routes = [
   },
   /** indexOce público: 4 cubos (registro / ops NH / consultas / utilitarios). */
   //{ path: 'hub', component: PublicHubPage },
+  {
+    path: 'portal/menu-admin',
+    component: MenuAdminPage,
+    canActivate: [SumaAuthGuard],
+  },
   {
     path: 'portal',
     component: PortalHomePage,
