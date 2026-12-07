@@ -1,0 +1,123 @@
+classDiagram
+  direction LR
+
+  class menu_family {
+    <<entity / cubo>>
+    +Long id
+    +String code
+    +String name
+    +String icon
+    +String color
+    +Integer sort_order
+    +Boolean enabled
+    --
+    ejemplo: demo_ingreso
+    name: Importacion
+  }
+
+  class menu_group {
+    <<entity / submenú>>
+    +Long id
+    +Long family_id
+    +String code
+    +String name
+    +Integer sort_order
+    --
+    ejemplo: demo_ingreso-m0
+    name: Principal
+  }
+
+  class menu_group_item {
+    <<association>>
+    +Long id
+    +Long group_id
+    +Long menu_item_id
+    +Integer sort_order
+    --
+    ejemplo: sort_order=10
+  }
+
+  class menu_item {
+    <<entity / opción>>
+    +Long id
+    +String code
+    +String title
+    +String item_type
+    +Long legacy_menu_id
+    +Boolean enabled
+    --
+    ejemplo: Gestión de roles
+    legacy_menu_id: 132
+  }
+
+  class menu_target {
+    <<entity / destino>>
+    +Long id
+    +Long menu_item_id
+    +Long module_id
+    +String open_mode
+    +String path
+    +String portal_route
+    --
+    LEGACY_SSO: gestionRoles
+    PORTAL_ROUTE: /portal/menu-admin
+  }
+
+  class modulos {
+    <<entity>>
+    +Long id
+    +String codigo
+    +String url
+    --
+    ejemplo: sso_admin
+  }
+
+  class menus {
+    <<legacy V1>>
+    +Long id
+    +String titulo
+    --
+    ejemplo: id=132
+  }
+
+  class roles {
+    <<entity / perfil>>
+    +Long id
+    +String nombre_role
+    +Boolean disabled
+    --
+    ejemplo: OCE_SOPORTE
+  }
+
+  class usuarios {
+    <<entity / persona>>
+    +Long id
+    +String usuario
+    --
+    ejemplo: USUARIO_DE_PRUEBA
+  }
+
+  class usuario_role {
+    <<association>>
+    +Long usuario_id
+    +Long role_id
+  }
+
+  class role_menu_item {
+    <<association / permiso>>
+    +Long id
+    +Long role_id
+    +Long menu_item_id
+  }
+
+  menu_family "1" --> "*" menu_group : family_id
+  menu_group "1" --> "*" menu_group_item : group_id
+  menu_item "1" --> "*" menu_group_item : menu_item_id
+  menu_item "1" --> "0..1" menu_target : menu_item_id
+  modulos "1" --> "*" menu_target : module_id
+  menus "1" --> "0..1" menu_item : legacy_menu_id
+
+  usuarios "1" --> "*" usuario_role : usuario_id
+  roles "1" --> "*" usuario_role : role_id
+  roles "1" --> "*" role_menu_item : role_id
+  menu_item "1" --> "*" role_menu_item : menu_item_id

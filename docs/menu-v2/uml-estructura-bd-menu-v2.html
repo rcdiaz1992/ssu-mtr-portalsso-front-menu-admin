@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UML · Estructura BD menú portal V1/V2</title>
+  <style>
+    :root {
+      --bg: #0b1220; --panel: #0f172a; --line: #334155; --text: #e2e8f0;
+      --muted: #94a3b8; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+      --tab-h: 48px; --head-h: 78px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 420px at 0% 0%, #1e3a5f 0%, transparent 55%),
+        var(--bg);
+    }
+    header {
+      height: var(--head-h);
+      padding: 12px 18px 8px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(2, 6, 23, .88);
+    }
+    .kicker {
+      color: var(--accent); font-size: .72rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase; margin: 0 0 4px;
+    }
+    h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    .lead { margin: 4px 0 0; color: var(--muted); font-size: .92rem; }
+    .tabs {
+      height: var(--tab-h); display: flex; overflow-x: auto;
+      border-bottom: 1px solid var(--line); background: #020617;
+    }
+    .tabs button {
+      flex: 0 0 auto; border: 0; border-right: 1px solid var(--line);
+      background: #0f172a; color: var(--muted); padding: 0 16px;
+      font-size: .9rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .tabs button:hover { color: #fff; background: #1e293b; }
+    .tabs button.active { color: #04111f; background: var(--accent); }
+    .panel {
+      display: none; height: calc(100% - var(--head-h) - var(--tab-h));
+      flex-direction: column; padding: 10px 14px 12px;
+    }
+    .panel.active { display: flex; }
+    .meta {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      align-items: baseline; margin-bottom: 8px;
+    }
+    .meta h2 { margin: 0; font-size: 1.05rem; }
+    .meta p { margin: 0; color: var(--muted); font-size: .9rem; max-width: 820px; }
+    .zoom-viewer {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      background: #020617; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
+    }
+    .zoom-toolbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 7px 10px; border-bottom: 1px solid #1e293b; background: rgba(15,23,42,.95);
+    }
+    .zoom-toolbar button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700;
+    }
+    .zoom-toolbar button:hover { border-color: var(--accent); }
+    .zoom-label, .zoom-hint { color: var(--muted); font-size: .84rem; }
+    .zoom-hint { margin-left: auto; }
+    .zoom-stage { flex: 1; min-height: 0; overflow: auto; cursor: grab; }
+    .zoom-stage.dragging { cursor: grabbing; }
+    .zoom-canvas { display: inline-block; transform-origin: 0 0; }
+    .zoom-stage img { display: block; max-width: none; height: auto; pointer-events: none; user-select: none; }
+    .cards {
+      margin-top: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 28%; overflow: auto;
+    }
+    .card {
+      background: rgba(15,23,42,.9); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; font-size: .86rem;
+    }
+    .card h3 { margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+    .card ul { margin: 0; padding-left: 16px; color: #cbd5e1; }
+    .card li { margin: 3px 0; }
+    .ok { color: var(--ok); }
+    @media (max-width: 900px) { .cards { grid-template-columns: 1fr; max-height: 34%; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">UML · sga_auth · menú portal</div>
+    <h1>Diagramas UML de estructura y visibilidad</h1>
+    <p class="lead">Estilo UML (clases + actividad), con atributos y ejemplos de datos. Zoom y arrastre como en Archify.</p>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" class="active" data-tab="0">Diagrama de clases (BD)</button>
+    <button type="button" data-tab="1">Diagrama de actividad (visibilidad)</button>
+  </div>
+
+  <section class="panel active" data-panel="0">
+    <div class="meta">
+      <h2>Class diagram · tablas como clases</h2>
+      <p>Estereotipos «entity / association», atributos tipados, multiplicidades 1..* y ejemplos en cada clase.</p>
+    </div>
+    <div class="zoom-viewer">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>—</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/08-uml-clases-bd.svg" alt="UML clases BD" onerror="this.onerror=null;this.src='diagram-assets/08-uml-clases-bd.svg'" />
+      </div></div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>Ejemplo cubo</h3>
+        <ul>
+          <li><code>menu_family</code>: demo_ingreso / Importacion</li>
+          <li><code>menu_group</code>: demo_ingreso-m0 / Principal</li>
+          <li><code>menu_group_item</code>: sort_order=10</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ejemplo opción</h3>
+        <ul>
+          <li><code>menu_item</code>: Gestión de roles · legacy=132</li>
+          <li>LEGACY_SSO → gestionRoles / sso_admin</li>
+          <li>PORTAL_ROUTE → /portal/menu-admin</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ejemplo permiso</h3>
+        <ul>
+          <li><code>roles</code>: OCE_SOPORTE</li>
+          <li><code>role_menu_item</code> une rol ↔ opción</li>
+          <li><code>usuario_role</code>: USUARIO_DE_PRUEBA</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <div class="meta">
+      <h2>Activity diagram · ¿qué ve la persona?</h2>
+      <p>Flujo tipo UML activity: acciones, decisiones y destinos LEGACY_SSO / PORTAL_ROUTE.</p>
+    </div>
+    <div class="zoom-viewer">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>—</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/09-uml-actividad-visibilidad.svg" alt="UML actividad" onerror="this.onerror=null;this.src='diagram-assets/09-uml-actividad-visibilidad.svg'" />
+      </div></div>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>Regla de visibilidad</h3>
+        <ul>
+          <li class="ok">usuario_role ∩ role_menu_item</li>
+          <li>Sin perfil o sin permiso → no ve la opción</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ubicación ≠ permiso</h3>
+        <ul>
+          <li>Puede tener permiso y no verse si falta <code>menu_group_item</code></li>
+          <li>Mover de cubo no quita permisos</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Al hacer clic</h3>
+        <ul>
+          <li>LEGACY_SSO: módulo + path</li>
+          <li>PORTAL_ROUTE: ruta del portal</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('#tabs [data-tab]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+      var i = 0;
+      var MIN = 0.1, MAX = 3, STEP = 0.1;
+
+      function getScale(root) {
+        var s = parseFloat(root.getAttribute('data-zoom-scale') || '');
+        return isFinite(s) ? s : 1;
+      }
+      function applyZoom(root) {
+        var stage = root.querySelector('.zoom-stage');
+        var canvas = root.querySelector('.zoom-canvas');
+        var img = root.querySelector('img');
+        var label = root.querySelector('[data-zoom-label]');
+        if (!stage || !canvas || !img || !label) return;
+        var scale = getScale(root);
+        var w = img.naturalWidth || 1200, h = img.naturalHeight || 800;
+        canvas.style.transformOrigin = '0 0';
+        canvas.style.transform = 'scale(' + scale + ')';
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        canvas.style.marginRight = Math.max(0, w * scale - w) + 'px';
+        canvas.style.marginBottom = Math.max(0, h * scale - h) + 'px';
+        label.textContent = Math.round(scale * 100) + '%';
+      }
+      function setZoom(root, next) {
+        root.setAttribute('data-zoom-scale', String(Math.min(MAX, Math.max(MIN, next))));
+        applyZoom(root);
+      }
+      function fitZoom(root) {
+        var stage = root.querySelector('.zoom-stage');
+        var img = root.querySelector('img');
+        if (!stage || !img) return;
+        var w = img.naturalWidth || 1200, h = img.naturalHeight || 800;
+        setZoom(root, Math.min(1.15, Math.max(MIN, Math.min((stage.clientWidth - 24) / w, (stage.clientHeight - 24) / h))));
+      }
+      function initViewer(root) {
+        var stage = root.querySelector('.zoom-stage');
+        var img = root.querySelector('img');
+        if (!stage || !img) return;
+        function bind(sel, fn) {
+          var b = root.querySelector(sel);
+          if (!b) return;
+          b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); fn(); return false; };
+        }
+        bind('[data-zoom-in]', function () { setZoom(root, getScale(root) + STEP); });
+        bind('[data-zoom-out]', function () { setZoom(root, getScale(root) - STEP); });
+        bind('[data-zoom-reset]', function () { setZoom(root, 1); });
+        bind('[data-zoom-fit]', function () { fitZoom(root); });
+        stage.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          setZoom(root, getScale(root) + (e.deltaY < 0 ? STEP : -STEP));
+        }, { passive: false });
+        var dragging = false, sx = 0, sy = 0, left = 0, top = 0;
+        stage.addEventListener('pointerdown', function (e) {
+          dragging = true; stage.classList.add('dragging');
+          sx = e.clientX; sy = e.clientY; left = stage.scrollLeft; top = stage.scrollTop;
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        stage.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          stage.scrollLeft = left - (e.clientX - sx);
+          stage.scrollTop = top - (e.clientY - sy);
+        });
+        stage.addEventListener('pointerup', function () { dragging = false; stage.classList.remove('dragging'); });
+        function boot() { fitZoom(root); }
+        if (img.complete && img.naturalWidth) boot();
+        img.addEventListener('load', boot);
+        root._fitZoom = fitZoom;
+      }
+      document.querySelectorAll('.zoom-viewer').forEach(initViewer);
+
+      function showTab(n) {
+        i = Math.max(0, Math.min(panels.length - 1, n));
+        tabs.forEach(function (t, k) { t.classList.toggle('active', k === i); });
+        panels.forEach(function (p, k) { p.classList.toggle('active', k === i); });
+        history.replaceState(null, '', '#' + (i + 1));
+        var viewer = panels[i].querySelector('.zoom-viewer');
+        if (viewer && viewer._fitZoom) {
+          setTimeout(function () { viewer._fitZoom(); }, 20);
+          setTimeout(function () { viewer._fitZoom(); }, 180);
+        }
+      }
+      tabs.forEach(function (t) { t.onclick = function () { showTab(parseInt(t.getAttribute('data-tab'), 10)); }; });
+      window.addEventListener('keydown', function (e) {
+        if (e.target && e.target.closest && e.target.closest('button,input,textarea')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); showTab(i + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); showTab(i - 1); }
+      });
+      var hash = parseInt((location.hash || '#1').slice(1), 10);
+      showTab(isFinite(hash) && hash > 0 ? hash - 1 : 0);
+    })();
+  </script>
+</body>
+</html>

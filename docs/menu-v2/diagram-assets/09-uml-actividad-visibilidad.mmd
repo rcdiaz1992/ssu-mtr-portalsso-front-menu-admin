@@ -1,0 +1,28 @@
+flowchart TD
+  Start([Inicio]) --> A([Persona abre el portal])
+  A --> B{¿Sesión iniciada?}
+  B -->|No| C([Pedir inicio de sesión])
+  C --> End1([Fin])
+  B -->|Sí| D([Leer perfiles\nusuario_role])
+  D --> E([Cruzar permisos\nrole_menu_item])
+  E --> F{¿Hay opciones\npermitidas?}
+  F -->|No| G([Entrar sin cubos])
+  G --> End2([Fin])
+  F -->|Sí| H([Armar menú V2\nfamily → group → item])
+  H --> I{¿Opción ubicada\nen un cubo?}
+  I -->|No| J([Permiso sin ubicación])
+  J --> End3([Fin])
+  I -->|Sí| K([Mostrar opción])
+  K --> L{Clic}
+  L --> M{open_mode}
+  M -->|LEGACY_SSO| N([Abrir módulo\nej: gestionRoles])
+  M -->|PORTAL_ROUTE| O([Abrir portal\nej: /portal/menu-admin])
+  N --> End4([Fin])
+  O --> End5([Fin])
+
+  style Start fill:#0ea5e9,stroke:#0369a1,color:#04111f
+  style N fill:#34d399,stroke:#059669,color:#052e1b
+  style O fill:#34d399,stroke:#059669,color:#052e1b
+  style C fill:#f87171,stroke:#b91c1c,color:#1f0a0a
+  style G fill:#fbbf24,stroke:#b45309,color:#1f1405
+  style J fill:#fbbf24,stroke:#b45309,color:#1f1405

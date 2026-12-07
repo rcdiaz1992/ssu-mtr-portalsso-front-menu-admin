@@ -19,6 +19,7 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | `presentacion-tablas-menu-v2.html` | Presentación sencilla (slides) + estructura BD |
 | `diagramas-flujo-proceso-er.html` | Diagramas SVG: flujos sencillos + ER técnico de tablas |
 | `er-estructura-bd-menu-v2.html` | Diagrama Archify de estructura BD (tablas/FK sga_auth) |
+| `uml-estructura-bd-menu-v2.html` | Diagramas UML (clases BD + actividad de visibilidad) |
 | `diagram-assets/*.svg` | SVG pre-renderizados (incluye `07-er-bd-estructura.svg`) |
 | `procesos-menu-v2.html` | Diagrama Archify de procesos (lanes negocio/admin/SSO/BD) |
 
