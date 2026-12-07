@@ -1,0 +1,23 @@
+flowchart TD
+  A([Usuario entra al Portal]) --> B[Validar sesión / token]
+  B -->|sin sesión| X1([Redirect login])
+  B -->|ok| C[Leer roles activos<br/>sessiones + usuario_role]
+  C --> D[GET árbol menú V2 filtrado]
+  D --> E{¿Hay role_menu_item<br/>para alguna opción?}
+  E -->|no| X2([Home sin cubos / vacío])
+  E -->|sí| F[Armar cubos: family → group → item]
+  F --> G{¿item tiene<br/>menu_group_item?}
+  G -->|no| H[Opción autorizada pero<br/>no ubicada: no se muestra]
+  G -->|sí| I[Mostrar en cubo/rama]
+  I --> J{Click opción}
+  J --> K{menu_target.open_mode}
+  K -->|LEGACY_SSO| L([Abrir módulo + path SSO])
+  K -->|PORTAL_ROUTE| M([Navegar ruta Angular])
+  K -->|sin target| X3([Error de navegación])
+
+  style A fill:#0ea5e9,stroke:#0369a1,color:#04111f
+  style L fill:#34d399,stroke:#059669,color:#052e1b
+  style M fill:#34d399,stroke:#059669,color:#052e1b
+  style X1 fill:#f87171,stroke:#b91c1c,color:#1f0a0a
+  style X2 fill:#fbbf24,stroke:#b45309,color:#1f1405
+  style X3 fill:#f87171,stroke:#b91c1c,color:#1f0a0a

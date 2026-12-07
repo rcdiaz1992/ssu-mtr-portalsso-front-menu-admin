@@ -106,6 +106,11 @@
       color: #ddd6fe; font-size: .92rem;
     }
     .point-tag { font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
+    .diagram-frame {
+      background: #020617; border: 1px solid var(--line); border-radius: 12px;
+      padding: 8px; overflow: auto; max-height: calc(100vh - 180px);
+    }
+    .diagram-frame img { display:block; width:100%; height:auto; }
     @media (max-width: 980px) {
       .slide { padding: 20px 14px 68px; }
       .grid.2, .grid.3 { grid-template-columns: 1fr; }
@@ -1039,118 +1044,66 @@ UPDATE/DELETE+INSERT en menu_group_item
 
   <!-- Diagramas -->
   <section class="slide">
-    <h2>18. Diagramas aparte — índice</h2>
-    <p class="lead">Además de estas slides, hay un paquete de diagramas interactivos (flujo, procesos y ER completo).</p>
+    <h2>18. Diagramas (dentro de la presentación)</h2>
+    <p class="lead">Las siguientes slides muestran los diagramas ya renderizados (SVG). Ya no se ve el código Mermaid.</p>
     <table>
-      <thead><tr><th>Diagrama</th><th>Qué muestra</th><th>Archivo</th></tr></thead>
+      <thead><tr><th>Slide</th><th>Diagrama</th><th>Qué muestra</th></tr></thead>
       <tbody>
-        <tr>
-          <td>Flujo de visibilidad</td>
-          <td>Decisión sesión → rol → ubicación → destino</td>
-          <td class="mono">diagramas-flujo-proceso-er.html#flujo</td>
-        </tr>
-        <tr>
-          <td>Procesos A/B/C/D</td>
-          <td>Crear cubo, mover opción, dar permiso, migración V1→V2</td>
-          <td class="mono">diagramas-flujo-proceso-er.html#procesos</td>
-        </tr>
-        <tr>
-          <td>ER completo</td>
-          <td>Todas las entidades V2 + Auth + Legacy y cardinalidades</td>
-          <td class="mono">diagramas-flujo-proceso-er.html#er</td>
-        </tr>
-        <tr>
-          <td>Proceso Archify</td>
-          <td>Lanes negocio / admin / SSO / BD</td>
-          <td class="mono">procesos-menu-v2.html</td>
-        </tr>
+        <tr><td>18.1</td><td>Flujo</td><td>Sesión → rol → ubicación → destino</td></tr>
+        <tr><td>18.2</td><td>Proceso A</td><td>Crear cubo</td></tr>
+        <tr><td>18.3</td><td>Proceso B</td><td>Mover opción</td></tr>
+        <tr><td>18.4</td><td>Proceso C</td><td>Dar permiso</td></tr>
+        <tr><td>18.5</td><td>Proceso D</td><td>Migración / legacy_menu_id</td></tr>
+        <tr><td>18.6</td><td>ER completo</td><td>Entidades V2 + Auth + Legacy</td></tr>
       </tbody>
     </table>
-    <div class="callout"><span class="badge ok">Online</span> Tras publicar: abre el HTML en GitHub con htmlpreview (mismo patrón que esta presentación).</div>
+    <div class="callout"><span class="badge ok">También</span> Página dedicada: <code>diagramas-flujo-proceso-er.html</code> · Archify: <code>procesos-menu-v2.html</code></div>
   </section>
 
   <section class="slide">
     <h2>18.1 Diagrama de flujo — visibilidad</h2>
-    <div class="tree card">
-Usuario entra
- → sesión/token OK?
-    → roles (usuario_role + sessiones)
-       → ¿role_menu_item para opciones?
-          → ¿menu_group_item ubica la opción?
-             → mostrar en cubo
-                → click → menu_target
-                   → LEGACY_SSO | PORTAL_ROUTE
+    <p class="lead">Decisión al cargar el portal: sesión → roles → opción → ubicación → destino.</p>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Flujo de visibilidad" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
     </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Fallo</th><th>Tabla</th><th>Beneficio del flujo</th></tr></thead>
-      <tbody>
-        <tr><td>No ve nada</td><td>usuario_role / role_menu_item</td><td>Separa identidad vs permiso de opción</td></tr>
-        <tr><td>Permiso pero no aparece</td><td>menu_group_item</td><td>Ubicación independiente del permiso</td></tr>
-        <tr><td>Click roto</td><td>menu_target</td><td>Destino diagnosticable</td></tr>
-      </tbody>
-    </table>
   </section>
 
   <section class="slide">
-    <h2>18.2 Diagrama de procesos — tres operaciones</h2>
-    <div class="grid 3">
-      <div class="card">
-        <h3>A. Crear cubo</h3>
-        <div class="tree">family
-→ group
-→ group_item
-→ target
-→ role_menu_item
-→ usuario_role</div>
-        <p><span class="badge ok">Mejora</span> Alta de área sin redeploy.</p>
-      </div>
-      <div class="card">
-        <h3>B. Mover opción</h3>
-        <div class="tree">drag/unlink+link
-→ solo menu_group_item
-(no roles, no target)</div>
-        <p><span class="badge ok">Mejora</span> Reorganizar barato y seguro.</p>
-      </div>
-      <div class="card">
-        <h3>C. Dar permiso</h3>
-        <div class="tree">¿ubicada?
-→ roles de opción
-→ rol al usuario
-→ refresh sesión</div>
-        <p><span class="badge ok">Mejora</span> Diagnóstico por capas.</p>
-      </div>
+    <h2>18.2 Proceso A — Crear cubo</h2>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
     </div>
-    <div class="callout"><span class="badge why">Por qué separar procesos</span> En V1 “mover + autorizar + destino” se mezclaban. En V2 cada proceso toca tablas distintas.</div>
+    <div class="callout"><span class="badge ok">Beneficio</span> Alta de área sin redeploy del frontend.</div>
   </section>
 
   <section class="slide">
-    <h2>18.3 ER completo — entidades y relaciones</h2>
-    <div class="tree card">
-V2:
-  menu_family 1──N menu_group 1──N menu_group_item N──1 menu_item
-  menu_item 1──0..1 menu_target
-  menu_item N──M roles  (via role_menu_item)
-  menu_item 1──0..1 menus   (legacy_menu_id = menus.id)
-
-Auth:
-  usuarios N──M roles (usuario_role)
-  usuarios 1──N sessiones
-
-Legacy:
-  menus N──M menus (menu_opciones padre/hijo)
-  roles + menus + modulos (modulo_role_menu)
-  modulos 1──N menu_target.module_id
+    <h2>18.3 Proceso B — Mover opción</h2>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
     </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Entidad</th><th>PK / UK clave</th><th>Relación crítica</th></tr></thead>
-      <tbody>
-        <tr><td class="mono">menu_item</td><td>id / code / legacy_menu_id</td><td>Puente V1↔V2</td></tr>
-        <tr><td class="mono">menu_group_item</td><td>(group_id, menu_item_id)</td><td>Ubicación N:M</td></tr>
-        <tr><td class="mono">role_menu_item</td><td>(role_id, menu_item_id)</td><td>Permiso V2</td></tr>
-        <tr><td class="mono">menu_target</td><td>menu_item_id</td><td>Destino 1:1</td></tr>
-      </tbody>
-    </table>
-    <p class="lead">ER interactivo completo (Mermaid) en <code>docs/menu-v2/diagramas-flujo-proceso-er.html#er</code>.</p>
+    <div class="callout"><span class="badge ok">Mejora</span> Solo toca <code>menu_group_item</code>; no rompe roles ni destino.</div>
+  </section>
+
+  <section class="slide">
+    <h2>18.4 Proceso C — Dar permiso a un usuario</h2>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>18.5 Proceso D — Migración / herencia V1→V2</h2>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+    </div>
+    <div class="callout"><span class="badge why">legacy_menu_id</span> se hereda de <code>menus.id</code> en la migración.</div>
+  </section>
+
+  <section class="slide">
+    <h2>18.6 ER completo — entidades y relaciones</h2>
+    <div class="diagram-frame">
+      <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="ER completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+    </div>
   </section>
 
   <!-- 19 -->

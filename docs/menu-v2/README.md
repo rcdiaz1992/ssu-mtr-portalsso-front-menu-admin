@@ -17,7 +17,8 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | `04_replicar_funcionalidad_v1_v2.sql` | Flujo integral SQL: crear cubo, enlazar opción, asignar rol y validar visibilidad por usuario |
 | `menu-v1-v2.html` | Diagrama Archify V1/V2 (arquitectura) |
 | `presentacion-tablas-menu-v2.html` | Presentación de tablas, permisos y ejemplos (slides) |
-| `diagramas-flujo-proceso-er.html` | Diagramas Mermaid: flujo, procesos A/B/C/D y ER completo |
+| `diagramas-flujo-proceso-er.html` | Diagramas renderizados (SVG): flujo, procesos A/B/C/D y ER |
+| `diagram-assets/*.svg` | SVG pre-renderizados de los diagramas |
 | `procesos-menu-v2.html` | Diagrama Archify de procesos (lanes negocio/admin/SSO/BD) |
 
 Gestor (WAR con API admin + FE): ruta `/portal/menu-admin`, también como opción de cubo tras correr `03_…sql`.

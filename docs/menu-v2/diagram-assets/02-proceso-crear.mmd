@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph NEG["Negocio"]
+    N1([Necesita área nueva])
+  end
+  subgraph ADM["Menu-admin / SQL"]
+    A1[Crear menu_family]
+    A2[Crear menu_group]
+    A3[Enlazar menu_group_item]
+    A4[Configurar menu_target]
+    A5[Asignar role_menu_item]
+  end
+  subgraph ID["Identidad SSO"]
+    I1[Asignar usuario_role]
+  end
+  subgraph OUT["Resultado"]
+    R1([Cubo visible al usuario con rol])
+  end
+  N1 --> A1 --> A2 --> A3 --> A4 --> A5 --> I1 --> R1

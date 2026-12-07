@@ -4,20 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Menú V2 — Flujo, Procesos y ER</title>
-  <script type="module">
-    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-    mermaid.initialize({
-      startOnLoad: true,
-      theme: "dark",
-      securityLevel: "loose",
-      flowchart: { curve: "basis", htmlLabels: true },
-      er: { layoutDirection: "TB" }
-    });
-  </script>
   <style>
     :root {
       --bg: #0b1220;
-      --card: #111827;
       --line: #334155;
       --text: #e2e8f0;
       --muted: #94a3b8;
@@ -41,9 +30,7 @@
     }
     header h1 { margin: 0 0 6px; font-size: 1.55rem; }
     header p { margin: 0; color: var(--muted); }
-    nav {
-      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
-    }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     nav a {
       text-decoration: none; color: var(--text);
       border: 1px solid var(--line); background: #1e293b;
@@ -61,9 +48,11 @@
     .lead { color: var(--muted); margin: 0 0 14px; }
     .diagram {
       overflow: auto; background: #020617; border: 1px solid #1e293b;
-      border-radius: 12px; padding: 16px;
+      border-radius: 12px; padding: 12px;
     }
-    .mermaid { min-width: 720px; }
+    .diagram img {
+      display: block; width: 100%; max-width: 1200px; height: auto; margin: 0 auto;
+    }
     table {
       width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 12px;
       background: rgba(2,6,23,.45); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
@@ -78,12 +67,12 @@
 <body>
   <header>
     <h1>Menú Portal V1/V2 — Diagramas</h1>
-    <p>Flujo operativo, procesos de negocio/técnicos y modelo entidad-relación completo (<code>sga_auth</code>).</p>
+    <p>Flujo operativo, procesos y modelo entidad-relación (SVG renderizado, no código Mermaid).</p>
     <nav>
-      <a href="#flujo">1. Diagrama de flujo</a>
-      <a href="#procesos">2. Diagrama de procesos</a>
-      <a href="#er">3. Entidad-relación</a>
-      <a href="#matriz">4. Matriz de herencia</a>
+      <a href="#flujo">1. Flujo</a>
+      <a href="#procesos">2. Procesos</a>
+      <a href="#er">3. ER</a>
+      <a href="#matriz">4. Herencia</a>
     </nav>
   </header>
 
@@ -92,31 +81,7 @@
       <h2>1. Diagrama de flujo — ¿el usuario ve la opción?</h2>
       <p class="lead">Flujo de decisión al cargar el portal. Beneficio: diagnosticar fallas por capa (sesión → rol → opción → ubicación → destino).</p>
       <div class="diagram">
-        <pre class="mermaid">
-flowchart TD
-  A([Usuario entra al Portal]) --> B[Validar sesión / token]
-  B -->|sin sesión| X1([Redirect login])
-  B -->|ok| C[Leer roles activos<br/>sessiones + usuario_role]
-  C --> D[GET árbol menú V2 filtrado]
-  D --> E{¿Hay role_menu_item<br/>para alguna opción?}
-  E -->|no| X2([Home sin cubos / vacío])
-  E -->|sí| F[Armar cubos: family → group → item]
-  F --> G{¿item tiene<br/>menu_group_item?}
-  G -->|no| H[Opción autorizada pero<br/>no ubicada: no se muestra]
-  G -->|sí| I[Mostrar en cubo/rama]
-  I --> J{Click opción}
-  J --> K{menu_target.open_mode}
-  K -->|LEGACY_SSO| L([Abrir módulo + path SSO])
-  K -->|PORTAL_ROUTE| M([Navegar ruta Angular])
-  K -->|sin target| X3([Error de navegación])
-
-  style A fill:#0ea5e9,stroke:#0369a1,color:#04111f
-  style L fill:#34d399,stroke:#059669,color:#052e1b
-  style M fill:#34d399,stroke:#059669,color:#052e1b
-  style X1 fill:#f87171,stroke:#b91c1c,color:#1f0a0a
-  style X2 fill:#fbbf24,stroke:#b45309,color:#1f1405
-  style X3 fill:#f87171,stroke:#b91c1c,color:#1f0a0a
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
       </div>
       <table>
         <thead><tr><th>Punto de fallo</th><th>Tabla a revisar</th><th>Acción</th></tr></thead>
@@ -131,83 +96,26 @@ flowchart TD
 
     <section id="procesos">
       <h2>2. Diagrama de procesos — operación del menú V2</h2>
-      <p class="lead">Tres procesos principales: crear cubo, mover opción, dar permiso a usuario. Lanes: Negocio / Menu-admin / BD / Identidad.</p>
+      <p class="lead">Procesos A/B/C/D: crear cubo, mover opción, dar permiso y migración V1→V2.</p>
 
       <h3>2.1 Proceso A — Crear cubo con opciones</h3>
       <div class="diagram">
-        <pre class="mermaid">
-flowchart LR
-  subgraph NEG["Negocio"]
-    N1([Necesita área nueva])
-  end
-  subgraph ADM["Menu-admin / SQL"]
-    A1[Crear menu_family]
-    A2[Crear menu_group]
-    A3[Enlazar menu_group_item]
-    A4[Configurar menu_target]
-    A5[Asignar role_menu_item]
-  end
-  subgraph ID["Identidad SSO"]
-    I1[Asignar usuario_role]
-  end
-  subgraph OUT["Resultado"]
-    R1([Cubo visible al usuario con rol])
-  end
-  N1 --> A1 --> A2 --> A3 --> A4 --> A5 --> I1 --> R1
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
       </div>
 
       <h3>2.2 Proceso B — Mover opción de un cubo a otro</h3>
       <div class="diagram">
-        <pre class="mermaid">
-flowchart TD
-  P1([Decisión: opción debe vivir en otro cubo]) --> P2[Abrir menu-admin]
-  P2 --> P3[Drag opción al grupo destino<br/>o unlink + link]
-  P3 --> P4[Persiste SOLO menu_group_item]
-  P4 --> P5{¿Cambió permiso?}
-  P5 -->|No| P6([Mismo acceso, nueva ubicación])
-  P5 -->|Sí por error| P7[No tocar role_menu_item<br/>ni menu_target]
-  P7 --> P6
-
-  style P4 fill:#38bdf8,stroke:#0284c7,color:#04111f
-  style P6 fill:#34d399,stroke:#059669,color:#052e1b
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
       </div>
 
       <h3>2.3 Proceso C — Dar permiso a un usuario determinado</h3>
       <div class="diagram">
-        <pre class="mermaid">
-flowchart TD
-  U1([Usuario debe ver opción X]) --> U2{¿La opción ya está<br/>en un cubo?}
-  U2 -->|no| U3[Enlazar en menu_group_item]
-  U2 -->|sí| U4{¿El rol requerido<br/>está en role_menu_item?}
-  U3 --> U4
-  U4 -->|no| U5[Menu-admin: marcar roles de la opción]
-  U4 -->|sí| U6[Gestión de roles: usuario_role]
-  U5 --> U6
-  U6 --> U7[Usuario refresca sesión]
-  U7 --> U8([Opción visible en su árbol V2])
-
-  style U8 fill:#34d399,stroke:#059669,color:#052e1b
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
       </div>
 
       <h3>2.4 Proceso D — Migración / herencia desde V1</h3>
       <div class="diagram">
-        <pre class="mermaid">
-flowchart LR
-  V1A[(menus)] --> MIG[01_ddl_and_migrate_legacy]
-  V1B[(menu_opciones)] --> MIG
-  V1C[(modulo_role_menu)] --> MIG
-  V1D[(modulos)] --> MIG
-  MIG --> V2A[(menu_item<br/>legacy_menu_id = menus.id)]
-  MIG --> V2B[(menu_target)]
-  MIG --> V2C[(role_menu_item)]
-  SEED[02_seed cubos] --> V2D[(menu_family)]
-  SEED --> V2E[(menu_group)]
-  SEED --> V2F[(menu_group_item)]
-  V2A --> V2F
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
       </div>
     </section>
 
@@ -220,111 +128,7 @@ flowchart LR
         <span class="pill">Legacy V1</span>
       </p>
       <div class="diagram">
-        <pre class="mermaid">
-erDiagram
-  USUARIOS ||--o{ USUARIO_ROLE : tiene
-  ROLES ||--o{ USUARIO_ROLE : asignado
-  ROLES ||--o{ ROLE_MENU_ITEM : autoriza
-  ROLES ||--o{ MODULO_ROLE_MENU : legacy_auth
-  USUARIOS ||--o{ SESSIONES : abre
-
-  MENU_FAMILY ||--o{ MENU_GROUP : contiene
-  MENU_GROUP ||--o{ MENU_GROUP_ITEM : agrupa
-  MENU_ITEM ||--o{ MENU_GROUP_ITEM : ubicada_en
-  MENU_ITEM ||--o| MENU_TARGET : navega
-  MENU_ITEM ||--o{ ROLE_MENU_ITEM : visible_a
-  MENU_ITEM ||--o{ MENU_ITEM : parent_id
-
-  MENUS ||--o{ MENU_OPCIONES : padre
-  MENUS ||--o{ MENU_OPCIONES : hijo
-  MENUS ||--o{ MODULO_ROLE_MENU : menu_id
-  MODULOS ||--o{ MODULO_ROLE_MENU : modulo_id
-  MODULOS ||--o{ MENU_TARGET : module_id
-  MENUS ||--o| MENU_ITEM : "legacy_menu_id = menus.id"
-
-  USUARIOS {
-    bigint id PK
-    varchar usuario
-  }
-  ROLES {
-    bigint id PK
-    varchar nombre_role
-    boolean disabled
-  }
-  USUARIO_ROLE {
-    bigint usuario_id FK
-    bigint role_id FK
-  }
-  SESSIONES {
-    bigint id PK
-    bigint usuario_id FK
-    text token
-  }
-  MENU_FAMILY {
-    bigint id PK
-    varchar code UK
-    varchar name
-    varchar icon
-    varchar color
-    int sort_order
-    boolean enabled
-  }
-  MENU_GROUP {
-    bigint id PK
-    bigint family_id FK
-    varchar code UK
-    varchar name
-    int sort_order
-    boolean enabled
-  }
-  MENU_ITEM {
-    bigint id PK
-    bigint parent_id FK
-    varchar code UK
-    varchar title
-    varchar item_type
-    bigint legacy_menu_id UK
-    boolean enabled
-  }
-  MENU_GROUP_ITEM {
-    bigint group_id PK_FK
-    bigint menu_item_id PK_FK
-    int sort_order
-  }
-  MENU_TARGET {
-    bigint menu_item_id PK_FK
-    bigint module_id FK
-    varchar path
-    varchar open_mode
-    varchar portal_route
-  }
-  ROLE_MENU_ITEM {
-    bigint role_id PK_FK
-    bigint menu_item_id PK_FK
-  }
-  MENUS {
-    bigint id PK
-    varchar titulo
-    varchar descripcion
-    int orden
-    boolean disabled
-    varchar url
-  }
-  MENU_OPCIONES {
-    bigint menu_id FK
-    bigint opcion_id FK
-  }
-  MODULO_ROLE_MENU {
-    bigint role_id FK
-    bigint menu_id FK
-    bigint modulo_id FK
-  }
-  MODULOS {
-    bigint id PK
-    varchar codigo UK
-    varchar url
-  }
-        </pre>
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
       </div>
 
       <h3>Lectura del ER</h3>
@@ -332,13 +136,11 @@ erDiagram
         <thead><tr><th>Relación</th><th>Cardinalidad</th><th>Significado de negocio</th></tr></thead>
         <tbody>
           <tr><td>family → group</td><td>1:N</td><td>Un cubo tiene varias ramas</td></tr>
-          <tr><td>group ↔ item via group_item</td><td>N:M</td><td>Una opción puede estar en varios grupos; un grupo tiene muchas opciones</td></tr>
-          <tr><td>item → target</td><td>1:0..1</td><td>Destino de navegación (legacy o portal)</td></tr>
-          <tr><td>role ↔ item via role_menu_item</td><td>N:M</td><td>Permiso de visualización V2</td></tr>
-          <tr><td>usuario ↔ role via usuario_role</td><td>N:M</td><td>Identidad; reutilizado por V1 y V2</td></tr>
-          <tr><td>menus → menu_item</td><td>1:0..1</td><td><code>legacy_menu_id</code> hereda <code>menus.id</code></td></tr>
-          <tr><td>menu_opciones</td><td>N:M legacy</td><td>Jerarquía padre/hijo V1 → <code>parent_id</code> V2</td></tr>
-          <tr><td>modulo_role_menu</td><td>N-arias legacy</td><td>Semilla de target + role_menu_item</td></tr>
+          <tr><td>group ↔ item via group_item</td><td>N:M</td><td>Una opción puede estar en varios grupos</td></tr>
+          <tr><td>item → target</td><td>1:0..1</td><td>Destino de navegación</td></tr>
+          <tr><td>role ↔ item</td><td>N:M</td><td>Permiso de visualización V2</td></tr>
+          <tr><td>usuario ↔ role</td><td>N:M</td><td>Identidad compartida V1/V2</td></tr>
+          <tr><td>menus → menu_item</td><td>1:0..1</td><td><code>legacy_menu_id</code> = <code>menus.id</code></td></tr>
         </tbody>
       </table>
     </section>
@@ -346,18 +148,16 @@ erDiagram
     <section id="matriz">
       <h2>4. Matriz de herencia V1 → V2</h2>
       <table>
-        <thead><tr><th>Origen V1</th><th>Campo / fila</th><th>Destino V2</th><th>Regla</th></tr></thead>
+        <thead><tr><th>Origen V1</th><th>Campo</th><th>Destino V2</th><th>Regla</th></tr></thead>
         <tbody>
-          <tr><td><code>menus</code></td><td><code>id</code></td><td><code>menu_item.legacy_menu_id</code></td><td>Copia directa en migración</td></tr>
-          <tr><td><code>menus</code></td><td><code>titulo/descripcion</code></td><td><code>menu_item.title</code></td><td>COALESCE</td></tr>
-          <tr><td><code>menus</code></td><td><code>id</code></td><td><code>menu_item.code</code></td><td><code>legacy.&lt;id&gt;</code></td></tr>
-          <tr><td><code>menu_opciones</code></td><td><code>menu_id / opcion_id</code></td><td><code>menu_item.parent_id</code></td><td>Join por legacy_menu_id</td></tr>
-          <tr><td><code>modulo_role_menu</code></td><td>con <code>modulo_id</code></td><td><code>item_type=OPTION</code> + target + roles</td><td>Heurística de hoja</td></tr>
-          <tr><td><code>modulo_role_menu</code></td><td>sin <code>modulo_id</code></td><td><code>item_type=FOLDER</code> + roles padre</td><td>Carpeta</td></tr>
-          <tr><td>—</td><td>opción portal nueva</td><td><code>legacy_menu_id = NULL</code></td><td>No hereda; se crea en V2</td></tr>
+          <tr><td><code>menus</code></td><td><code>id</code></td><td><code>menu_item.legacy_menu_id</code></td><td>Copia directa</td></tr>
+          <tr><td><code>menus</code></td><td><code>titulo</code></td><td><code>menu_item.title</code></td><td>COALESCE</td></tr>
+          <tr><td><code>menu_opciones</code></td><td>padre/hijo</td><td><code>menu_item.parent_id</code></td><td>Join por legacy</td></tr>
+          <tr><td><code>modulo_role_menu</code></td><td>con módulo</td><td>target + roles</td><td>OPTION</td></tr>
+          <tr><td>—</td><td>opción portal nueva</td><td><code>legacy_menu_id = NULL</code></td><td>Nativa V2</td></tr>
         </tbody>
       </table>
-      <p class="ok">Fórmula de visibilidad: <code>usuario_role ∩ role_menu_item</code> (+ item ubicado en <code>menu_group_item</code>).</p>
+      <p class="ok">Visibilidad = <code>usuario_role ∩ role_menu_item</code> (+ ubicación en <code>menu_group_item</code>).</p>
     </section>
   </main>
 </body>
