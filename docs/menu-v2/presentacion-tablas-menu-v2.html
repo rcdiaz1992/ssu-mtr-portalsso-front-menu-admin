@@ -205,6 +205,331 @@
     <div class="callout"><span class="badge why">Por qué no se borra V1</span> Hay pantallas productivas que aún abren por módulo/path. V2 <b>envuelve</b> y reutiliza, no corta el legado de golpe.</div>
   </section>
 
+  <!-- Inventario 2.A -->
+  <section class="slide">
+    <h2>2. Inventario de tablas (detalle)</h2>
+    <p class="lead">Mapa completo del esquema usado por el menú. Cada fila tiene ejemplo concreto más abajo.</p>
+    <table>
+      <thead>
+        <tr><th>Tabla</th><th>Capa</th><th>Responsabilidad</th><th>Ejemplo real</th><th>Beneficio</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">menu_family</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Cubo del home</td>
+          <td>Importación e Ingreso</td>
+          <td>Área de negocio administrable</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_group</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Rama / submenú del cubo</td>
+          <td>Principal, Gestión de Usuarios</td>
+          <td>Organiza sin saturar el cubo</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_item</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Catálogo de opciones</td>
+          <td>Gestión de roles</td>
+          <td>Una opción, muchas ubicaciones</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_group_item</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Ubicación + orden</td>
+          <td>item 101 dentro de grupo Principal</td>
+          <td>Mover sin tocar permisos</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_target</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Destino de navegación</td>
+          <td>LEGACY_SSO → gestionRoles</td>
+          <td>Convive Angular + SSO viejo</td>
+        </tr>
+        <tr>
+          <td class="mono">role_menu_item</td>
+          <td><span class="badge v2">V2</span></td>
+          <td>Rol ↔ opción</td>
+          <td>OCE_SOPORTE ve item 101</td>
+          <td>Permiso auditable por opción</td>
+        </tr>
+        <tr>
+          <td class="mono">usuario_role</td>
+          <td>Auth</td>
+          <td>Usuario ↔ rol</td>
+          <td>jperez tiene OCE_SOPORTE</td>
+          <td>Reutiliza gobierno de identidad</td>
+        </tr>
+        <tr>
+          <td class="mono">usuarios / roles / sessiones</td>
+          <td>Auth</td>
+          <td>Identidad y sesión</td>
+          <td>token con roles activos</td>
+          <td>Misma sesión para V1 y V2</td>
+        </tr>
+        <tr>
+          <td class="mono">menus</td>
+          <td><span class="badge v1">V1</span></td>
+          <td>Catálogo histórico de menú</td>
+          <td>id=132 “Asignación/Gestión roles”</td>
+          <td>Fuente de <code>legacy_menu_id</code></td>
+        </tr>
+        <tr>
+          <td class="mono">menu_opciones</td>
+          <td><span class="badge v1">V1</span></td>
+          <td>Padre ↔ hijo legacy</td>
+          <td>menu_id=49, opcion_id=132</td>
+          <td>Hereda jerarquía a <code>parent_id</code></td>
+        </tr>
+        <tr>
+          <td class="mono">modulo_role_menu</td>
+          <td><span class="badge v1">V1</span></td>
+          <td>Permiso legacy módulo/rol/menú</td>
+          <td>rol X + menú 132 + módulo sso_admin</td>
+          <td>Semilla de target y role_menu_item</td>
+        </tr>
+        <tr>
+          <td class="mono">modulos</td>
+          <td>Compartido</td>
+          <td>Catálogo de módulos</td>
+          <td>codigo=sso_admin</td>
+          <td>Destinos LEGACY_SSO</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Inventario 2.B -->
+  <section class="slide">
+    <h2>2.1 Ejemplo por tabla — estructura V2</h2>
+    <h3><code>menu_family</code></h3>
+    <table>
+      <thead><tr><th>id</th><th>code</th><th>name</th><th>icon</th><th>color</th><th>sort_order</th><th>enabled</th></tr></thead>
+      <tbody>
+        <tr><td>7</td><td>admin</td><td>Administración</td><td>settings</td><td>#1f6fb2</td><td>90</td><td>true</td></tr>
+        <tr><td>1</td><td>ingreso</td><td>Importación e Ingreso</td><td>file-input</td><td>#1f6fb2</td><td>10</td><td>true</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">Beneficio: renombrar “Importación e Ingreso” → “Importación” es un UPDATE de <code>name</code>, no un redeploy.</p>
+
+    <h3><code>menu_group</code></h3>
+    <table>
+      <thead><tr><th>id</th><th>family_id</th><th>code</th><th>name</th><th>sort_order</th></tr></thead>
+      <tbody>
+        <tr><td>71</td><td>7 (admin)</td><td>admin-m6</td><td>Gestión de Usuarios</td><td>10</td></tr>
+        <tr><td>11</td><td>1 (ingreso)</td><td>ingreso-m0</td><td>Principal</td><td>10</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>menu_item</code> + puente legacy</h3>
+    <table>
+      <thead><tr><th>id (V2)</th><th>code</th><th>title</th><th>item_type</th><th>legacy_menu_id</th><th>Origen</th></tr></thead>
+      <tbody>
+        <tr><td>101</td><td>legacy.132</td><td>Gestión de roles</td><td>OPTION</td><td class="warn"><b>132</b></td><td>Heredado de <code>menus.id=132</code></td></tr>
+        <tr><td>102</td><td>portal.gestor-cubos</td><td>Gestor de contenido…</td><td>OPTION</td><td class="muted">null</td><td>Nativa V2 (no existe en menus)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Inventario 2.C -->
+  <section class="slide">
+    <h2>2.2 Ejemplo por tabla — ubicación, destino y permiso</h2>
+    <h3><code>menu_group_item</code> (dónde vive)</h3>
+    <table>
+      <thead><tr><th>group_id</th><th>menu_item_id</th><th>sort_order</th><th>Lectura de negocio</th></tr></thead>
+      <tbody>
+        <tr><td>71 (Gestión de Usuarios)</td><td>101</td><td>1</td><td>Opción dentro del cubo Administración</td></tr>
+        <tr><td>11 (Principal)</td><td>101</td><td>10</td><td class="warn">Si mueves aquí: misma opción, otro cubo</td></tr>
+        <tr><td>71</td><td>102</td><td>2</td><td>Gestor de cubos también en Administración</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>menu_target</code> (a dónde abre)</h3>
+    <table>
+      <thead><tr><th>menu_item_id</th><th>open_mode</th><th>module</th><th>path / portal_route</th><th>Resultado al click</th></tr></thead>
+      <tbody>
+        <tr><td>101</td><td>LEGACY_SSO</td><td>sso_admin</td><td>gestionRoles</td><td>Pantalla SSO legacy</td></tr>
+        <tr><td>102</td><td>PORTAL_ROUTE</td><td>—</td><td>/portal/menu-admin</td><td>Ruta Angular del portal</td></tr>
+      </tbody>
+    </table>
+
+    <h3><code>role_menu_item</code> + <code>usuario_role</code></h3>
+    <table>
+      <thead><tr><th>Tabla</th><th>Ejemplo</th><th>Efecto</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">role_menu_item</td><td>OCE_SOPORTE ↔ item 101</td><td>Ese rol puede ver “Gestión de roles”</td></tr>
+        <tr><td class="mono">usuario_role</td><td>jperez ↔ OCE_SOPORTE</td><td>jperez hereda esa visibilidad</td></tr>
+        <tr><td class="mono">sessiones</td><td>token de jperez con roles activos</td><td>El API filtra el árbol V2 al entrar</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge ok">Beneficio del desacople</span> Puedes mover 101 de Administración a Importación sin rehacer roles ni destino.</div>
+  </section>
+
+  <!-- Inventario 2.D — legacy_menu_id -->
+  <section class="slide">
+    <h2>2.3 <code>legacy_menu_id</code> — de dónde se hereda</h2>
+    <p class="lead">No es un id inventado: es el <b><code>sga_auth.menus.id</code></b> histórico, copiado en la migración V2.</p>
+
+    <div class="grid 2">
+      <div class="card">
+        <h3><span class="badge v1">Origen V1</span> <code>menus</code></h3>
+        <table>
+          <thead><tr><th>menus.id</th><th>titulo / descripcion</th><th>orden</th></tr></thead>
+          <tbody>
+            <tr><td class="warn"><b>132</b></td><td>Asignación / Gestión de roles</td><td>…</td></tr>
+            <tr><td>2282</td><td>Otra opción histórica</td><td>…</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px">También intervienen:</p>
+        <ul class="compact">
+          <li><code>menu_opciones</code>: padre/hijo (<code>menu_id</code>, <code>opcion_id</code>)</li>
+          <li><code>modulo_role_menu</code>: rol + menú + módulo (+ path vía join)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="badge v2">Destino V2</span> <code>menu_item</code></h3>
+        <table>
+          <thead><tr><th>menu_item.id</th><th>code</th><th>legacy_menu_id</th></tr></thead>
+          <tbody>
+            <tr><td>101</td><td>legacy.132</td><td class="warn"><b>132</b></td></tr>
+            <tr><td>102</td><td>portal.gestor-cubos</td><td>null</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px"><b>Regla:</b></p>
+        <ul class="compact">
+          <li>Opción migrada → <code>legacy_menu_id = menus.id</code></li>
+          <li>Opción nueva del portal → <code>null</code></li>
+          <li>UNIQUE: un legacy id solo puede mapear a un item</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Script de migración (resumen)</h3>
+    <div class="sql">-- 01_ddl_and_migrate_legacy.sql
+INSERT INTO sga_auth.menu_item (..., legacy_menu_id, ...)
+SELECT
+  'legacy.' || m.id,          -- code
+  COALESCE(m.titulo, m.descripcion, ...),
+  m.id,                       -- << AQUÍ se hereda
+  'MIGRATION'
+FROM sga_auth.menus m;</div>
+  </section>
+
+  <!-- Inventario 2.E -->
+  <section class="slide">
+    <h2>2.4 Qué más se hereda junto con <code>legacy_menu_id</code></h2>
+    <table>
+      <thead><tr><th>Dato V2</th><th>Se hereda desde</th><th>Cómo</th><th>Ejemplo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="mono">menu_item.legacy_menu_id</td>
+          <td class="mono">menus.id</td>
+          <td>Copia directa en migración</td>
+          <td>132 → 132</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_item.title</td>
+          <td class="mono">menus.titulo / descripcion</td>
+          <td>COALESCE en INSERT</td>
+          <td>“Gestión de roles”</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_item.code</td>
+          <td>derivado</td>
+          <td><code>'legacy.' || menus.id</code></td>
+          <td>legacy.132</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_item.parent_id</td>
+          <td class="mono">menu_opciones</td>
+          <td>padre.legacy = menu_id, hijo.legacy = opcion_id</td>
+          <td>jerarquía histórica</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_item.item_type</td>
+          <td class="mono">modulo_role_menu</td>
+          <td>Si tiene modulo_id → OPTION; si no → FOLDER</td>
+          <td>132 = OPTION</td>
+        </tr>
+        <tr>
+          <td class="mono">menu_target</td>
+          <td class="mono">modulo_role_menu + menus + modulos</td>
+          <td>Primer módulo representativo + path</td>
+          <td>sso_admin / gestionRoles</td>
+        </tr>
+        <tr>
+          <td class="mono">role_menu_item</td>
+          <td class="mono">modulo_role_menu.role_id</td>
+          <td>Join por legacy_menu_id = menu_id</td>
+          <td>roles que ya veían el menú 132</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <span class="badge why">Por qué existe el puente</span>
+      Permite seguir enlazando por el id que ya conocen soporte/DBA (<code>132</code>, <code>2282</code>) en SQL operativo,
+      sin reaprender los UUID/serial nuevos de V2. En seed/scripts: <code>JOIN menu_item mi ON mi.legacy_menu_id = 132</code>.
+    </div>
+  </section>
+
+  <!-- Inventario 2.F -->
+  <section class="slide">
+    <h2>2.5 Cómo localizar el origen de un <code>legacy_menu_id</code></h2>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Query de puente</h3>
+        <div class="sql">SELECT
+  mi.id AS v2_id,
+  mi.code,
+  mi.title,
+  mi.legacy_menu_id,
+  m.id AS menus_id,
+  m.titulo,
+  m.descripcion
+FROM sga_auth.menu_item mi
+LEFT JOIN sga_auth.menus m
+  ON m.id = mi.legacy_menu_id
+WHERE mi.legacy_menu_id = 132
+   OR mi.title ILIKE '%rol%';</div>
+      </div>
+      <div class="card">
+        <h3>Permisos legacy del mismo id</h3>
+        <div class="sql">SELECT r.nombre_role, mod.codigo, m.url
+FROM sga_auth.modulo_role_menu mrm
+JOIN sga_auth.roles r ON r.id = mrm.role_id
+JOIN sga_auth.menus m ON m.id = mrm.menu_id
+LEFT JOIN sga_auth.modulos mod ON mod.id = mrm.modulo_id
+WHERE mrm.menu_id = 132;</div>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Caso</th><th>legacy_menu_id</th><th>Qué significa</th><th>Qué hacer</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Opción migrada del SSO</td>
+          <td class="ok">tiene valor (ej. 132)</td>
+          <td>Nació en <code>menus</code></td>
+          <td>Enlazar/mover por ese id; permisos V2 ya pueden venir migrados</td>
+        </tr>
+        <tr>
+          <td>Opción nueva portal (gestor cubos)</td>
+          <td class="warn">NULL</td>
+          <td>No hay fila equivalente en <code>menus</code></td>
+          <td>Crear item + target PORTAL_ROUTE + role_menu_item a mano/admin</td>
+        </tr>
+        <tr>
+          <td>Id legacy que no aparece en V2</td>
+          <td>—</td>
+          <td>No migró o se filtró</td>
+          <td>Revisar <code>01_ddl_and_migrate_legacy.sql</code> / re-migrar</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
   <!-- 4 -->
   <section class="slide">
     <h2>3. <code>menu_family</code> — el cubo</h2>
