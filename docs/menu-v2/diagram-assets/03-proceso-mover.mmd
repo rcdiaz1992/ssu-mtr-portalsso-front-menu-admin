@@ -1,10 +1,10 @@
-flowchart TD
-  P1([Decisión: opción debe vivir en otro cubo]) --> P2[Abrir menu-admin]
-  P2 --> P3[Drag opción al grupo destino<br/>o unlink + link]
-  P3 --> P4[Persiste SOLO menu_group_item]
+flowchart LR
+  P1([Mover opción<br/>a otro cubo]) --> P2[Abrir menu-admin]
+  P2 --> P3[Drag / unlink+link]
+  P3 --> P4[Persiste SOLO<br/>menu_group_item]
   P4 --> P5{¿Cambió permiso?}
-  P5 -->|No| P6([Mismo acceso, nueva ubicación])
-  P5 -->|Sí por error| P7[No tocar role_menu_item<br/>ni menu_target]
+  P5 -->|No| P6([Mismo acceso<br/>nueva ubicación])
+  P5 -->|Sí por error| P7[No tocar roles<br/>ni menu_target]
   P7 --> P6
 
   style P4 fill:#38bdf8,stroke:#0284c7,color:#04111f

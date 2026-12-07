@@ -1,12 +1,12 @@
-flowchart TD
-  U1([Usuario debe ver opción X]) --> U2{¿La opción ya está<br/>en un cubo?}
-  U2 -->|no| U3[Enlazar en menu_group_item]
-  U2 -->|sí| U4{¿El rol requerido<br/>está en role_menu_item?}
+flowchart LR
+  U1([Usuario debe<br/>ver opción X]) --> U2{¿Ya está<br/>en un cubo?}
+  U2 -->|no| U3[Enlazar<br/>menu_group_item]
+  U2 -->|sí| U4{¿Rol en<br/>role_menu_item?}
   U3 --> U4
-  U4 -->|no| U5[Menu-admin: marcar roles de la opción]
-  U4 -->|sí| U6[Gestión de roles: usuario_role]
+  U4 -->|no| U5[Menu-admin:<br/>roles de opción]
+  U4 -->|sí| U6[Gestión roles:<br/>usuario_role]
   U5 --> U6
-  U6 --> U7[Usuario refresca sesión]
-  U7 --> U8([Opción visible en su árbol V2])
+  U6 --> U7[Refresh sesión]
+  U7 --> U8([Visible en árbol V2])
 
   style U8 fill:#34d399,stroke:#059669,color:#052e1b

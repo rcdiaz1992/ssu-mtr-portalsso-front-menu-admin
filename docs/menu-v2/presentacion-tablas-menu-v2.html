@@ -28,13 +28,19 @@
                   var(--bg);
       color: var(--text);
     }
-    .deck { height: 100%; overflow: hidden; position: relative; }
-    .slide {
-      display: none; height: 100%; padding: 28px 44px 70px;
-      overflow: auto;
+    .deck {
+      height: calc(100% - 52px); overflow-x: auto; overflow-y: hidden;
+      display: flex; flex-direction: row;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth;
+      position: relative;
     }
-    .slide.active { display: block; animation: fade .22s ease; }
-    @keyframes fade { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .slide {
+      display: block; flex: 0 0 100vw; width: 100vw; height: 100%;
+      padding: 28px 44px 24px; overflow: auto;
+      scroll-snap-align: start; scroll-snap-stop: always;
+      border-right: 1px solid rgba(51,65,85,.45);
+    }
+    .slide.active { outline: none; }
     h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
     h2 { margin: 0 0 10px; font-size: 1.45rem; color: #f8fafc; }
     h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--accent); }
@@ -123,7 +129,7 @@
     .zoom-label { color: var(--muted); font-size: .84rem; min-width: 48px; }
     .zoom-hint { color: var(--muted); font-size: .74rem; margin-left: auto; }
     .zoom-stage {
-      height: calc(100vh - 210px); overflow: auto; cursor: grab; background: #020617;
+      height: calc(100vh - 230px); overflow: auto; cursor: grab; background: #020617;
     }
     .zoom-stage.dragging { cursor: grabbing; }
     .zoom-canvas {
@@ -1085,14 +1091,14 @@ UPDATE/DELETE+INSERT en menu_group_item
   <section class="slide">
     <h2>18.1 Diagrama de flujo — visibilidad</h2>
     <p class="lead">Usa − / + / Ajustar. Rueda = zoom · arrastrar = mover.</p>
-    <div class="zoom-viewer" data-zoom-default="0.4">
+    <div class="zoom-viewer" data-zoom-default="0.36">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>40%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-label" data-zoom-label>36%</span>
+        <span class="zoom-hint">horizontal · horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1104,14 +1110,14 @@ UPDATE/DELETE+INSERT en menu_group_item
 
   <section class="slide">
     <h2>18.2 Proceso A — Crear cubo</h2>
-    <div class="zoom-viewer" data-zoom-default="0.5">
+    <div class="zoom-viewer" data-zoom-default="0.42">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
         <span class="zoom-label" data-zoom-label>50%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1123,14 +1129,14 @@ UPDATE/DELETE+INSERT en menu_group_item
 
   <section class="slide">
     <h2>18.3 Proceso B — Mover opción</h2>
-    <div class="zoom-viewer" data-zoom-default="0.5">
+    <div class="zoom-viewer" data-zoom-default="0.48">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
         <span class="zoom-label" data-zoom-label>50%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1142,14 +1148,14 @@ UPDATE/DELETE+INSERT en menu_group_item
 
   <section class="slide">
     <h2>18.4 Proceso C — Dar permiso a un usuario</h2>
-    <div class="zoom-viewer" data-zoom-default="0.5">
+    <div class="zoom-viewer" data-zoom-default="0.46">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
         <span class="zoom-label" data-zoom-label>50%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1168,7 +1174,7 @@ UPDATE/DELETE+INSERT en menu_group_item
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
         <span class="zoom-label" data-zoom-label>55%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1180,14 +1186,14 @@ UPDATE/DELETE+INSERT en menu_group_item
 
   <section class="slide">
     <h2>18.6 ER completo — entidades y relaciones</h2>
-    <div class="zoom-viewer" data-zoom-default="0.35">
+    <div class="zoom-viewer" data-zoom-default="0.30">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
         <span class="zoom-label" data-zoom-label>35%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
+        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
       </div>
       <div class="zoom-stage">
           <div class="zoom-canvas">
@@ -1277,14 +1283,38 @@ UPDATE/DELETE+INSERT en menu_group_item
     history.replaceState(null, '', '#' + (i + 1));
     var active = slides[i];
     if (!active) return;
+    // navegación horizontal por sección/slide
+    active.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
     active.querySelectorAll('.zoom-viewer').forEach(function (v) {
       var img = v.querySelector('img');
       if (img && !img.complete) {
         img.addEventListener('load', function () { applyZoom(v); }, { once: true });
       }
-      // apply after slide is visible so layout sizes are valid
       setTimeout(function () { applyZoom(v); }, 0);
-      setTimeout(function () { applyZoom(v); }, 200);
+      setTimeout(function () { applyZoom(v); }, 220);
+    });
+  }
+
+  // sincronizar índice al hacer scroll horizontal manual
+  var deck = document.querySelector('.deck');
+  if (deck) {
+    var scrollTimer = null;
+    deck.addEventListener('scroll', function () {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () {
+        var best = 0, bestDist = Infinity;
+        slides.forEach(function (s, k) {
+          var d = Math.abs(s.offsetLeft - deck.scrollLeft);
+          if (d < bestDist) { bestDist = d; best = k; }
+        });
+        if (best !== i) {
+          i = best;
+          slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+          idx.textContent = String(i + 1);
+          history.replaceState(null, '', '#' + (i + 1));
+          slides[i].querySelectorAll('.zoom-viewer').forEach(function (v) { applyZoom(v); });
+        }
+      }, 80);
     });
   }
 
