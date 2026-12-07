@@ -46,12 +46,28 @@
     h2 { margin: 0 0 8px; font-size: 1.25rem; }
     h3 { margin: 16px 0 8px; color: var(--accent); font-size: 1rem; }
     .lead { color: var(--muted); margin: 0 0 14px; }
-    .diagram {
-      overflow: auto; background: #020617; border: 1px solid #1e293b;
-      border-radius: 12px; padding: 12px;
+    .zoom-viewer {
+      background: #020617; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
     }
-    .diagram img {
-      display: block; width: 100%; max-width: 1200px; height: auto; margin: 0 auto;
+    .zoom-toolbar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 10px; border-bottom: 1px solid #1e293b; background: rgba(15,23,42,.9);
+    }
+    .zoom-toolbar button {
+      background: #1e293b; color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 6px 10px; cursor: pointer; font-weight: 700;
+    }
+    .zoom-toolbar button:hover { border-color: var(--accent); }
+    .zoom-label { color: var(--muted); font-size: .85rem; min-width: 52px; }
+    .zoom-hint { color: var(--muted); font-size: .78rem; margin-left: auto; }
+    .zoom-stage {
+      height: min(62vh, 620px); overflow: auto; cursor: grab; position: relative;
+      background: #020617;
+    }
+    .zoom-stage.dragging { cursor: grabbing; }
+    .zoom-stage img {
+      display: block; transform-origin: 0 0; user-select: none; -webkit-user-drag: none;
+      max-width: none; height: auto;
     }
     table {
       width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 12px;
@@ -67,7 +83,7 @@
 <body>
   <header>
     <h1>Menú Portal V1/V2 — Diagramas</h1>
-    <p>Flujo operativo, procesos y modelo entidad-relación (SVG renderizado, no código Mermaid).</p>
+    <p>Flujo, procesos y ER con zoom (− / + / 100% / Ajustar). Rueda del mouse para acercar/alejar; arrastra para mover.</p>
     <nav>
       <a href="#flujo">1. Flujo</a>
       <a href="#procesos">2. Procesos</a>
@@ -80,8 +96,18 @@
     <section id="flujo">
       <h2>1. Diagrama de flujo — ¿el usuario ve la opción?</h2>
       <p class="lead">Flujo de decisión al cargar el portal. Beneficio: diagnosticar fallas por capa (sesión → rol → opción → ubicación → destino).</p>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.45">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>45%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+        </div>
       </div>
       <table>
         <thead><tr><th>Punto de fallo</th><th>Tabla a revisar</th><th>Acción</th></tr></thead>
@@ -99,23 +125,63 @@
       <p class="lead">Procesos A/B/C/D: crear cubo, mover opción, dar permiso y migración V1→V2.</p>
 
       <h3>2.1 Proceso A — Crear cubo con opciones</h3>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.55">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>55%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
+        </div>
       </div>
 
       <h3>2.2 Proceso B — Mover opción de un cubo a otro</h3>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.55">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>55%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
+        </div>
       </div>
 
       <h3>2.3 Proceso C — Dar permiso a un usuario determinado</h3>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.55">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>55%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+        </div>
       </div>
 
       <h3>2.4 Proceso D — Migración / herencia desde V1</h3>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.6">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>60%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+        </div>
       </div>
     </section>
 
@@ -127,8 +193,18 @@
         <span class="pill">Auth</span>
         <span class="pill">Legacy V1</span>
       </p>
-      <div class="diagram">
-        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+      <div class="zoom-viewer" data-zoom-default="0.4">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>40%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+        </div>
       </div>
 
       <h3>Lectura del ER</h3>
@@ -160,5 +236,67 @@
       <p class="ok">Visibilidad = <code>usuario_role ∩ role_menu_item</code> (+ ubicación en <code>menu_group_item</code>).</p>
     </section>
   </main>
+
+  <script>
+    (function () {
+      const MIN = 0.2, MAX = 2.5, STEP = 0.1;
+
+      function initViewer(root) {
+        const stage = root.querySelector('.zoom-stage');
+        const img = stage.querySelector('img');
+        const label = root.querySelector('[data-zoom-label]');
+        let scale = parseFloat(root.getAttribute('data-zoom-default') || '0.5');
+        let naturalW = 0;
+
+        function apply() {
+          if (!naturalW) naturalW = img.naturalWidth || img.width || 1000;
+          img.style.width = (naturalW * scale) + 'px';
+          label.textContent = Math.round(scale * 100) + '%';
+        }
+
+        function setScale(next) {
+          scale = Math.min(MAX, Math.max(MIN, next));
+          apply();
+        }
+
+        root.querySelector('[data-zoom-in]').onclick = () => setScale(scale + STEP);
+        root.querySelector('[data-zoom-out]').onclick = () => setScale(scale - STEP);
+        root.querySelector('[data-zoom-reset]').onclick = () => setScale(1);
+        root.querySelector('[data-zoom-fit]').onclick = () => {
+          const pad = 24;
+          const fit = (stage.clientWidth - pad) / (img.naturalWidth || naturalW || 1);
+          setScale(Math.min(1, Math.max(MIN, fit)));
+        };
+
+        stage.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          setScale(scale + (e.deltaY < 0 ? STEP : -STEP));
+        }, { passive: false });
+
+        let dragging = false, sx = 0, sy = 0, left = 0, top = 0;
+        stage.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          stage.classList.add('dragging');
+          sx = e.clientX; sy = e.clientY;
+          left = stage.scrollLeft; top = stage.scrollTop;
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          stage.scrollLeft = left - (e.clientX - sx);
+          stage.scrollTop = top - (e.clientY - sy);
+        });
+        stage.addEventListener('pointerup', () => {
+          dragging = false;
+          stage.classList.remove('dragging');
+        });
+
+        if (img.complete) apply();
+        else img.addEventListener('load', apply);
+      }
+
+      document.querySelectorAll('.zoom-viewer').forEach(initViewer);
+    })();
+  </script>
 </body>
 </html>
