@@ -1,18 +1,11 @@
 flowchart LR
-  subgraph NEG["Negocio"]
-    N1([Necesita área nueva])
-  end
-  subgraph ADM["Menu-admin / SQL"]
-    A1[Crear menu_family]
-    A2[Crear menu_group]
-    A3[Enlazar menu_group_item]
-    A4[Configurar menu_target]
-    A5[Asignar role_menu_item]
-  end
-  subgraph ID["Identidad SSO"]
-    I1[Asignar usuario_role]
-  end
-  subgraph OUT["Resultado"]
-    R1([Cubo visible al usuario con rol])
-  end
-  N1 --> A1 --> A2 --> A3 --> A4 --> A5 --> I1 --> R1
+  N1([Necesitamos un<br/>área nueva]) --> A1[Crear el cubo<br/>ej. Importación]
+  A1 --> A2[Crear el submenú<br/>dentro del cubo]
+  A2 --> A3[Colocar las opciones<br/>en ese submenú]
+  A3 --> A4[Definir a qué pantalla<br/>abre cada opción]
+  A4 --> A5[Decidir qué perfiles<br/>pueden verlas]
+  A5 --> I1[Asignar el perfil<br/>a las personas]
+  I1 --> R1([Listo: el usuario<br/>ve el nuevo cubo])
+
+  style N1 fill:#0ea5e9,stroke:#0369a1,color:#04111f
+  style R1 fill:#34d399,stroke:#059669,color:#052e1b

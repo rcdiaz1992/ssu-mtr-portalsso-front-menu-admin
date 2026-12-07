@@ -1,85 +1,28 @@
-erDiagram
-  USUARIOS ||--o{ USUARIO_ROLE : tiene
-  ROLES ||--o{ USUARIO_ROLE : asignado
-  ROLES ||--o{ ROLE_MENU_ITEM : autoriza
-  ROLES ||--o{ MODULO_ROLE_MENU : legacy_auth
-  USUARIOS ||--o{ SESSIONES : abre
+flowchart TB
+  subgraph PERSONAS["Personas y permisos"]
+    U[Persona usuaria]
+    R[Perfil / rol]
+    UR[Asignación<br/>persona ↔ perfil]
+    U --- UR
+    R --- UR
+  end
 
-  MENU_FAMILY ||--o{ MENU_GROUP : contiene
-  MENU_GROUP ||--o{ MENU_GROUP_ITEM : agrupa
-  MENU_ITEM ||--o{ MENU_GROUP_ITEM : ubicada_en
-  MENU_ITEM ||--o| MENU_TARGET : navega
-  MENU_ITEM ||--o{ ROLE_MENU_ITEM : visible_a
-  MENU_ITEM ||--o{ MENU_ITEM : parent_id
+  subgraph MENU["Menú del portal"]
+    C[Cubo<br/>ej. Importación]
+    S[Submenú<br/>ej. Principal]
+    O[Opción<br/>ej. Gestión de roles]
+    C --> S
+    S --> O
+  end
 
-  MENUS ||--o{ MENU_OPCIONES : padre
-  MENUS ||--o{ MENU_OPCIONES : hijo
-  MENUS ||--o{ MODULO_ROLE_MENU : menu_id
-  MODULOS ||--o{ MODULO_ROLE_MENU : modulo_id
-  MODULOS ||--o{ MENU_TARGET : module_id
-  MENUS ||--o| MENU_ITEM : legacy_menu_id
+  subgraph DESTINO["Al hacer clic"]
+    D[Pantalla de destino<br/>sistema anterior o portal nuevo]
+    O --> D
+  end
 
-  USUARIOS {
-    bigint id PK
-    string usuario
-  }
-  ROLES {
-    bigint id PK
-    string nombre_role
-    boolean disabled
-  }
-  USUARIO_ROLE {
-    bigint usuario_id FK
-    bigint role_id FK
-  }
-  SESSIONES {
-    bigint id PK
-    bigint usuario_id FK
-  }
-  MENU_FAMILY {
-    bigint id PK
-    string code UK
-    string name
-  }
-  MENU_GROUP {
-    bigint id PK
-    bigint family_id FK
-    string code UK
-  }
-  MENU_ITEM {
-    bigint id PK
-    string code UK
-    string title
-    bigint legacy_menu_id UK
-  }
-  MENU_GROUP_ITEM {
-    bigint group_id FK
-    bigint menu_item_id FK
-    int sort_order
-  }
-  MENU_TARGET {
-    bigint menu_item_id PK
-    string open_mode
-    string portal_route
-  }
-  ROLE_MENU_ITEM {
-    bigint role_id FK
-    bigint menu_item_id FK
-  }
-  MENUS {
-    bigint id PK
-    string titulo
-  }
-  MENU_OPCIONES {
-    bigint menu_id FK
-    bigint opcion_id FK
-  }
-  MODULO_ROLE_MENU {
-    bigint role_id FK
-    bigint menu_id FK
-    bigint modulo_id FK
-  }
-  MODULOS {
-    bigint id PK
-    string codigo UK
-  }
+  R -->|define qué opciones ve| O
+
+  style U fill:#60a5fa,stroke:#2563eb,color:#04111f
+  style C fill:#34d399,stroke:#059669,color:#052e1b
+  style O fill:#fbbf24,stroke:#b45309,color:#1f1405
+  style D fill:#c4b5fd,stroke:#7c3aed,color:#1f0a2e

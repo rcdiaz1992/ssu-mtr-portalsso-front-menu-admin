@@ -3,1116 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Menú Portal V1/V2 — Beneficios, mejoras y porqués</title>
+  <title>Menú del Portal — Guía sencilla</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --line: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --ok: #34d399;
-      --warn: #fbbf24;
-      --bad: #f87171;
-      --v1: #fb923c;
-      --v2: #60a5fa;
-      --why: #c4b5fd;
+      --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #e2e8f0;
+      --muted: #94a3b8; --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24;
+      --v1: #fb923c; --v2: #60a5fa;
     }
     * { box-sizing: border-box; }
-    html, body {
-      margin: 0; height: 100%;
-      font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
-      background: radial-gradient(1200px 600px at 10% -10%, #1e3a5f 0%, transparent 50%),
-                  radial-gradient(900px 500px at 100% 0%, #134e4a 0%, transparent 45%),
-                  var(--bg);
-      color: var(--text);
-    }
-    .deck { height: 100%; overflow: hidden; position: relative; }
-    .slide {
-      display: none; height: 100%; padding: 28px 44px 70px;
-      overflow: auto;
-    }
-    .slide.active { display: block; animation: fade .22s ease; }
-    @keyframes fade { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
-    h2 { margin: 0 0 10px; font-size: 1.45rem; color: #f8fafc; }
-    h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--accent); }
-    p, li { color: var(--text); line-height: 1.45; }
-    .lead { color: var(--muted); font-size: 1.02rem; max-width: 980px; }
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-      margin-right: 6px;
-    }
+    html, body { margin: 0; height: 100%; font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif; color: var(--text);
+      background: radial-gradient(1000px 500px at 10% -10%, #1e3a5f 0%, transparent 50%), var(--bg); }
+    .deck { height: 100%; overflow: hidden; }
+    .slide { display: none; height: 100%; padding: 32px 48px 70px; overflow: auto; }
+    .slide.active { display: block; animation: fade .2s ease; }
+    .slide.diagram-slide.active { display: flex; flex-direction: column; }
+    @keyframes fade { from { opacity: .4; } to { opacity: 1; } }
+    h1 { margin: 0 0 10px; font-size: 2rem; }
+    h2 { margin: 0 0 12px; font-size: 1.5rem; }
+    h3 { margin: 14px 0 8px; color: var(--accent); font-size: 1.05rem; }
+    .lead { color: var(--muted); font-size: 1.08rem; max-width: 920px; line-height: 1.5; }
+    p, li { line-height: 1.5; }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .78rem; margin-bottom: 10px; }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:.72rem; font-weight:700; margin-right:6px; text-transform:uppercase; }
     .badge.v1 { background: rgba(251,146,60,.18); color: var(--v1); border: 1px solid rgba(251,146,60,.35); }
     .badge.v2 { background: rgba(96,165,250,.18); color: var(--v2); border: 1px solid rgba(96,165,250,.35); }
     .badge.ok { background: rgba(52,211,153,.14); color: var(--ok); border: 1px solid rgba(52,211,153,.35); }
-    .badge.why { background: rgba(196,181,253,.14); color: var(--why); border: 1px solid rgba(196,181,253,.35); }
-    .grid { display: grid; gap: 12px; }
+    .grid { display: grid; gap: 14px; }
     .grid.2 { grid-template-columns: 1fr 1fr; }
     .grid.3 { grid-template-columns: 1fr 1fr 1fr; }
-    .card {
-      background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.9));
-      border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.22);
-    }
-    .card small { color: var(--muted); }
-    table {
-      width: 100%; border-collapse: collapse; font-size: .86rem;
-      background: rgba(15,23,42,.55); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-    }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: rgba(51,65,85,.55); color: #cbd5e1; font-size: .74rem; letter-spacing: .03em; text-transform: uppercase; }
-    tr:last-child td { border-bottom: 0; }
-    code, .mono {
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: .84em; color: #a5f3fc;
-    }
-    .sql {
-      background: #020617; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 11px 13px; overflow: auto; color: #bbf7d0; font-size: .8rem; line-height: 1.4;
-      white-space: pre; font-family: ui-monospace, Consolas, monospace;
-    }
-    .formula {
-      display: inline-block; margin: 6px 0 10px; padding: 9px 13px; border-radius: 10px;
-      background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.35); color: var(--ok);
-      font-weight: 700;
-    }
-    .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 52px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 16px; background: rgba(2,6,23,.9); border-top: 1px solid var(--line);
-      backdrop-filter: blur(8px); z-index: 5;
-    }
-    .nav button {
-      background: #1e293b; color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 7px 13px; cursor: pointer; font-weight: 600;
-    }
-    .nav button:hover { border-color: var(--accent); color: white; }
-    .progress { color: var(--muted); font-size: .88rem; }
-    .tree { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; line-height: 1.5; color: #cbd5e1; }
-    .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#0f172a; border:1px solid var(--line); font-size:.74rem; color:var(--muted); margin-right:6px; }
-    ul.compact { margin: 6px 0 0; padding-left: 18px; }
-    ul.compact li { margin: 4px 0; }
-    .title-slide { display:flex; flex-direction:column; justify-content:center; min-height: calc(100% - 12px); }
-    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; margin-bottom: 10px; }
-    .compare-row td:nth-child(2) { color: #fdba74; }
-    .compare-row td:nth-child(3) { color: #93c5fd; }
-    .callout {
-      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid rgba(196,181,253,.35); background: rgba(196,181,253,.08);
-      color: #ddd6fe; font-size: .92rem;
-    }
-    .point-tag { font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
-    .slide.diagram-slide {
-      display: none; flex-direction: column; padding-bottom: 60px;
-    }
-    .slide.diagram-slide.active { display: flex; }
-    .slide.diagram-slide h2 { margin-bottom: 6px; }
-    .slide.diagram-slide .lead { margin-bottom: 8px; }
-    .zoom-viewer {
-      flex: 1; min-height: 0;
-      display: flex; flex-direction: column;
-      background: #020617; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
-    }
-    .zoom-toolbar {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 7px 10px; border-bottom: 1px solid var(--line); background: rgba(15,23,42,.92);
-      position: relative; z-index: 3; flex: 0 0 auto;
-    }
-    .zoom-toolbar button {
-      background: #1e293b; color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700;
-      position: relative; z-index: 4; pointer-events: auto;
-    }
-    .zoom-toolbar button:hover { border-color: var(--accent); color: #fff; }
-    .zoom-label { color: var(--muted); font-size: .84rem; min-width: 48px; }
-    .zoom-hint { color: var(--muted); font-size: .74rem; margin-left: auto; }
-    .zoom-stage {
-      flex: 1; min-height: 0; overflow: auto; cursor: grab; background: #020617;
-    }
-    .zoom-stage.dragging { cursor: grabbing; }
-    .zoom-canvas {
-      display: inline-block; transform-origin: 0 0; will-change: transform;
-    }
-    .zoom-stage img {
-      display: block; width: auto; height: auto; max-width: none;
-      user-select: none; -webkit-user-drag: none; pointer-events: none;
-    }
-    @media (max-width: 980px) {
-      .slide { padding: 20px 14px 68px; }
-      .grid.2, .grid.3 { grid-template-columns: 1fr; }
-      h1 { font-size: 1.5rem; }
-    }
+    .card { background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.9)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; background: rgba(15,23,42,.55); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: rgba(51,65,85,.55); color: #cbd5e1; font-size: .78rem; text-transform: uppercase; }
+    .callout { margin-top: 12px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(56,189,248,.35); background: rgba(56,189,248,.08); color: #e0f2fe; }
+    .title-slide { display:flex; flex-direction:column; justify-content:center; min-height: calc(100% - 20px); }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
+    .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; cursor: pointer; font-weight: 600; }
+    .progress { color: var(--muted); }
+    .ok { color: var(--ok); } .warn { color: var(--warn); }
+    .zoom-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #020617; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .zoom-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+    .zoom-toolbar button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700; }
+    .zoom-label, .zoom-hint { color: var(--muted); font-size: .84rem; }
+    .zoom-hint { margin-left: auto; }
+    .zoom-stage { flex: 1; min-height: 0; overflow: auto; cursor: grab; }
+    .zoom-canvas { display: inline-block; transform-origin: 0 0; }
+    .zoom-stage img { display: block; max-width: none; height: auto; pointer-events: none; user-select: none; }
+    @media (max-width: 900px) { .grid.2, .grid.3 { grid-template-columns: 1fr; } .slide { padding: 22px 16px 68px; } }
   </style>
 </head>
 <body>
-<div class="deck" id="deck">
+<div class="deck">
 
-  <!-- 1 -->
   <section class="slide active">
     <div class="title-slide">
-      <div class="kicker">Portal SSO · Presentación ampliada</div>
-      <h1>Menú V1 → V2: qué mejora, por qué y para qué sirve cada tabla</h1>
-      <p class="lead">En cada punto se explica: <b>qué es</b>, <b>beneficio</b>, <b>mejora vs la forma anterior</b> y <b>por qué importa</b>. Incluye ejemplos de tablas y flujos operativos.</p>
-      <div style="margin-top:20px">
-        <span class="badge v1">Antes / V1</span>
-        <span class="badge v2">Ahora / V2</span>
+      <div class="kicker">Portal Aduana · Guía para todos</div>
+      <h1>Cómo funciona el menú del portal</h1>
+      <p class="lead">Explicación sencilla: qué ve cada persona, cómo se organizan los cubos y cómo se dan permisos. Sin tecnicismos innecesarios.</p>
+      <div style="margin-top:22px">
+        <span class="badge v1">Antes</span>
+        <span class="badge v2">Ahora</span>
         <span class="badge ok">Beneficio</span>
-        <span class="badge why">Por qué</span>
-      </div>
-      <p class="lead" style="margin-top:24px">Navega con ← →. Ideal para explicar a equipo funcional + técnico.</p>
-    </div>
-  </section>
-
-  <!-- 2 -->
-  <section class="slide">
-    <h2>1. El problema de partida (antes de V2)</h2>
-    <p class="lead">Sin un modelo de cubos persistido, el portal dependía de menús legacy y cambios frágiles.</p>
-    <table>
-      <thead><tr><th>Dolor</th><th>Cómo se sentía en V1</th><th>Impacto</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Reordenar / mover opciones</td>
-          <td>SQL manual o pantallas legacy poco claras</td>
-          <td class="bad">Alto riesgo de romper permisos o rutas</td>
-        </tr>
-        <tr>
-          <td>Crear “cubo” de negocio</td>
-          <td>No había entidad de cubo; se improvisaba en código/config</td>
-          <td class="warn">Poco flexible para negocio</td>
-        </tr>
-        <tr>
-          <td>Quién ve qué</td>
-          <td>Permisos mezclados con módulos/menús históricos</td>
-          <td class="warn">Difícil auditar y explicar</td>
-        </tr>
-        <tr>
-          <td>Rutas nuevas del portal Angular</td>
-          <td>Modelo pensado solo para path legacy SSO</td>
-          <td class="bad">No hay destino limpio tipo <code>/portal/menu-admin</code></td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué V2</span> Separar <b>estructura visual</b>, <b>navegación</b> y <b>permiso</b> permite cambiar una sin romper las otras.</div>
-  </section>
-
-  <!-- 3 -->
-  <section class="slide">
-    <h2>2. Comparación global V1 vs V2</h2>
-    <table class="compare-row">
-      <thead><tr><th>Punto</th><th>Antes (V1)</th><th>Ahora (V2)</th><th>Beneficio</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Unidad visual</td>
-          <td>Menús/opciones planos o por módulo</td>
-          <td>Cubo → rama → opción</td>
-          <td>Negocio entiende el portal como “cubos”</td>
-        </tr>
-        <tr>
-          <td>Persistencia de orden</td>
-          <td>Dependiente de legacy / código</td>
-          <td><code>sort_order</code> en BD</td>
-          <td>Lo que arrastras queda guardado</td>
-        </tr>
-        <tr>
-          <td>Administración</td>
-          <td>SQL / pantallas viejas</td>
-          <td><code>/portal/menu-admin</code></td>
-          <td>Operación sin redeploy del FE por cada rename</td>
-        </tr>
-        <tr>
-          <td>Permisos</td>
-          <td><code>modulo_role_menu</code> (acoplado)</td>
-          <td><code>role_menu_item</code> + <code>usuario_role</code></td>
-          <td>Visibilidad auditable por opción</td>
-        </tr>
-        <tr>
-          <td>Destino</td>
-          <td>Solo módulo+path</td>
-          <td>LEGACY_SSO o PORTAL_ROUTE</td>
-          <td>Conviven pantallas viejas y nuevas</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué no se borra V1</span> Hay pantallas productivas que aún abren por módulo/path. V2 <b>envuelve</b> y reutiliza, no corta el legado de golpe.</div>
-  </section>
-
-  <!-- Inventario 2.A -->
-  <section class="slide">
-    <h2>2. Inventario de tablas (detalle)</h2>
-    <p class="lead">Mapa completo del esquema usado por el menú. Cada fila tiene ejemplo concreto más abajo.</p>
-    <table>
-      <thead>
-        <tr><th>Tabla</th><th>Capa</th><th>Responsabilidad</th><th>Ejemplo real</th><th>Beneficio</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="mono">menu_family</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Cubo del home</td>
-          <td>Importación e Ingreso</td>
-          <td>Área de negocio administrable</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_group</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Rama / submenú del cubo</td>
-          <td>Principal, Gestión de Usuarios</td>
-          <td>Organiza sin saturar el cubo</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_item</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Catálogo de opciones</td>
-          <td>Gestión de roles</td>
-          <td>Una opción, muchas ubicaciones</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_group_item</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Ubicación + orden</td>
-          <td>item 101 dentro de grupo Principal</td>
-          <td>Mover sin tocar permisos</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_target</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Destino de navegación</td>
-          <td>LEGACY_SSO → gestionRoles</td>
-          <td>Convive Angular + SSO viejo</td>
-        </tr>
-        <tr>
-          <td class="mono">role_menu_item</td>
-          <td><span class="badge v2">V2</span></td>
-          <td>Rol ↔ opción</td>
-          <td>OCE_SOPORTE ve item 101</td>
-          <td>Permiso auditable por opción</td>
-        </tr>
-        <tr>
-          <td class="mono">usuario_role</td>
-          <td>Auth</td>
-          <td>Usuario ↔ rol</td>
-          <td>jperez tiene OCE_SOPORTE</td>
-          <td>Reutiliza gobierno de identidad</td>
-        </tr>
-        <tr>
-          <td class="mono">usuarios / roles / sessiones</td>
-          <td>Auth</td>
-          <td>Identidad y sesión</td>
-          <td>token con roles activos</td>
-          <td>Misma sesión para V1 y V2</td>
-        </tr>
-        <tr>
-          <td class="mono">menus</td>
-          <td><span class="badge v1">V1</span></td>
-          <td>Catálogo histórico de menú</td>
-          <td>id=132 “Asignación/Gestión roles”</td>
-          <td>Fuente de <code>legacy_menu_id</code></td>
-        </tr>
-        <tr>
-          <td class="mono">menu_opciones</td>
-          <td><span class="badge v1">V1</span></td>
-          <td>Padre ↔ hijo legacy</td>
-          <td>menu_id=49, opcion_id=132</td>
-          <td>Hereda jerarquía a <code>parent_id</code></td>
-        </tr>
-        <tr>
-          <td class="mono">modulo_role_menu</td>
-          <td><span class="badge v1">V1</span></td>
-          <td>Permiso legacy módulo/rol/menú</td>
-          <td>rol X + menú 132 + módulo sso_admin</td>
-          <td>Semilla de target y role_menu_item</td>
-        </tr>
-        <tr>
-          <td class="mono">modulos</td>
-          <td>Compartido</td>
-          <td>Catálogo de módulos</td>
-          <td>codigo=sso_admin</td>
-          <td>Destinos LEGACY_SSO</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- Inventario 2.B -->
-  <section class="slide">
-    <h2>2.1 Ejemplo por tabla — estructura V2</h2>
-    <h3><code>menu_family</code></h3>
-    <table>
-      <thead><tr><th>id</th><th>code</th><th>name</th><th>icon</th><th>color</th><th>sort_order</th><th>enabled</th></tr></thead>
-      <tbody>
-        <tr><td>7</td><td>admin</td><td>Administración</td><td>settings</td><td>#1f6fb2</td><td>90</td><td>true</td></tr>
-        <tr><td>1</td><td>ingreso</td><td>Importación e Ingreso</td><td>file-input</td><td>#1f6fb2</td><td>10</td><td>true</td></tr>
-      </tbody>
-    </table>
-    <p class="lead">Beneficio: renombrar “Importación e Ingreso” → “Importación” es un UPDATE de <code>name</code>, no un redeploy.</p>
-
-    <h3><code>menu_group</code></h3>
-    <table>
-      <thead><tr><th>id</th><th>family_id</th><th>code</th><th>name</th><th>sort_order</th></tr></thead>
-      <tbody>
-        <tr><td>71</td><td>7 (admin)</td><td>admin-m6</td><td>Gestión de Usuarios</td><td>10</td></tr>
-        <tr><td>11</td><td>1 (ingreso)</td><td>ingreso-m0</td><td>Principal</td><td>10</td></tr>
-      </tbody>
-    </table>
-
-    <h3><code>menu_item</code> + puente legacy</h3>
-    <table>
-      <thead><tr><th>id (V2)</th><th>code</th><th>title</th><th>item_type</th><th>legacy_menu_id</th><th>Origen</th></tr></thead>
-      <tbody>
-        <tr><td>101</td><td>legacy.132</td><td>Gestión de roles</td><td>OPTION</td><td class="warn"><b>132</b></td><td>Heredado de <code>menus.id=132</code></td></tr>
-        <tr><td>102</td><td>portal.gestor-cubos</td><td>Gestor de contenido…</td><td>OPTION</td><td class="muted">null</td><td>Nativa V2 (no existe en menus)</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- Inventario 2.C -->
-  <section class="slide">
-    <h2>2.2 Ejemplo por tabla — ubicación, destino y permiso</h2>
-    <h3><code>menu_group_item</code> (dónde vive)</h3>
-    <table>
-      <thead><tr><th>group_id</th><th>menu_item_id</th><th>sort_order</th><th>Lectura de negocio</th></tr></thead>
-      <tbody>
-        <tr><td>71 (Gestión de Usuarios)</td><td>101</td><td>1</td><td>Opción dentro del cubo Administración</td></tr>
-        <tr><td>11 (Principal)</td><td>101</td><td>10</td><td class="warn">Si mueves aquí: misma opción, otro cubo</td></tr>
-        <tr><td>71</td><td>102</td><td>2</td><td>Gestor de cubos también en Administración</td></tr>
-      </tbody>
-    </table>
-
-    <h3><code>menu_target</code> (a dónde abre)</h3>
-    <table>
-      <thead><tr><th>menu_item_id</th><th>open_mode</th><th>module</th><th>path / portal_route</th><th>Resultado al click</th></tr></thead>
-      <tbody>
-        <tr><td>101</td><td>LEGACY_SSO</td><td>sso_admin</td><td>gestionRoles</td><td>Pantalla SSO legacy</td></tr>
-        <tr><td>102</td><td>PORTAL_ROUTE</td><td>—</td><td>/portal/menu-admin</td><td>Ruta Angular del portal</td></tr>
-      </tbody>
-    </table>
-
-    <h3><code>role_menu_item</code> + <code>usuario_role</code></h3>
-    <table>
-      <thead><tr><th>Tabla</th><th>Ejemplo</th><th>Efecto</th></tr></thead>
-      <tbody>
-        <tr><td class="mono">role_menu_item</td><td>OCE_SOPORTE ↔ item 101</td><td>Ese rol puede ver “Gestión de roles”</td></tr>
-        <tr><td class="mono">usuario_role</td><td>jperez ↔ OCE_SOPORTE</td><td>jperez hereda esa visibilidad</td></tr>
-        <tr><td class="mono">sessiones</td><td>token de jperez con roles activos</td><td>El API filtra el árbol V2 al entrar</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge ok">Beneficio del desacople</span> Puedes mover 101 de Administración a Importación sin rehacer roles ni destino.</div>
-  </section>
-
-  <!-- Inventario 2.D — legacy_menu_id -->
-  <section class="slide">
-    <h2>2.3 <code>legacy_menu_id</code> — de dónde se hereda</h2>
-    <p class="lead">No es un id inventado: es el <b><code>sga_auth.menus.id</code></b> histórico, copiado en la migración V2.</p>
-
-    <div class="grid 2">
-      <div class="card">
-        <h3><span class="badge v1">Origen V1</span> <code>menus</code></h3>
-        <table>
-          <thead><tr><th>menus.id</th><th>titulo / descripcion</th><th>orden</th></tr></thead>
-          <tbody>
-            <tr><td class="warn"><b>132</b></td><td>Asignación / Gestión de roles</td><td>…</td></tr>
-            <tr><td>2282</td><td>Otra opción histórica</td><td>…</td></tr>
-          </tbody>
-        </table>
-        <p style="margin-top:8px">También intervienen:</p>
-        <ul class="compact">
-          <li><code>menu_opciones</code>: padre/hijo (<code>menu_id</code>, <code>opcion_id</code>)</li>
-          <li><code>modulo_role_menu</code>: rol + menú + módulo (+ path vía join)</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3><span class="badge v2">Destino V2</span> <code>menu_item</code></h3>
-        <table>
-          <thead><tr><th>menu_item.id</th><th>code</th><th>legacy_menu_id</th></tr></thead>
-          <tbody>
-            <tr><td>101</td><td>legacy.132</td><td class="warn"><b>132</b></td></tr>
-            <tr><td>102</td><td>portal.gestor-cubos</td><td>null</td></tr>
-          </tbody>
-        </table>
-        <p style="margin-top:8px"><b>Regla:</b></p>
-        <ul class="compact">
-          <li>Opción migrada → <code>legacy_menu_id = menus.id</code></li>
-          <li>Opción nueva del portal → <code>null</code></li>
-          <li>UNIQUE: un legacy id solo puede mapear a un item</li>
-        </ul>
-      </div>
-    </div>
-
-    <h3>Script de migración (resumen)</h3>
-    <div class="sql">-- 01_ddl_and_migrate_legacy.sql
-INSERT INTO sga_auth.menu_item (..., legacy_menu_id, ...)
-SELECT
-  'legacy.' || m.id,          -- code
-  COALESCE(m.titulo, m.descripcion, ...),
-  m.id,                       -- << AQUÍ se hereda
-  'MIGRATION'
-FROM sga_auth.menus m;</div>
-  </section>
-
-  <!-- Inventario 2.E -->
-  <section class="slide">
-    <h2>2.4 Qué más se hereda junto con <code>legacy_menu_id</code></h2>
-    <table>
-      <thead><tr><th>Dato V2</th><th>Se hereda desde</th><th>Cómo</th><th>Ejemplo</th></tr></thead>
-      <tbody>
-        <tr>
-          <td class="mono">menu_item.legacy_menu_id</td>
-          <td class="mono">menus.id</td>
-          <td>Copia directa en migración</td>
-          <td>132 → 132</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_item.title</td>
-          <td class="mono">menus.titulo / descripcion</td>
-          <td>COALESCE en INSERT</td>
-          <td>“Gestión de roles”</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_item.code</td>
-          <td>derivado</td>
-          <td><code>'legacy.' || menus.id</code></td>
-          <td>legacy.132</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_item.parent_id</td>
-          <td class="mono">menu_opciones</td>
-          <td>padre.legacy = menu_id, hijo.legacy = opcion_id</td>
-          <td>jerarquía histórica</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_item.item_type</td>
-          <td class="mono">modulo_role_menu</td>
-          <td>Si tiene modulo_id → OPTION; si no → FOLDER</td>
-          <td>132 = OPTION</td>
-        </tr>
-        <tr>
-          <td class="mono">menu_target</td>
-          <td class="mono">modulo_role_menu + menus + modulos</td>
-          <td>Primer módulo representativo + path</td>
-          <td>sso_admin / gestionRoles</td>
-        </tr>
-        <tr>
-          <td class="mono">role_menu_item</td>
-          <td class="mono">modulo_role_menu.role_id</td>
-          <td>Join por legacy_menu_id = menu_id</td>
-          <td>roles que ya veían el menú 132</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="callout">
-      <span class="badge why">Por qué existe el puente</span>
-      Permite seguir enlazando por el id que ya conocen soporte/DBA (<code>132</code>, <code>2282</code>) en SQL operativo,
-      sin reaprender los UUID/serial nuevos de V2. En seed/scripts: <code>JOIN menu_item mi ON mi.legacy_menu_id = 132</code>.
-    </div>
-  </section>
-
-  <!-- Inventario 2.F -->
-  <section class="slide">
-    <h2>2.5 Cómo localizar el origen de un <code>legacy_menu_id</code></h2>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Query de puente</h3>
-        <div class="sql">SELECT
-  mi.id AS v2_id,
-  mi.code,
-  mi.title,
-  mi.legacy_menu_id,
-  m.id AS menus_id,
-  m.titulo,
-  m.descripcion
-FROM sga_auth.menu_item mi
-LEFT JOIN sga_auth.menus m
-  ON m.id = mi.legacy_menu_id
-WHERE mi.legacy_menu_id = 132
-   OR mi.title ILIKE '%rol%';</div>
-      </div>
-      <div class="card">
-        <h3>Permisos legacy del mismo id</h3>
-        <div class="sql">SELECT r.nombre_role, mod.codigo, m.url
-FROM sga_auth.modulo_role_menu mrm
-JOIN sga_auth.roles r ON r.id = mrm.role_id
-JOIN sga_auth.menus m ON m.id = mrm.menu_id
-LEFT JOIN sga_auth.modulos mod ON mod.id = mrm.modulo_id
-WHERE mrm.menu_id = 132;</div>
-      </div>
-    </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Caso</th><th>legacy_menu_id</th><th>Qué significa</th><th>Qué hacer</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Opción migrada del SSO</td>
-          <td class="ok">tiene valor (ej. 132)</td>
-          <td>Nació en <code>menus</code></td>
-          <td>Enlazar/mover por ese id; permisos V2 ya pueden venir migrados</td>
-        </tr>
-        <tr>
-          <td>Opción nueva portal (gestor cubos)</td>
-          <td class="warn">NULL</td>
-          <td>No hay fila equivalente en <code>menus</code></td>
-          <td>Crear item + target PORTAL_ROUTE + role_menu_item a mano/admin</td>
-        </tr>
-        <tr>
-          <td>Id legacy que no aparece en V2</td>
-          <td>—</td>
-          <td>No migró o se filtró</td>
-          <td>Revisar <code>01_ddl_and_migrate_legacy.sql</code> / re-migrar</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- 4 -->
-  <section class="slide">
-    <h2>3. <code>menu_family</code> — el cubo</h2>
-    <div class="point-tag">Tabla de estructura V2</div>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Qué es</h3>
-        <p>Representa el <b>cubo</b> del home del portal: nombre, ícono, color, orden y si está habilitado.</p>
-        <table>
-          <thead><tr><th>Campo clave</th><th>Uso</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">code</td><td>Identificador estable (<code>admin</code>)</td></tr>
-            <tr><td class="mono">name</td><td>Texto que ve el usuario</td></tr>
-            <tr><td class="mono">sort_order</td><td>Orden entre cubos</td></tr>
-            <tr><td class="mono">enabled</td><td>Apagar sin borrar</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <h3>Antes vs ahora</h3>
-        <table>
-          <thead><tr><th>Antes</th><th>Ahora</th></tr></thead>
-          <tbody>
-            <tr><td>Cubo implícito en config/código</td><td>Fila real en BD</td></tr>
-            <tr><td>Rename = cambio de front/redeploy</td><td>Rename en admin o SQL</td></tr>
-            <tr><td>Difícil reordenar entre áreas</td><td>Cambiar <code>sort_order</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="grid 2" style="margin-top:12px">
-      <div class="card"><span class="badge ok">Beneficio</span><p>Negocio puede crear un área nueva (“Importación”) sin tocar código Angular.</p></div>
-      <div class="card"><span class="badge why">Por qué</span><p>El portal deja de ser “menú hardcodeado” y pasa a ser catálogo administrable.</p></div>
-    </div>
-  </section>
-
-  <!-- 5 -->
-  <section class="slide">
-    <h2>4. <code>menu_group</code> — la rama / submenú</h2>
-    <div class="point-tag">Tabla de estructura V2</div>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Qué es</h3>
-        <p>Agrupa opciones dentro de un cubo (ej. “Gestión de Usuarios”, “Principal”). Es el nivel de “carpeta”.</p>
-        <div class="tree" style="margin-top:8px">
-menu_family: Administración
- └── menu_group: Gestión de Usuarios
- └── menu_group: Configuración
-        </div>
-      </div>
-      <div class="card">
-        <h3>Mejora vs anterior</h3>
-        <table>
-          <thead><tr><th>Antes</th><th>Problema</th><th>V2</th></tr></thead>
-          <tbody>
-            <tr><td>Listas largas de opciones</td><td>Usuario se pierde</td><td>Ramas ordenables</td></tr>
-            <tr><td>Jerarquía rígida legacy</td><td>Costoso rearmar</td><td>Grupos independientes por cubo</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="grid 2" style="margin-top:12px">
-      <div class="card"><span class="badge ok">Beneficio</span><p>Organizar muchas opciones sin saturar el cubo; se puede crecer por área.</p></div>
-      <div class="card"><span class="badge why">Por qué</span><p>Separa “dónde se muestra” (grupo) de “qué es la opción” (<code>menu_item</code>).</p></div>
-    </div>
-  </section>
-
-  <!-- 6 -->
-  <section class="slide">
-    <h2>5. <code>menu_item</code> — la opción</h2>
-    <div class="point-tag">Catálogo de opciones (reutilizable)</div>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Qué es</h3>
-        <p>La opción clickeable en sí (título, código, vínculo opcional al menú legacy).</p>
-        <table>
-          <thead><tr><th>Campo</th><th>Para qué</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">title</td><td>Texto visible (“Gestión de roles”)</td></tr>
-            <tr><td class="mono">code</td><td>Clave estable de sistema</td></tr>
-            <tr><td class="mono">legacy_menu_id</td><td>Puente al id histórico V1</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <h3>Ejemplo</h3>
-        <table>
-          <thead><tr><th>id</th><th>title</th><th>legacy_menu_id</th></tr></thead>
-          <tbody>
-            <tr><td>101</td><td>Gestión de roles</td><td>132</td></tr>
-            <tr><td>102</td><td>Gestor de cubos</td><td>null (nativa V2)</td></tr>
-          </tbody>
-        </table>
-        <p style="margin-top:8px"><span class="badge v1">V1</span> 132 sigue existiendo en tablas legacy.<br>
-        <span class="badge v2">V2</span> 101 es la misma opción “modernizada”.</p>
-      </div>
-    </div>
-    <div class="callout"><span class="badge ok">Beneficio</span> Una opción se define <b>una vez</b> y puede vivir en distintos grupos/cubos sin duplicar la lógica de pantalla.
-    <br><span class="badge why">Por qué</span> Evita el anti-patrón “copiar la misma opción en 3 menús” del modelo viejo.</div>
-  </section>
-
-  <!-- 7 -->
-  <section class="slide">
-    <h2>6. <code>menu_group_item</code> — ubicación y orden</h2>
-    <div class="point-tag">La tabla más importante para “mover de un cubo a otro”</div>
-    <p class="lead">No es la opción: es el <b>enlace</b> opción↔grupo. Cambiar de cubo = cambiar este vínculo.</p>
-    <table>
-      <thead><tr><th>Escenario</th><th>Antes</th><th>Ahora</th><th>Beneficio</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Mover “Gestión de roles” a Importación</td>
-          <td>Editar estructuras legacy / riesgo alto</td>
-          <td>Cambiar <code>group_id</code> / reorder</td>
-          <td>Operación segura y reversible</td>
-        </tr>
-        <tr>
-          <td>Reordenar dentro del submenú</td>
-          <td>Poco predecible</td>
-          <td><code>sort_order</code> persistido</td>
-          <td>Lo que ves = lo que queda en BD</td>
-        </tr>
-        <tr>
-          <td>Quitar opción del cubo</td>
-          <td>A veces se “apagaba” mal</td>
-          <td>Unlink = borrar fila de enlace</td>
-          <td>La opción sigue existiendo en catálogo</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="grid 2" style="margin-top:12px">
-      <div class="card">
-        <h3>Ejemplo antes → después</h3>
-        <table>
-          <thead><tr><th></th><th>group</th><th>item</th><th>sort</th></tr></thead>
-          <tbody>
-            <tr><td>Antes</td><td>admin-m6</td><td>101</td><td>1</td></tr>
-            <tr><td>Después</td><td>demo_ingreso-m0</td><td>101</td><td>10</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <span class="badge why">Por qué es mejora</span>
-        <ul class="compact">
-          <li>Ubicación ≠ permiso ≠ destino</li>
-          <li>Mover no borra roles ni target</li>
-          <li>Admin puede drag &amp; drop sin SQL</li>
-        </ul>
       </div>
     </div>
   </section>
 
-  <!-- 8 -->
   <section class="slide">
-    <h2>7. <code>menu_target</code> — a dónde navega</h2>
-    <div class="point-tag">Desacopla “opción” de “tecnología de pantalla”</div>
+    <h2>1. La idea en una frase</h2>
+    <p class="lead">El portal muestra <b>cubos</b> (áreas de trabajo). Dentro hay opciones. Cada persona solo ve lo que su perfil le permite.</p>
+    <div class="grid 3" style="margin-top:18px">
+      <div class="card"><h3>Cubo</h3><p>Una caja grande del inicio, por ejemplo “Importación” o “Administración”.</p></div>
+      <div class="card"><h3>Opción</h3><p>Un botón o enlace dentro del cubo que abre una pantalla.</p></div>
+      <div class="card"><h3>Perfil</h3><p>El conjunto de permisos de la persona (qué puede ver y usar).</p></div>
+    </div>
+    <div class="callout">Regla simple: <b>si no tiene el perfil adecuado, no ve la opción</b>, aunque el cubo exista.</div>
+  </section>
+
+  <section class="slide">
+    <h2>2. Antes y ahora</h2>
     <table>
-      <thead><tr><th>open_mode</th><th>Campos</th><th>Ejemplo</th><th>Cuándo usar</th></tr></thead>
+      <thead><tr><th></th><th>Antes</th><th>Ahora</th><th>Qué gana el equipo</th></tr></thead>
       <tbody>
-        <tr>
-          <td class="mono">LEGACY_SSO</td>
-          <td>module_id + path</td>
-          <td>sso_admin / gestionRoles</td>
-          <td>Pantallas viejas que aún viven en SSO</td>
-        </tr>
-        <tr>
-          <td class="mono">PORTAL_ROUTE</td>
-          <td>portal_route</td>
-          <td>/portal/menu-admin</td>
-          <td>Pantallas nuevas Angular del portal</td>
-        </tr>
+        <tr><td>Organizar el menú</td><td>Cambios difíciles / poco claros</td><td>Se puede acomodar desde un administrador</td><td>Menos dependencia de desarrollo</td></tr>
+        <tr><td>Renombrar un área</td><td>A veces pedía republicar sistemas</td><td>Se cambia y queda guardado</td><td>Respuesta más rápida al negocio</td></tr>
+        <tr><td>Mover una opción</td><td>Riesgo de romper permisos</td><td>Se mueve de lugar sin quitar permisos</td><td>Reorganizar con tranquilidad</td></tr>
+        <tr><td>Quién ve qué</td><td>Difícil de explicar</td><td>Por opción y por perfil</td><td>Más claro para soporte y jefaturas</td></tr>
       </tbody>
     </table>
-    <div class="grid 2" style="margin-top:12px">
+  </section>
+
+  <section class="slide">
+    <h2>3. Las 3 piezas que hay que entender</h2>
+    <div class="grid 3">
       <div class="card">
-        <h3>Antes</h3>
-        <ul class="compact">
-          <li>Casi todo asumía módulo+path</li>
-          <li>Meter una ruta Angular obligaba a “trucos”</li>
-          <li>Migración total o nada</li>
-        </ul>
+        <h3>1. Dónde se muestra</h3>
+        <p>En qué cubo y en qué orden aparece la opción.</p>
+        <p class="ok">Ejemplo: “Gestión de roles” dentro de Administración.</p>
       </div>
       <div class="card">
-        <h3>Ahora + beneficio</h3>
-        <ul class="compact">
-          <li>Conviven ambos mundos en el mismo cubo</li>
-          <li>Migración pantalla por pantalla</li>
-          <li>Menu-admin puede ser opción nativa del portal</li>
-        </ul>
+        <h3>2. A dónde lleva</h3>
+        <p>Qué pantalla se abre al hacer clic.</p>
+        <p class="ok">Puede ser una pantalla antigua o una nueva del portal.</p>
+      </div>
+      <div class="card">
+        <h3>3. Quién puede verla</h3>
+        <p>Qué perfiles tienen permiso y a qué personas se les asignó ese perfil.</p>
+        <p class="ok">Sin esto, la opción no aparece.</p>
       </div>
     </div>
-    <div class="callout"><span class="badge why">Por qué</span> Sin esto, V2 no podría administrar pantallas nuevas sin reescribir todas las legacy.</div>
+    <div class="callout">Mover de cubo <b>no</b> cambia los permisos. Dar permiso <b>no</b> cambia el lugar. Son cosas separadas a propósito.</div>
   </section>
 
-  <!-- 9 -->
   <section class="slide">
-    <h2>8. Permisos V2: <code>role_menu_item</code></h2>
-    <div class="point-tag">Quién puede ver la opción (a nivel rol)</div>
-    <div class="formula">Visibilidad final = usuario_role ∩ role_menu_item</div>
+    <h2>4. Ejemplo cotidiano</h2>
+    <p class="lead">Juan debe ver “Gestión de roles”.</p>
     <table>
-      <thead><tr><th>Aspecto</th><th>Antes (V1)</th><th>Ahora (V2)</th><th>Mejora</th></tr></thead>
+      <thead><tr><th>Pregunta</th><th>Respuesta esperada</th><th>Si falta…</th></tr></thead>
       <tbody>
-        <tr>
-          <td>Granularidad</td>
-          <td>A menudo por módulo/menú legacy</td>
-          <td>Por opción concreta</td>
-          <td>Menos “todo o nada”</td>
-        </tr>
-        <tr>
-          <td>Auditoría</td>
-          <td>Difícil explicar a negocio</td>
-          <td>Matriz rol ↔ título de opción</td>
-          <td>Soporte y seguridad más claros</td>
-        </tr>
-        <tr>
-          <td>Mover de cubo</td>
-          <td>Podía enredar permisos</td>
-          <td>Permiso no depende de ubicación</td>
-          <td>Reorganizar sin rehacer seguridad</td>
-        </tr>
+        <tr><td>¿La opción está en algún cubo?</td><td>Sí, en Administración</td><td>Juan no la encuentra</td></tr>
+        <tr><td>¿Abre la pantalla correcta?</td><td>Sí</td><td>Aparece, pero el clic falla</td></tr>
+        <tr><td>¿Su perfil puede ver esa opción?</td><td>Sí</td><td>Otros la ven, Juan no</td></tr>
+        <tr><td>¿Juan tiene ese perfil?</td><td>Sí</td><td>No le aparece nada de ese perfil</td></tr>
       </tbody>
     </table>
-    <h3>Ejemplo de matriz</h3>
-    <table>
-      <thead><tr><th>rol</th><th>Gestión de roles</th><th>Gestor de cubos</th></tr></thead>
-      <tbody>
-        <tr><td>OCE_SOPORTE</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
-        <tr><td>CONSULTA_OCE</td><td class="bad">No</td><td class="bad">No</td></tr>
-        <tr><td>ADMIN_PORTAL</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué</span> El equipo deja de preguntar “¿en qué menú está?” para saber si alguien tiene acceso: pregunta “¿qué rol tiene la opción?”.</div>
-  </section>
-
-  <!-- 10 -->
-  <section class="slide">
-    <h2>9. <code>usuario_role</code> (+ sesión) — el usuario concreto</h2>
-    <div class="point-tag">Capa de identidad (ya existía; V2 la reutiliza mejor)</div>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Qué hace</h3>
-        <ul class="compact">
-          <li><code>usuario_role</code>: roles del usuario</li>
-          <li><code>sessiones</code>: roles vigentes del token/sesión</li>
-          <li>No define el árbol: solo autoriza</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h3>Mejora de uso con V2</h3>
-        <ul class="compact">
-          <li>Misma asignación de roles de siempre (Gestión de roles)</li>
-          <li>Pero el efecto se ve en cubos V2 filtrados</li>
-          <li>No hay que inventar “permiso por cubo” aparte</li>
-        </ul>
-      </div>
-    </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>usuario</th><th>roles</th><th>opciones con esos roles</th><th>¿ve gestor cubos?</th></tr></thead>
-      <tbody>
-        <tr><td>jperez</td><td>OCE_SOPORTE</td><td>incluye gestor</td><td class="ok">Sí</td></tr>
-        <tr><td>mlopez</td><td>CONSULTA_OCE</td><td>sin gestor</td><td class="bad">No</td></tr>
-        <tr><td>agomez</td><td>(ninguno útil)</td><td>—</td><td class="bad">No</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge ok">Beneficio</span> Un solo mecanismo de identidad sirve para legacy y portal nuevo.
-    <br><span class="badge why">Por qué</span> Evita duplicar “usuarios del menú V2” vs “usuarios SSO”.</div>
-  </section>
-
-  <!-- 11 -->
-  <section class="slide">
-    <h2>10. Tablas legacy V1 — para qué siguen</h2>
-    <table>
-      <thead><tr><th>Tabla</th><th>Rol hoy</th><th>¿Se reemplaza?</th><th>Beneficio de mantenerlas</th></tr></thead>
-      <tbody>
-        <tr>
-          <td class="mono">menus / menu_opciones</td>
-          <td>Fuente histórica de opciones</td>
-          <td>Parcialmente (vía <code>legacy_menu_id</code>)</td>
-          <td>No reescribir todo de golpe</td>
-        </tr>
-        <tr>
-          <td class="mono">modulo_role_menu</td>
-          <td>Permisos legacy por módulo/menú</td>
-          <td>Para portal V2: <code>role_menu_item</code></td>
-          <td>Apps viejas siguen funcionando</td>
-        </tr>
-        <tr>
-          <td class="mono">modulos</td>
-          <td>Catálogo de módulos</td>
-          <td>No: lo usa <code>menu_target</code></td>
-          <td>Destinos LEGACY_SSO estables</td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="grid 2" style="margin-top:12px">
-      <div class="card"><span class="badge v1">Antes</span><p>Todo el portal “pensaba” en estas tablas.</p></div>
-      <div class="card"><span class="badge v2">Ahora</span><p>El home V2 lee el árbol nuevo; legacy queda de compatibilidad y puente.</p></div>
-    </div>
-    <div class="callout"><span class="badge why">Por qué no borrarlas aún</span> Cortar V1 antes de migrar pantallas rompe producción. V2 reduce dependencia, no la niega.</div>
-  </section>
-
-  <!-- 12 -->
-  <section class="slide">
-    <h2>11. Flujo A — crear cubo nuevo (paso a paso + porqués)</h2>
-    <table>
-      <thead><tr><th>#</th><th>Acción</th><th>Tabla</th><th>Beneficio inmediato</th><th>Vs forma anterior</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td>Crear cubo</td><td class="mono">menu_family</td><td>Área visible en home</td><td>Antes: config/código</td></tr>
-        <tr><td>2</td><td>Crear rama</td><td class="mono">menu_group</td><td>Orden interno</td><td>Antes: listas planas</td></tr>
-        <tr><td>3</td><td>Enlazar opción</td><td class="mono">menu_group_item</td><td>Aparece en el cubo</td><td>Antes: duplicar menú</td></tr>
-        <tr><td>4</td><td>Definir destino</td><td class="mono">menu_target</td><td>Click navega bien</td><td>Antes: solo path legacy</td></tr>
-        <tr><td>5</td><td>Roles de opción</td><td class="mono">role_menu_item</td><td>Control de quién ve</td><td>Antes: permisos opacos</td></tr>
-        <tr><td>6</td><td>Rol al usuario</td><td class="mono">usuario_role</td><td>Usuario concreto lo ve</td><td>Igual que SSO, reutilizado</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué este orden</span> Si das permiso antes de enlazar, el usuario “tiene acceso” a algo que aún no está en ningún cubo. Si enlazas sin permiso, el cubo existe pero nadie lo ve: ambos casos son fáciles de diagnosticar por capas.</div>
-  </section>
-
-  <!-- 13 -->
-  <section class="slide">
-    <h2>12. Flujo B — mover opción entre cubos</h2>
-    <p class="lead">Caso de negocio: “Gestión de roles” debe vivir en Importación, no en Administración.</p>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Qué se cambia</h3>
-        <div class="sql">-- solo ubicación
-UPDATE/DELETE+INSERT en menu_group_item
--- NO tocar role_menu_item
--- NO tocar menu_target
--- NO tocar usuario_role</div>
-      </div>
-      <div class="card">
-        <h3>Qué mejora vs antes</h3>
-        <ul class="compact">
-          <li><span class="ok">✓</span> No reasignar roles</li>
-          <li><span class="ok">✓</span> No romper la URL/destino</li>
-          <li><span class="ok">✓</span> Se puede hacer en menu-admin (drag)</td></li>
-          <li><span class="ok">✓</span> Queda auditado en BD, no en memoria</li>
-        </ul>
-      </div>
-    </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Pregunta de negocio</th><th>Respuesta técnica</th></tr></thead>
-      <tbody>
-        <tr><td>¿El usuario pierde el permiso al mover?</td><td class="ok">No. Permiso está en role_menu_item</td></tr>
-        <tr><td>¿Cambia a dónde abre?</td><td class="ok">No. Destino está en menu_target</td></tr>
-        <tr><td>¿Qué ve distinto?</td><td>Solo el cubo/rama donde aparece</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué es la gran mejora</span> En V1, “mover” muchas veces significaba tocar varias tablas acopladas. En V2 es un cambio de una sola relación.</div>
-  </section>
-
-  <!-- 14 -->
-  <section class="slide">
-    <h2>13. Flujo C — dar permiso a un usuario determinado</h2>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Camino recomendado</h3>
-        <ol>
-          <li>Asegurar opción en algún cubo (<code>menu_group_item</code>)</li>
-          <li>En menu-admin: marcar roles de la opción</li>
-          <li>En Gestión de roles SSO: asignar ese rol al usuario</li>
-          <li>Usuario vuelve a entrar / refresca sesión</li>
-        </ol>
-      </div>
-      <div class="card">
-        <h3>Por qué dos pantallas</h3>
-        <ul class="compact">
-          <li><b>menu-admin</b> = qué roles aplican a la opción</li>
-          <li><b>gestionRoles</b> = qué roles tiene la persona</li>
-          <li>Separación de deberes: contenido vs identidad</li>
-        </ul>
-      </div>
-    </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Si falta…</th><th>Síntoma</th><th>Dónde corregir</th></tr></thead>
-      <tbody>
-        <tr><td>role_menu_item</td><td>Nadie con ese rol ve la opción</td><td>menu-admin / SQL</td></tr>
-        <tr><td>usuario_role</td><td>Ese usuario no la ve (otros sí)</td><td>Gestión de roles</td></tr>
-        <tr><td>menu_group_item</td><td>Tiene permiso pero no aparece en cubo</td><td>menu-admin enlace</td></tr>
-        <tr><td>menu_target</td><td>Aparece pero click falla / va mal</td><td>target open_mode</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge ok">Beneficio</span> Diagnóstico por capas: ubicación, destino, permiso de opción, permiso de persona.</div>
-  </section>
-
-  <!-- 15 -->
-  <section class="slide">
-    <h2>14. Menu-admin vs solo SQL</h2>
-    <table>
-      <thead><tr><th>Capacidad</th><th>Solo BD</th><th>Menu-admin V2</th><th>Mejora</th></tr></thead>
-      <tbody>
-        <tr><td>Crear/renombrar cubo</td><td class="ok">Sí</td><td class="ok">Sí</td><td>Negocio no depende de DBA para textos</td></tr>
-        <tr><td>Drag &amp; drop orden</td><td class="warn">Manual UPDATE</td><td class="ok">Visual + POST persistido</td><td>Menos error humano</td></tr>
-        <tr><td>Asignar roles a opción</td><td class="ok">Sí</td><td class="ok">Sí</td><td>Misma verdad en BD</td></tr>
-        <tr><td>Asignar rol a usuario</td><td class="ok">Sí</td><td class="warn">No (usa gestionRoles)</td><td>Se mantiene gobierno de identidad</td></tr>
-        <tr><td>Persistencia</td><td class="ok">BD</td><td class="ok">BD (no memoria)</td><td>Refrescar no pierde cambios</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué no “todo en SQL”</span> SQL es potente para seed/migración, pero el día a día de rename/reorden necesita UI. Menu-admin no inventa otro modelo: escribe las mismas tablas.</div>
-  </section>
-
-  <!-- 16 -->
-  <section class="slide">
-    <h2>15. Ejemplo integral con tablas (mini caso)</h2>
-    <p class="lead">Objetivo: usuario <code>jperez</code> debe ver “Importación → Principal → Gestión de roles”.</p>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Estructura</h3>
-        <table>
-          <thead><tr><th>Tabla</th><th>Dato</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">menu_family</td><td>Importación</td></tr>
-            <tr><td class="mono">menu_group</td><td>Principal</td></tr>
-            <tr><td class="mono">menu_item</td><td>Gestión de roles (legacy 132)</td></tr>
-            <tr><td class="mono">menu_group_item</td><td>Principal ↔ item 101</td></tr>
-            <tr><td class="mono">menu_target</td><td>LEGACY_SSO → gestionRoles</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <h3>Permisos</h3>
-        <table>
-          <thead><tr><th>Tabla</th><th>Dato</th></tr></thead>
-          <tbody>
-            <tr><td class="mono">roles</td><td>OCE_SOPORTE</td></tr>
-            <tr><td class="mono">role_menu_item</td><td>OCE_SOPORTE ↔ 101</td></tr>
-            <tr><td class="mono">usuarios</td><td>jperez</td></tr>
-            <tr><td class="mono">usuario_role</td><td>jperez ↔ OCE_SOPORTE</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <table style="margin-top:12px">
-      <thead><tr><th>Si quitas…</th><th>Resultado para jperez</th><th>Lección</th></tr></thead>
-      <tbody>
-        <tr><td>menu_group_item</td><td>No ve la opción en el cubo</td><td>Sin ubicación no hay UI</td></tr>
-        <tr><td>role_menu_item</td><td>Cubo/opción filtrada</td><td>Sin permiso de opción</td></tr>
-        <tr><td>usuario_role</td><td>Igual: no ve</td><td>Sin rol personal</td></tr>
-        <tr><td>menu_target</td><td>Puede ver el tile pero navega mal</td><td>Destino es otra capa</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- 17 -->
-  <section class="slide">
-    <h2>16. Resumen de mejoras (una tabla para presentar)</h2>
-    <table>
-      <thead><tr><th>Punto</th><th>Beneficio</th><th>Mejora vs anterior</th><th>Por qué</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>Cubos en BD</td>
-          <td>Home administrable</td>
-          <td>Deja de depender de hardcode</td>
-          <td>Negocio cambia más rápido que los releases</td>
-        </tr>
-        <tr>
-          <td>Grupos / ramas</td>
-          <td>Orden comprensible</td>
-          <td>Menos menús planos</td>
-          <td>Escala cuando hay muchas opciones</td>
-        </tr>
-        <tr>
-          <td>group_item</td>
-          <td>Mover sin romper</td>
-          <td>Una relación vs varias tablas</td>
-          <td>Ubicación desacoplada</td>
-        </tr>
-        <tr>
-          <td>menu_target</td>
-          <td>Legacy + Angular juntos</td>
-          <td>Antes solo path SSO</td>
-          <td>Migración gradual</td>
-        </tr>
-        <tr>
-          <td>role_menu_item</td>
-          <td>Permiso por opción</td>
-          <td>Más claro que módulo/menú mezclado</td>
-          <td>Auditoría y soporte</td>
-        </tr>
-        <tr>
-          <td>menu-admin</td>
-          <td>Operación visual persistida</td>
-          <td>Menos SQL diario</td>
-          <td>Misma BD, mejor UX</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- 18 -->
-  <section class="slide">
-    <h2>17. Checklist de adopción (test) con criterio de éxito</h2>
-    <table>
-      <thead><tr><th>Prueba</th><th>Qué validar</th><th>Éxito</th></tr></thead>
-      <tbody>
-        <tr><td>Rename cubo</td><td>UPDATE family + refresh portal</td><td>Nuevo nombre sin redeploy FE</td></tr>
-        <tr><td>Mover opción</td><td>Cambia group_item, mismos roles</td><td>Aparece en otro cubo; mismo acceso</td></tr>
-        <tr><td>Usuario sin rol</td><td>Quitar usuario_role</td><td>Deja de ver la opción</td></tr>
-        <tr><td>PORTAL_ROUTE</td><td>Opción gestor cubos</td><td>Abre /portal/menu-admin</td></tr>
-        <tr><td>LEGACY_SSO</td><td>Opción gestionRoles</td><td>Abre pantalla SSO correcta</td></tr>
-        <tr><td>Persistencia</td><td>F5 después de drag</td><td>Orden se mantiene</td></tr>
-        <tr><td>WAR admin POST</td><td>Guardar desde UI</td><td>No 405 Method Not Allowed</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge why">Por qué estas pruebas</span> Cubren las 3 capas: estructura, destino y permiso. Si una falla, ya sabes en qué tabla mirar.</div>
-  </section>
-
-  <!-- Diagramas -->
-  <section class="slide">
-    <h2>18. Diagramas (dentro de la presentación)</h2>
-    <p class="lead">Las siguientes slides muestran los diagramas ya renderizados (SVG). Ya no se ve el código Mermaid.</p>
-    <table>
-      <thead><tr><th>Slide</th><th>Diagrama</th><th>Qué muestra</th></tr></thead>
-      <tbody>
-        <tr><td>18.1</td><td>Flujo</td><td>Sesión → rol → ubicación → destino</td></tr>
-        <tr><td>18.2</td><td>Proceso A</td><td>Crear cubo</td></tr>
-        <tr><td>18.3</td><td>Proceso B</td><td>Mover opción</td></tr>
-        <tr><td>18.4</td><td>Proceso C</td><td>Dar permiso</td></tr>
-        <tr><td>18.5</td><td>Proceso D</td><td>Migración / legacy_menu_id</td></tr>
-        <tr><td>18.6</td><td>ER completo</td><td>Entidades V2 + Auth + Legacy</td></tr>
-      </tbody>
-    </table>
-    <div class="callout"><span class="badge ok">También</span> Página dedicada: <code>diagramas-flujo-proceso-er.html</code> · Archify: <code>procesos-menu-v2.html</code></div>
   </section>
 
   <section class="slide diagram-slide">
-    <h2>18.1 Diagrama de flujo — visibilidad</h2>
-    <p class="lead">Usa − / + / Ajustar. Rueda = zoom · arrastrar = mover.</p>
-    <div class="zoom-viewer" data-zoom-default="0.36">
+    <h2>5. ¿Qué ve una persona al entrar?</h2>
+    <p class="lead">Flujo en lenguaje simple. Usa − / + si quieres acercar.</p>
+    <div class="zoom-viewer" data-zoom-default="0.45">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>36%</span>
-        <span class="zoom-hint">horizontal · rueda / arrastrar</span>
+        <span class="zoom-label" data-zoom-label>45%</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
       </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Flujo de visibilidad" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
-          </div>
-        </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Flujo de visibilidad" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+      </div></div>
     </div>
   </section>
 
   <section class="slide diagram-slide">
-    <h2>18.2 Proceso A — Crear cubo</h2>
-    <div class="zoom-viewer" data-zoom-default="0.42">
+    <h2>6. Cómo se crea un cubo nuevo</h2>
+    <p class="lead">Pasos de negocio: crear área, ordenar opciones, definir destino y permisos.</p>
+    <div class="zoom-viewer" data-zoom-default="0.45">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>45%</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
+      </div></div>
+    </div>
+  </section>
+
+  <section class="slide diagram-slide">
+    <h2>7. Cómo se mueve una opción de un cubo a otro</h2>
+    <p class="lead">Solo cambia de lugar. Quien podía verla, sigue pudiendo verla.</p>
+    <div class="zoom-viewer" data-zoom-default="0.5">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
@@ -1121,54 +176,33 @@ UPDATE/DELETE+INSERT en menu_group_item
         <span class="zoom-label" data-zoom-label>50%</span>
         <span class="zoom-hint">rueda / arrastrar</span>
       </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
-          </div>
-        </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
+      </div></div>
     </div>
   </section>
 
   <section class="slide diagram-slide">
-    <h2>18.3 Proceso B — Mover opción</h2>
+    <h2>8. Cómo se da permiso a una persona</h2>
+    <p class="lead">Primero la opción debe existir en un cubo; luego el perfil; luego la persona.</p>
     <div class="zoom-viewer" data-zoom-default="0.48">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>50%</span>
+        <span class="zoom-label" data-zoom-label>48%</span>
         <span class="zoom-hint">rueda / arrastrar</span>
       </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
-          </div>
-        </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+      </div></div>
     </div>
   </section>
 
   <section class="slide diagram-slide">
-    <h2>18.4 Proceso C — Dar permiso a un usuario</h2>
-    <div class="zoom-viewer" data-zoom-default="0.46">
-      <div class="zoom-toolbar">
-        <button type="button" data-zoom-out>−</button>
-        <button type="button" data-zoom-in>+</button>
-        <button type="button" data-zoom-reset>100%</button>
-        <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>50%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
-      </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
-          </div>
-        </div>
-    </div>
-  </section>
-
-  <section class="slide diagram-slide">
-    <h2>18.5 Proceso D — Migración / herencia V1→V2</h2>
+    <h2>9. Cómo se pasó del menú anterior al nuevo</h2>
+    <p class="lead">Se reutilizó lo que ya existía y se organizó en cubos del portal.</p>
     <div class="zoom-viewer" data-zoom-default="0.55">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
@@ -1178,45 +212,79 @@ UPDATE/DELETE+INSERT en menu_group_item
         <span class="zoom-label" data-zoom-label>55%</span>
         <span class="zoom-hint">rueda / arrastrar</span>
       </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
-          </div>
-        </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Migración" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+      </div></div>
     </div>
   </section>
 
   <section class="slide diagram-slide">
-    <h2>18.6 ER completo — entidades y relaciones</h2>
-    <div class="zoom-viewer" data-zoom-default="0.30">
+    <h2>10. Mapa general de piezas</h2>
+    <p class="lead">Relación entre persona, perfil, cubo, opción y pantalla.</p>
+    <div class="zoom-viewer" data-zoom-default="0.7">
       <div class="zoom-toolbar">
         <button type="button" data-zoom-out>−</button>
         <button type="button" data-zoom-in>+</button>
         <button type="button" data-zoom-reset>100%</button>
         <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>35%</span>
+        <span class="zoom-label" data-zoom-label>70%</span>
         <span class="zoom-hint">rueda / arrastrar</span>
       </div>
-      <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="ER completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
-          </div>
-        </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Mapa general" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+      </div></div>
     </div>
   </section>
 
-  <!-- 19 -->
+  <section class="slide">
+    <h2>11. ¿Quién hace qué?</h2>
+    <table>
+      <thead><tr><th>Necesidad</th><th>Dónde se hace</th><th>Quién suele hacerlo</th></tr></thead>
+      <tbody>
+        <tr><td>Crear o renombrar un cubo</td><td>Administrador de menú del portal</td><td>Equipo funcional / soporte autorizado</td></tr>
+        <tr><td>Mover o reordenar opciones</td><td>Administrador de menú</td><td>Equipo funcional / soporte autorizado</td></tr>
+        <tr><td>Decidir qué perfiles ven una opción</td><td>Administrador de menú</td><td>Soporte / seguridad operativa</td></tr>
+        <tr><td>Dar un perfil a una persona</td><td>Gestión de roles (pantalla de usuarios)</td><td>Administración de usuarios</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">El administrador de menú organiza el contenido. La asignación de perfiles a personas sigue en la gestión de usuarios.</div>
+  </section>
+
+  <section class="slide">
+    <h2>12. Checklist rápido si “no se ve”</h2>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Revisar en orden</h3>
+        <ol>
+          <li>¿La persona inició sesión?</li>
+          <li>¿La opción está en un cubo?</li>
+          <li>¿El perfil puede ver esa opción?</li>
+          <li>¿La persona tiene ese perfil?</li>
+          <li>¿Volvió a entrar o actualizó la pantalla?</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Errores frecuentes</h3>
+        <ul>
+          <li>Se creó el cubo, pero nadie tiene permiso.</li>
+          <li>Tiene permiso, pero la opción no está colocada.</li>
+          <li>Se movió de lugar y se buscó en el cubo anterior.</li>
+          <li>Se cambió el permiso, pero no se actualizó la sesión.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="slide">
     <div class="title-slide">
       <div class="kicker">Cierre</div>
-      <h1>Mensaje para el equipo</h1>
-      <p class="lead">V2 no es “otro menú paralelo por capricho”: es el mismo negocio, con capas separadas para <b>mostrar</b>, <b>navegar</b> y <b>autorizar</b>. Por eso reordenar es barato, migrar es gradual y explicar permisos es más simple.</p>
-      <div class="grid 3" style="margin-top:22px">
-        <div class="card"><small>Estructura</small><p class="mono">family → group → group_item → item</p></div>
-        <div class="card"><small>Navegación</small><p class="mono">menu_target</p></div>
-        <div class="card"><small>Permiso</small><p class="mono">role_menu_item ∩ usuario_role</p></div>
+      <h1>Para llevarse</h1>
+      <p class="lead">El menú nuevo separa tres cosas: <b>dónde se muestra</b>, <b>a dónde lleva</b> y <b>quién lo ve</b>. Por eso se puede reorganizar sin romper permisos, y explicar el acceso con más claridad.</p>
+      <div class="grid 3" style="margin-top:24px">
+        <div class="card"><h3>Cubos</h3><p>Organizan el trabajo</p></div>
+        <div class="card"><h3>Opciones</h3><p>Abren pantallas</p></div>
+        <div class="card"><h3>Perfiles</h3><p>Deciden la visibilidad</p></div>
       </div>
-      <p class="lead" style="margin-top:20px">Material: esta presentación + <code>diagramas-flujo-proceso-er.html</code> + <code>procesos-menu-v2.html</code> + <code>menu-v1-v2.html</code> + <code>04_replicar_funcionalidad_v1_v2.sql</code></p>
     </div>
   </section>
 
@@ -1232,141 +300,85 @@ UPDATE/DELETE+INSERT en menu_group_item
   var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
   var i = 0;
   var idx = document.getElementById('idx');
-  var total = document.getElementById('total');
-  total.textContent = slides.length;
-
-  var ZOOM_MIN = 0.15, ZOOM_MAX = 3, ZOOM_STEP = 0.1;
+  document.getElementById('total').textContent = String(slides.length);
+  var ZOOM_MIN = 0.1, ZOOM_MAX = 3, ZOOM_STEP = 0.1;
 
   function getZoomScale(root) {
-    var s = parseFloat(root.getAttribute('data-zoom-scale') || '');
-    if (!isFinite(s)) s = parseFloat(root.getAttribute('data-zoom-default') || '0.5');
-    return s;
+    var s = parseFloat(root.getAttribute('data-zoom-scale') || root.getAttribute('data-zoom-default') || '0.5');
+    return isFinite(s) ? s : 0.5;
   }
-
   function applyZoom(root) {
-    if (!root) return;
     var stage = root.querySelector('.zoom-stage');
     var canvas = root.querySelector('.zoom-canvas');
     var img = root.querySelector('img');
     var label = root.querySelector('[data-zoom-label]');
     if (!stage || !canvas || !img || !label) return;
-
     var scale = getZoomScale(root);
-    var w = img.naturalWidth || 900;
-    var h = img.naturalHeight || 600;
-    if (!img.naturalWidth) {
-      w = parseFloat(root.getAttribute('data-zoom-base-w') || '900');
-      h = parseFloat(root.getAttribute('data-zoom-base-h') || '600');
-    } else {
-      root.setAttribute('data-zoom-base-w', String(w));
-      root.setAttribute('data-zoom-base-h', String(h));
-    }
-
+    var w = img.naturalWidth || 900, h = img.naturalHeight || 600;
     canvas.style.transformOrigin = '0 0';
     canvas.style.transform = 'scale(' + scale + ')';
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
-    canvas.style.marginRight = Math.max(0, (w * scale) - w) + 'px';
-    canvas.style.marginBottom = Math.max(0, (h * scale) - h) + 'px';
+    canvas.style.marginRight = Math.max(0, w * scale - w) + 'px';
+    canvas.style.marginBottom = Math.max(0, h * scale - h) + 'px';
     label.textContent = Math.round(scale * 100) + '%';
   }
-
   function setZoom(root, next) {
-    var scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next));
-    root.setAttribute('data-zoom-scale', String(scale));
+    root.setAttribute('data-zoom-scale', String(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next))));
     applyZoom(root);
   }
-
   function fitZoom(root) {
-    if (!root) return;
     var stage = root.querySelector('.zoom-stage');
     var img = root.querySelector('img');
     if (!stage || !img) return;
-    var w = img.naturalWidth || parseFloat(root.getAttribute('data-zoom-base-w') || '900');
-    var h = img.naturalHeight || parseFloat(root.getAttribute('data-zoom-base-h') || '600');
-    var fitW = (stage.clientWidth - 24) / (w || 1);
-    var fitH = (stage.clientHeight - 24) / (h || 1);
-    setZoom(root, Math.min(1.2, Math.max(ZOOM_MIN, Math.min(fitW, fitH))));
+    var w = img.naturalWidth || 900, h = img.naturalHeight || 600;
+    setZoom(root, Math.min(1.2, Math.max(ZOOM_MIN, Math.min((stage.clientWidth - 24) / w, (stage.clientHeight - 24) / h))));
   }
-
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
     idx.textContent = String(i + 1);
     history.replaceState(null, '', '#' + (i + 1));
-    var active = slides[i];
-    if (!active) return;
-    active.querySelectorAll('.zoom-viewer').forEach(function (v) {
-      var img = v.querySelector('img');
-      if (img && !img.complete) {
-        img.addEventListener('load', function () { fitZoom(v); }, { once: true });
-      }
-      setTimeout(function () { fitZoom(v); }, 0);
-      setTimeout(function () { fitZoom(v); }, 220);
+    slides[i].querySelectorAll('.zoom-viewer').forEach(function (v) {
+      setTimeout(function () { fitZoom(v); }, 30);
+      setTimeout(function () { fitZoom(v); }, 200);
     });
   }
-
   document.getElementById('prev').onclick = function () { show(i - 1); };
   document.getElementById('next').onclick = function () { show(i + 1); };
-
   window.addEventListener('keydown', function (e) {
-    // no cambiar de slide si se interactúa con botones del zoom
-    if (e.target && e.target.closest && e.target.closest('button, input, textarea, select, a')) return;
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-      e.preventDefault();
-      show(i + 1);
-    }
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-      e.preventDefault();
-      show(i - 1);
-    }
-    if (e.key === 'Home') show(0);
-    if (e.key === 'End') show(slides.length - 1);
+    if (e.target && e.target.closest && e.target.closest('button,input,textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
   });
-
-  // Delegación global: funciona aunque el slide haya estado display:none al inicio
   document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    var btn = t.closest('[data-zoom-in], [data-zoom-out], [data-zoom-reset], [data-zoom-fit]');
+    var btn = e.target && e.target.closest && e.target.closest('[data-zoom-in],[data-zoom-out],[data-zoom-reset],[data-zoom-fit]');
     if (!btn) return;
     var root = btn.closest('.zoom-viewer');
     if (!root) return;
-    e.preventDefault();
-    e.stopPropagation();
-
+    e.preventDefault(); e.stopPropagation();
     var scale = getZoomScale(root);
     if (btn.hasAttribute('data-zoom-in')) setZoom(root, scale + ZOOM_STEP);
     else if (btn.hasAttribute('data-zoom-out')) setZoom(root, scale - ZOOM_STEP);
     else if (btn.hasAttribute('data-zoom-reset')) setZoom(root, 1);
-    else if (btn.hasAttribute('data-zoom-fit')) {
-      fitZoom(root);
-    }
+    else fitZoom(root);
   }, true);
-
   document.addEventListener('wheel', function (e) {
-    var stage = e.target && e.target.closest ? e.target.closest('.zoom-stage') : null;
+    var stage = e.target && e.target.closest && e.target.closest('.zoom-stage');
     if (!stage) return;
     var root = stage.closest('.zoom-viewer');
     if (!root) return;
     e.preventDefault();
-    e.stopPropagation();
-    var scale = getZoomScale(root);
-    setZoom(root, scale + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
+    setZoom(root, getZoomScale(root) + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
   }, { passive: false, capture: true });
-
-  (function enablePan() {
-    var dragging = false, root = null, stage = null, sx = 0, sy = 0, left = 0, top = 0;
+  (function pan() {
+    var dragging = false, stage = null, sx = 0, sy = 0, left = 0, top = 0;
     document.addEventListener('pointerdown', function (e) {
-      if (!e.target || !e.target.closest) return;
-      if (e.target.closest('.zoom-toolbar')) return;
+      if (!e.target.closest || e.target.closest('.zoom-toolbar')) return;
       stage = e.target.closest('.zoom-stage');
       if (!stage) return;
-      root = stage.closest('.zoom-viewer');
-      dragging = true;
-      stage.classList.add('dragging');
-      sx = e.clientX; sy = e.clientY;
-      left = stage.scrollLeft; top = stage.scrollTop;
+      dragging = true; stage.classList.add('dragging');
+      sx = e.clientX; sy = e.clientY; left = stage.scrollLeft; top = stage.scrollTop;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
     });
     document.addEventListener('pointermove', function (e) {
@@ -1376,10 +388,9 @@ UPDATE/DELETE+INSERT en menu_group_item
     });
     document.addEventListener('pointerup', function () {
       if (stage) stage.classList.remove('dragging');
-      dragging = false; stage = null; root = null;
+      dragging = false; stage = null;
     });
   })();
-
   var hash = parseInt((location.hash || '#1').slice(1), 10);
   show(isFinite(hash) && hash > 0 ? hash - 1 : 0);
 </script>

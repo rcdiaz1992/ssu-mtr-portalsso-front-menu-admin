@@ -1,10 +1,10 @@
 flowchart LR
-  P1([Mover opción<br/>a otro cubo]) --> P2[Abrir menu-admin]
-  P2 --> P3[Drag / unlink+link]
-  P3 --> P4[Persiste SOLO<br/>menu_group_item]
-  P4 --> P5{¿Cambió permiso?}
-  P5 -->|No| P6([Mismo acceso<br/>nueva ubicación])
-  P5 -->|Sí por error| P7[No tocar roles<br/>ni menu_target]
+  P1([Queremos mover una<br/>opción a otro cubo]) --> P2[Abrir el administrador<br/>de menú]
+  P2 --> P3[Arrastrar la opción<br/>al nuevo lugar]
+  P3 --> P4[Se guarda el cambio<br/>de ubicación]
+  P4 --> P5{¿Cambia quién<br/>puede verla?}
+  P5 -->|No| P6([Misma persona la ve,<br/>solo cambia de lugar])
+  P5 -->|No debería| P7[No tocar permisos<br/>ni destino]
   P7 --> P6
 
   style P4 fill:#38bdf8,stroke:#0284c7,color:#04111f

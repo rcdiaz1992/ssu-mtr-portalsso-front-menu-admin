@@ -1,19 +1,19 @@
 flowchart LR
-  A([Usuario entra]) --> B[Validar sesión/token]
-  B -->|sin sesión| X1([Redirect login])
-  B -->|ok| C[Roles activos<br/>sessiones + usuario_role]
-  C --> D[GET árbol V2 filtrado]
-  D --> E{¿role_menu_item?}
-  E -->|no| X2([Home vacío])
-  E -->|sí| F[Armar cubos<br/>family→group→item]
-  F --> G{¿menu_group_item?}
-  G -->|no| H[Autorizada<br/>pero no ubicada]
-  G -->|sí| I[Mostrar en cubo]
-  I --> J{Click}
-  J --> K{open_mode}
-  K -->|LEGACY_SSO| L([Módulo + path SSO])
-  K -->|PORTAL_ROUTE| M([Ruta Angular])
-  K -->|sin target| X3([Error navegación])
+  A([La persona entra<br/>al portal]) --> B{¿Tiene sesión<br/>iniciada?}
+  B -->|No| X1([Pedir inicio<br/>de sesión])
+  B -->|Sí| C[Revisar qué permisos<br/>tiene asignados]
+  C --> D[Preparar el menú<br/>que puede ver]
+  D --> E{¿Tiene permiso<br/>para alguna opción?}
+  E -->|No| X2([Entra, pero no ve<br/>opciones / cubos])
+  E -->|Sí| F[Mostrar cubos<br/>y submenús]
+  F --> G{¿La opción está<br/>colocada en un cubo?}
+  G -->|No| H([Tiene permiso, pero<br/>no aparece en pantalla])
+  G -->|Sí| I[Se muestra la opción]
+  I --> J{La persona<br/>hace clic}
+  J --> K{¿A dónde debe ir?}
+  K -->|Sistema anterior| L([Abrir pantalla<br/>del sistema clásico])
+  K -->|Portal nuevo| M([Abrir pantalla<br/>del portal])
+  K -->|Sin destino| X3([No puede abrir:<br/>falta configuración])
 
   style A fill:#0ea5e9,stroke:#0369a1,color:#04111f
   style L fill:#34d399,stroke:#059669,color:#052e1b

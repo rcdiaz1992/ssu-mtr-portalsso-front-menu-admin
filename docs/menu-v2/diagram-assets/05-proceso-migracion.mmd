@@ -1,12 +1,12 @@
 flowchart LR
-  V1A[(menus)] --> MIG[01_ddl_and_migrate_legacy]
-  V1B[(menu_opciones)] --> MIG
-  V1C[(modulo_role_menu)] --> MIG
-  V1D[(modulos)] --> MIG
-  MIG --> V2A[(menu_item<br/>legacy_menu_id)]
-  MIG --> V2B[(menu_target)]
-  MIG --> V2C[(role_menu_item)]
-  SEED[02_seed cubos] --> V2D[(menu_family)]
-  SEED --> V2E[(menu_group)]
-  SEED --> V2F[(menu_group_item)]
+  V1([Menú anterior<br/>del sistema]) --> MIG[Se convierte al<br/>menú nuevo del portal]
+  MIG --> V2A[Opciones del menú]
+  MIG --> V2B[A dónde abren]
+  MIG --> V2C[Quién puede verlas]
+  SEED[Se arman los cubos<br/>del portal] --> V2D[Cubos]
+  SEED --> V2E[Submenús]
+  SEED --> V2F[Ubicación de<br/>cada opción]
   V2A --> V2F
+
+  style V1 fill:#fb923c,stroke:#c2410c,color:#1f0a0a
+  style MIG fill:#38bdf8,stroke:#0284c7,color:#04111f
