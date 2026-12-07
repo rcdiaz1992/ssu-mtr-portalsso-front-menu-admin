@@ -1037,6 +1037,122 @@ UPDATE/DELETE+INSERT en menu_group_item
     <div class="callout"><span class="badge why">Por qué estas pruebas</span> Cubren las 3 capas: estructura, destino y permiso. Si una falla, ya sabes en qué tabla mirar.</div>
   </section>
 
+  <!-- Diagramas -->
+  <section class="slide">
+    <h2>18. Diagramas aparte — índice</h2>
+    <p class="lead">Además de estas slides, hay un paquete de diagramas interactivos (flujo, procesos y ER completo).</p>
+    <table>
+      <thead><tr><th>Diagrama</th><th>Qué muestra</th><th>Archivo</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Flujo de visibilidad</td>
+          <td>Decisión sesión → rol → ubicación → destino</td>
+          <td class="mono">diagramas-flujo-proceso-er.html#flujo</td>
+        </tr>
+        <tr>
+          <td>Procesos A/B/C/D</td>
+          <td>Crear cubo, mover opción, dar permiso, migración V1→V2</td>
+          <td class="mono">diagramas-flujo-proceso-er.html#procesos</td>
+        </tr>
+        <tr>
+          <td>ER completo</td>
+          <td>Todas las entidades V2 + Auth + Legacy y cardinalidades</td>
+          <td class="mono">diagramas-flujo-proceso-er.html#er</td>
+        </tr>
+        <tr>
+          <td>Proceso Archify</td>
+          <td>Lanes negocio / admin / SSO / BD</td>
+          <td class="mono">procesos-menu-v2.html</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge ok">Online</span> Tras publicar: abre el HTML en GitHub con htmlpreview (mismo patrón que esta presentación).</div>
+  </section>
+
+  <section class="slide">
+    <h2>18.1 Diagrama de flujo — visibilidad</h2>
+    <div class="tree card">
+Usuario entra
+ → sesión/token OK?
+    → roles (usuario_role + sessiones)
+       → ¿role_menu_item para opciones?
+          → ¿menu_group_item ubica la opción?
+             → mostrar en cubo
+                → click → menu_target
+                   → LEGACY_SSO | PORTAL_ROUTE
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Fallo</th><th>Tabla</th><th>Beneficio del flujo</th></tr></thead>
+      <tbody>
+        <tr><td>No ve nada</td><td>usuario_role / role_menu_item</td><td>Separa identidad vs permiso de opción</td></tr>
+        <tr><td>Permiso pero no aparece</td><td>menu_group_item</td><td>Ubicación independiente del permiso</td></tr>
+        <tr><td>Click roto</td><td>menu_target</td><td>Destino diagnosticable</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide">
+    <h2>18.2 Diagrama de procesos — tres operaciones</h2>
+    <div class="grid 3">
+      <div class="card">
+        <h3>A. Crear cubo</h3>
+        <div class="tree">family
+→ group
+→ group_item
+→ target
+→ role_menu_item
+→ usuario_role</div>
+        <p><span class="badge ok">Mejora</span> Alta de área sin redeploy.</p>
+      </div>
+      <div class="card">
+        <h3>B. Mover opción</h3>
+        <div class="tree">drag/unlink+link
+→ solo menu_group_item
+(no roles, no target)</div>
+        <p><span class="badge ok">Mejora</span> Reorganizar barato y seguro.</p>
+      </div>
+      <div class="card">
+        <h3>C. Dar permiso</h3>
+        <div class="tree">¿ubicada?
+→ roles de opción
+→ rol al usuario
+→ refresh sesión</div>
+        <p><span class="badge ok">Mejora</span> Diagnóstico por capas.</p>
+      </div>
+    </div>
+    <div class="callout"><span class="badge why">Por qué separar procesos</span> En V1 “mover + autorizar + destino” se mezclaban. En V2 cada proceso toca tablas distintas.</div>
+  </section>
+
+  <section class="slide">
+    <h2>18.3 ER completo — entidades y relaciones</h2>
+    <div class="tree card">
+V2:
+  menu_family 1──N menu_group 1──N menu_group_item N──1 menu_item
+  menu_item 1──0..1 menu_target
+  menu_item N──M roles  (via role_menu_item)
+  menu_item 1──0..1 menus   (legacy_menu_id = menus.id)
+
+Auth:
+  usuarios N──M roles (usuario_role)
+  usuarios 1──N sessiones
+
+Legacy:
+  menus N──M menus (menu_opciones padre/hijo)
+  roles + menus + modulos (modulo_role_menu)
+  modulos 1──N menu_target.module_id
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Entidad</th><th>PK / UK clave</th><th>Relación crítica</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">menu_item</td><td>id / code / legacy_menu_id</td><td>Puente V1↔V2</td></tr>
+        <tr><td class="mono">menu_group_item</td><td>(group_id, menu_item_id)</td><td>Ubicación N:M</td></tr>
+        <tr><td class="mono">role_menu_item</td><td>(role_id, menu_item_id)</td><td>Permiso V2</td></tr>
+        <tr><td class="mono">menu_target</td><td>menu_item_id</td><td>Destino 1:1</td></tr>
+      </tbody>
+    </table>
+    <p class="lead">ER interactivo completo (Mermaid) en <code>docs/menu-v2/diagramas-flujo-proceso-er.html#er</code>.</p>
+  </section>
+
   <!-- 19 -->
   <section class="slide">
     <div class="title-slide">
@@ -1048,7 +1164,7 @@ UPDATE/DELETE+INSERT en menu_group_item
         <div class="card"><small>Navegación</small><p class="mono">menu_target</p></div>
         <div class="card"><small>Permiso</small><p class="mono">role_menu_item ∩ usuario_role</p></div>
       </div>
-      <p class="lead" style="margin-top:20px">Material: esta presentación + <code>menu-v1-v2.html</code> + <code>04_replicar_funcionalidad_v1_v2.sql</code></p>
+      <p class="lead" style="margin-top:20px">Material: esta presentación + <code>diagramas-flujo-proceso-er.html</code> + <code>procesos-menu-v2.html</code> + <code>menu-v1-v2.html</code> + <code>04_replicar_funcionalidad_v1_v2.sql</code></p>
     </div>
   </section>
 
