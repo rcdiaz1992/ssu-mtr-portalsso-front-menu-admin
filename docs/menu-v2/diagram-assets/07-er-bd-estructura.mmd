@@ -13,61 +13,67 @@ erDiagram
 
   MENU_FAMILY {
     bigint id PK
-    varchar code UK
-    varchar name
-    int sort_order
-    boolean enabled
+    varchar code UK "ej: demo_ingreso"
+    varchar name "ej: Importacion"
+    varchar icon "ej: file-input"
+    varchar color "ej: #1f6fb2"
+    int sort_order "ej: 50"
+    boolean enabled "ej: true"
   }
   MENU_GROUP {
     bigint id PK
     bigint family_id FK
-    varchar code UK
-    varchar name
-    int sort_order
+    varchar code UK "ej: demo_ingreso-m0"
+    varchar name "ej: Principal"
+    varchar icon "ej: folder"
+    int sort_order "ej: 10"
   }
   MENU_GROUP_ITEM {
     bigint id PK
     bigint group_id FK
     bigint menu_item_id FK
-    int sort_order
+    int sort_order "ej: 10"
   }
   MENU_ITEM {
     bigint id PK
-    varchar code
-    varchar title
-    bigint legacy_menu_id "→ menus.id"
+    varchar code "ej: portal.gestor-cubos"
+    varchar title "ej: Gestion de roles"
+    varchar item_type "ej: OPTION"
+    bigint legacy_menu_id "ej: 132 → menus.id"
+    boolean enabled "ej: true"
   }
   MENU_TARGET {
     bigint id PK
     bigint menu_item_id FK
-    bigint module_id FK
-    varchar open_mode
-    varchar portal_route
-    varchar path
+    bigint module_id FK "nullable si PORTAL_ROUTE"
+    varchar open_mode "LEGACY_SSO | PORTAL_ROUTE"
+    varchar path "ej: gestionRoles"
+    varchar portal_route "ej: /portal/menu-admin"
   }
   ROLE_MENU_ITEM {
     bigint id PK
-    bigint role_id FK
-    bigint menu_item_id FK
+    bigint role_id FK "ej: OCE_SOPORTE"
+    bigint menu_item_id FK "ej: opcion 132"
   }
   USUARIO_ROLE {
-    bigint usuario_id FK
-    bigint role_id FK
+    bigint usuario_id FK "ej: USUARIO_DE_PRUEBA"
+    bigint role_id FK "ej: OCE_SOPORTE"
   }
   ROLES {
     bigint id PK
-    varchar nombre_role
+    varchar nombre_role "ej: OCE_SOPORTE"
+    boolean disabled "ej: false"
   }
   USUARIOS {
     bigint id PK
-    varchar usuario
+    varchar usuario "ej: USUARIO_DE_PRUEBA"
   }
   MENUS {
-    bigint id PK
-    varchar titulo
+    bigint id PK "ej: 132"
+    varchar titulo "opcion legacy V1"
   }
   MODULOS {
     bigint id PK
-    varchar codigo
-    varchar url
+    varchar codigo "ej: sso_admin"
+    varchar url "URL base modulo"
   }
