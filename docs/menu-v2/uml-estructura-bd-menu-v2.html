@@ -255,10 +255,11 @@
           stage.scrollTop = top - (e.clientY - sy);
         });
         stage.addEventListener('pointerup', function () { dragging = false; stage.classList.remove('dragging'); });
-        function boot() { fitZoom(root); }
+        function boot() { setZoom(root, 1); }
         if (img.complete && img.naturalWidth) boot();
         img.addEventListener('load', boot);
-        root._fitZoom = fitZoom;
+        root._fitZoom = function () { setZoom(root, 1); };
+        root._fitToView = fitZoom;
       }
       document.querySelectorAll('.zoom-viewer').forEach(initViewer);
 

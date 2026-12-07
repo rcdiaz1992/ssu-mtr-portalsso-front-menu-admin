@@ -309,10 +309,11 @@
           stage.scrollTop = top - (e.clientY - sy);
         });
         stage.addEventListener('pointerup', function () { dragging = false; stage.classList.remove('dragging'); });
-        function boot() { fitZoom(root); }
+        function boot() { setZoom(root, 1); }
         if (img.complete && img.naturalWidth) boot();
         img.addEventListener('load', boot);
-        root._fitZoom = fitZoom;
+        root._fitZoom = function () { setZoom(root, 1); };
+        root._fitToView = fitZoom;
       }
       document.querySelectorAll('.zoom-viewer').forEach(initViewer);
 
@@ -335,7 +336,7 @@
       });
       window.addEventListener('resize', function () {
         var viewer = panels[i].querySelector('.zoom-viewer');
-        if (viewer && viewer._fitZoom) viewer._fitZoom();
+        if (viewer) setZoom(viewer, getScale(viewer) || 1);
       });
       var hash = parseInt((location.hash || '#1').slice(1), 10);
       showTab(isFinite(hash) && hash > 0 ? hash - 1 : 0);
