@@ -37,38 +37,14 @@
       padding: 7px 12px; border-radius: 999px; font-size: .86rem; font-weight: 600;
     }
     nav a:hover { border-color: var(--accent); color: white; }
-    .hint-bar {
-      padding: 8px 28px; color: var(--muted); font-size: .86rem;
-      border-bottom: 1px solid var(--line);
-    }
-    main.horizontal-sections {
-      display: flex; flex-direction: row; gap: 16px;
-      padding: 18px 28px 40px; overflow-x: auto; overflow-y: hidden;
-      scroll-snap-type: x mandatory; scroll-behavior: smooth;
-      height: calc(100vh - 150px);
-    }
-    main.horizontal-sections > section {
-      flex: 0 0 min(1100px, 92vw);
-      max-width: min(1100px, 92vw);
-      height: 100%;
-      overflow: auto;
-      margin: 0; padding: 18px;
-      scroll-snap-align: start;
+    main { padding: 20px 28px 60px; max-width: 1400px; margin: 0 auto; }
+    section {
+      margin: 28px 0; padding: 18px;
       background: linear-gradient(180deg, rgba(30,41,59,.9), rgba(15,23,42,.92));
       border: 1px solid var(--line); border-radius: 16px;
     }
-    .process-row {
-      display: flex; flex-direction: row; gap: 12px; overflow-x: auto;
-      scroll-snap-type: x mandatory; padding-bottom: 8px;
-    }
-    .process-panel {
-      flex: 0 0 min(820px, 85vw);
-      scroll-snap-align: start;
-      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
-      background: rgba(2,6,23,.35);
-    }
     h2 { margin: 0 0 8px; font-size: 1.25rem; }
-    h3 { margin: 0 0 8px; color: var(--accent); font-size: 1rem; }
+    h3 { margin: 16px 0 8px; color: var(--accent); font-size: 1rem; }
     .lead { color: var(--muted); margin: 0 0 14px; }
     .zoom-viewer {
       background: #020617; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
@@ -85,7 +61,7 @@
     .zoom-label { color: var(--muted); font-size: .85rem; min-width: 52px; }
     .zoom-hint { color: var(--muted); font-size: .78rem; margin-left: auto; }
     .zoom-stage {
-      height: min(48vh, 420px); overflow: auto; cursor: grab; position: relative;
+      height: min(58vh, 520px); overflow: auto; cursor: grab; position: relative;
       background: #020617;
     }
     .zoom-stage.dragging { cursor: grabbing; }
@@ -110,7 +86,7 @@
 <body>
   <header>
     <h1>Menú Portal V1/V2 — Diagramas</h1>
-    <p>Secciones en horizontal. Diagramas en sentido izquierda→derecha. Zoom: − / + / 100% / Ajustar.</p>
+    <p>Diagramas orientados horizontalmente (izquierda → derecha). Zoom: − / + / 100% / Ajustar.</p>
     <nav>
       <a href="#flujo">1. Flujo</a>
       <a href="#procesos">2. Procesos</a>
@@ -118,9 +94,7 @@
       <a href="#matriz">4. Herencia</a>
     </nav>
   </header>
-  <div class="hint-bar">Desliza horizontalmente las secciones (o usa el menú de arriba). Dentro de Procesos también hay scroll horizontal A→B→C→D.</div>
-
-  <main class="horizontal-sections">
+  <main>
     <section id="flujo">
       <h2>1. Diagrama de flujo — ¿el usuario ve la opción?</h2>
       <p class="lead">Flujo de decisión al cargar el portal. Beneficio: diagnosticar fallas por capa (sesión → rol → opción → ubicación → destino).</p>
@@ -150,76 +124,74 @@
       </table>
     </section>
 
-    <section id="procesos">
-      <h2>2. Procesos (horizontal A → D)</h2>
-      <p class="lead">Desliza en esta fila: crear cubo, mover opción, dar permiso y migración V1→V2.</p>
-      <div class="process-row">
-        <div class="process-panel">
-          <h3>A. Crear cubo</h3>
-          <div class="zoom-viewer" data-zoom-default="0.42">
-            <div class="zoom-toolbar">
-              <button type="button" data-zoom-out>−</button>
-              <button type="button" data-zoom-in>+</button>
-              <button type="button" data-zoom-reset>100%</button>
-              <button type="button" data-zoom-fit>Ajustar</button>
-              <span class="zoom-label" data-zoom-label>42%</span>
-            </div>
-            <div class="zoom-stage">
-              <div class="zoom-canvas">
-                <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
-              </div>
-            </div>
+        <section id="procesos">
+      <h2>2. Diagrama de procesos — operación del menú V2</h2>
+      <p class="lead">Procesos A/B/C/D en orientación horizontal (izquierda → derecha).</p>
+
+      <h3>2.1 Proceso A — Crear cubo con opciones</h3>
+      <div class="zoom-viewer" data-zoom-default="0.42">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>42%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
           </div>
         </div>
-        <div class="process-panel">
-          <h3>B. Mover opción</h3>
-          <div class="zoom-viewer" data-zoom-default="0.5">
-            <div class="zoom-toolbar">
-              <button type="button" data-zoom-out>−</button>
-              <button type="button" data-zoom-in>+</button>
-              <button type="button" data-zoom-reset>100%</button>
-              <button type="button" data-zoom-fit>Ajustar</button>
-              <span class="zoom-label" data-zoom-label>50%</span>
-            </div>
-            <div class="zoom-stage">
-              <div class="zoom-canvas">
-                <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
-              </div>
-            </div>
+      </div>
+
+      <h3>2.2 Proceso B — Mover opción de un cubo a otro</h3>
+      <div class="zoom-viewer" data-zoom-default="0.5">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>50%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
           </div>
         </div>
-        <div class="process-panel">
-          <h3>C. Dar permiso</h3>
-          <div class="zoom-viewer" data-zoom-default="0.48">
-            <div class="zoom-toolbar">
-              <button type="button" data-zoom-out>−</button>
-              <button type="button" data-zoom-in>+</button>
-              <button type="button" data-zoom-reset>100%</button>
-              <button type="button" data-zoom-fit>Ajustar</button>
-              <span class="zoom-label" data-zoom-label>48%</span>
-            </div>
-            <div class="zoom-stage">
-              <div class="zoom-canvas">
-                <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
-              </div>
-            </div>
+      </div>
+
+      <h3>2.3 Proceso C — Dar permiso a un usuario determinado</h3>
+      <div class="zoom-viewer" data-zoom-default="0.48">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>48%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
           </div>
         </div>
-        <div class="process-panel">
-          <h3>D. Migración V1→V2</h3>
-          <div class="zoom-viewer" data-zoom-default="0.55">
-            <div class="zoom-toolbar">
-              <button type="button" data-zoom-out>−</button>
-              <button type="button" data-zoom-in>+</button>
-              <button type="button" data-zoom-reset>100%</button>
-              <button type="button" data-zoom-fit>Ajustar</button>
-              <span class="zoom-label" data-zoom-label>55%</span>
-            </div>
-            <div class="zoom-stage">
-              <div class="zoom-canvas">
-                <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
-              </div>
-            </div>
+      </div>
+
+      <h3>2.4 Proceso D — Migración / herencia desde V1</h3>
+      <div class="zoom-viewer" data-zoom-default="0.55">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>55%</span>
+          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
           </div>
         </div>
       </div>
@@ -372,15 +344,6 @@
       }
 
       document.querySelectorAll('.zoom-viewer').forEach(initViewer);
-
-      // navegación horizontal a secciones
-      document.querySelectorAll('nav a[href^="#"]').forEach(function (a) {
-        a.addEventListener('click', function (e) {
-          var id = a.getAttribute('href').slice(1);
-          var el = document.getElementById(id);
-          if (!el) return;
-          e.preventDefault();
-          el.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
         });
       });
     })();

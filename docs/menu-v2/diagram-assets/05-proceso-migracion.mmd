@@ -3,7 +3,7 @@ flowchart LR
   V1B[(menu_opciones)] --> MIG
   V1C[(modulo_role_menu)] --> MIG
   V1D[(modulos)] --> MIG
-  MIG --> V2A[(menu_item<br/>legacy_menu_id = menus.id)]
+  MIG --> V2A[(menu_item<br/>legacy_menu_id)]
   MIG --> V2B[(menu_target)]
   MIG --> V2C[(role_menu_item)]
   SEED[02_seed cubos] --> V2D[(menu_family)]
