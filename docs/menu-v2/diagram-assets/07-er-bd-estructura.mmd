@@ -1,0 +1,73 @@
+erDiagram
+  USUARIOS ||--o{ USUARIO_ROLE : "usuario_id"
+  ROLES ||--o{ USUARIO_ROLE : "role_id"
+  ROLES ||--o{ ROLE_MENU_ITEM : "role_id"
+  MENU_ITEM ||--o{ ROLE_MENU_ITEM : "menu_item_id"
+
+  MENU_FAMILY ||--o{ MENU_GROUP : "family_id"
+  MENU_GROUP ||--o{ MENU_GROUP_ITEM : "group_id"
+  MENU_ITEM ||--o{ MENU_GROUP_ITEM : "menu_item_id"
+  MENU_ITEM ||--o| MENU_TARGET : "menu_item_id"
+  MODULOS ||--o{ MENU_TARGET : "module_id"
+  MENUS ||--o| MENU_ITEM : "legacy_menu_id"
+
+  MENU_FAMILY {
+    bigint id PK
+    varchar code UK
+    varchar name
+    int sort_order
+    boolean enabled
+  }
+  MENU_GROUP {
+    bigint id PK
+    bigint family_id FK
+    varchar code UK
+    varchar name
+    int sort_order
+  }
+  MENU_GROUP_ITEM {
+    bigint id PK
+    bigint group_id FK
+    bigint menu_item_id FK
+    int sort_order
+  }
+  MENU_ITEM {
+    bigint id PK
+    varchar code
+    varchar title
+    bigint legacy_menu_id "→ menus.id"
+  }
+  MENU_TARGET {
+    bigint id PK
+    bigint menu_item_id FK
+    bigint module_id FK
+    varchar open_mode
+    varchar portal_route
+    varchar path
+  }
+  ROLE_MENU_ITEM {
+    bigint id PK
+    bigint role_id FK
+    bigint menu_item_id FK
+  }
+  USUARIO_ROLE {
+    bigint usuario_id FK
+    bigint role_id FK
+  }
+  ROLES {
+    bigint id PK
+    varchar nombre_role
+  }
+  USUARIOS {
+    bigint id PK
+    varchar usuario
+  }
+  MENUS {
+    bigint id PK
+    varchar titulo
+  }
+  MODULOS {
+    bigint id PK
+    varchar codigo
+    varchar url
+  }

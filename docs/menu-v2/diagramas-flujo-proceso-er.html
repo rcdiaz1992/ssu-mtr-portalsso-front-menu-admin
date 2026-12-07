@@ -71,7 +71,8 @@
     <button type="button" data-tab="3">Dar permiso</button>
     <button type="button" data-tab="4">Del menú anterior al nuevo</button>
     <button type="button" data-tab="5">Mapa general</button>
-    <button type="button" data-tab="6">Si no se ve…</button>
+    <button type="button" data-tab="6">Estructura BD</button>
+    <button type="button" data-tab="7">Si no se ve…</button>
   </div>
 
   <section class="panel active" data-panel="0">
@@ -177,7 +178,7 @@
   <section class="panel" data-panel="5">
     <div class="title-row">
       <h2>Mapa general</h2>
-      <p class="lead">Personas, perfiles, cubos, opciones y pantallas.</p>
+      <p class="lead">Personas, perfiles, cubos, opciones y pantallas (visión sencilla).</p>
     </div>
     <div class="zoom-viewer">
       <div class="zoom-toolbar">
@@ -195,6 +196,31 @@
   </section>
 
   <section class="panel" data-panel="6">
+    <div class="title-row">
+      <h2>Estructura de base de datos</h2>
+      <p class="lead">Tablas reales de <code>sga_auth</code> y FKs. También hay versión Archify interactiva.</p>
+    </div>
+    <div class="notes" style="margin-bottom:8px; max-height:none; padding:8px 12px;">
+      <a class="ok" href="https://htmlpreview.github.io/?https://github.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/blob/portalsso-backend/docs/menu-v2/er-estructura-bd-menu-v2.html" target="_blank" rel="noopener">Abrir diagrama Archify (estructura BD)</a>
+      ·
+      <a href="er-estructura-bd-menu-v2.html" target="_blank" rel="noopener">versión local</a>
+    </div>
+    <div class="zoom-viewer">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>—</span>
+        <span class="zoom-hint">acercar / alejar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/07-er-bd-estructura.svg" alt="Estructura BD" onerror="this.onerror=null;this.src='diagram-assets/07-er-bd-estructura.svg'" />
+      </div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="7">
     <div class="title-row">
       <h2>Si alguien no ve una opción…</h2>
       <p class="lead">Revisa en este orden. Casi siempre el problema está en uno de estos puntos.</p>
