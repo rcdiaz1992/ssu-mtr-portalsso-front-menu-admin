@@ -65,9 +65,12 @@
       background: #020617;
     }
     .zoom-stage.dragging { cursor: grabbing; }
+    .zoom-canvas {
+      display: inline-block; transform-origin: 0 0; will-change: transform;
+    }
     .zoom-stage img {
-      display: block; transform-origin: 0 0; user-select: none; -webkit-user-drag: none;
-      max-width: none; height: auto;
+      display: block; width: auto; height: auto; max-width: none;
+      user-select: none; -webkit-user-drag: none; pointer-events: none;
     }
     table {
       width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 12px;
@@ -106,7 +109,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+          </div>
         </div>
       </div>
       <table>
@@ -135,7 +140,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
+          </div>
         </div>
       </div>
 
@@ -150,7 +157,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
+          </div>
         </div>
       </div>
 
@@ -165,7 +174,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+          </div>
         </div>
       </div>
 
@@ -180,7 +191,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+          </div>
         </div>
       </div>
     </section>
@@ -203,7 +216,9 @@
           <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
         </div>
         <div class="zoom-stage">
-          <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+          </div>
         </div>
       </div>
 
@@ -239,18 +254,35 @@
 
   <script>
     (function () {
-      const MIN = 0.2, MAX = 2.5, STEP = 0.1;
+      var MIN = 0.15, MAX = 3, STEP = 0.1;
 
       function initViewer(root) {
-        const stage = root.querySelector('.zoom-stage');
-        const img = stage.querySelector('img');
-        const label = root.querySelector('[data-zoom-label]');
-        let scale = parseFloat(root.getAttribute('data-zoom-default') || '0.5');
-        let naturalW = 0;
+        var stage = root.querySelector('.zoom-stage');
+        var canvas = root.querySelector('.zoom-canvas');
+        var img = root.querySelector('img');
+        var label = root.querySelector('[data-zoom-label]');
+        if (!stage || !canvas || !img || !label) return;
+
+        var scale = parseFloat(root.getAttribute('data-zoom-default') || '0.5');
+
+        function baseSize() {
+          var w = img.naturalWidth || 900;
+          var h = img.naturalHeight || 600;
+          if (!img.naturalWidth) {
+            var r = img.getBoundingClientRect();
+            if (r.width > 0) { w = r.width / (scale || 1); h = r.height / (scale || 1); }
+          }
+          return { w: w, h: h };
+        }
 
         function apply() {
-          if (!naturalW) naturalW = img.naturalWidth || img.width || 1000;
-          img.style.width = (naturalW * scale) + 'px';
+          var size = baseSize();
+          canvas.style.transform = 'scale(' + scale + ')';
+          canvas.style.transformOrigin = '0 0';
+          canvas.style.width = size.w + 'px';
+          canvas.style.height = size.h + 'px';
+          canvas.style.marginRight = Math.max(0, (size.w * scale) - size.w) + 'px';
+          canvas.style.marginBottom = Math.max(0, (size.h * scale) - size.h) + 'px';
           label.textContent = Math.round(scale * 100) + '%';
         }
 
@@ -259,40 +291,57 @@
           apply();
         }
 
-        root.querySelector('[data-zoom-in]').onclick = () => setScale(scale + STEP);
-        root.querySelector('[data-zoom-out]').onclick = () => setScale(scale - STEP);
-        root.querySelector('[data-zoom-reset]').onclick = () => setScale(1);
-        root.querySelector('[data-zoom-fit]').onclick = () => {
-          const pad = 24;
-          const fit = (stage.clientWidth - pad) / (img.naturalWidth || naturalW || 1);
-          setScale(Math.min(1, Math.max(MIN, fit)));
-        };
+        var btnIn = root.querySelector('[data-zoom-in]');
+        var btnOut = root.querySelector('[data-zoom-out]');
+        var btnReset = root.querySelector('[data-zoom-reset]');
+        var btnFit = root.querySelector('[data-zoom-fit]');
 
-        stage.addEventListener('wheel', (e) => {
+        function bind(btn, fn) {
+          if (!btn) return;
+          btn.onclick = function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            fn();
+            return false;
+          };
+        }
+
+        bind(btnIn, function () { setScale(scale + STEP); });
+        bind(btnOut, function () { setScale(scale - STEP); });
+        bind(btnReset, function () { setScale(1); });
+        bind(btnFit, function () {
+          var size = baseSize();
+          var fit = (stage.clientWidth - 24) / (size.w || 1);
+          setScale(Math.min(1, Math.max(MIN, fit)));
+        });
+
+        stage.addEventListener('wheel', function (e) {
           e.preventDefault();
           setScale(scale + (e.deltaY < 0 ? STEP : -STEP));
         }, { passive: false });
 
-        let dragging = false, sx = 0, sy = 0, left = 0, top = 0;
-        stage.addEventListener('pointerdown', (e) => {
+        var dragging = false, sx = 0, sy = 0, left = 0, top = 0;
+        stage.addEventListener('pointerdown', function (e) {
           dragging = true;
           stage.classList.add('dragging');
           sx = e.clientX; sy = e.clientY;
           left = stage.scrollLeft; top = stage.scrollTop;
-          stage.setPointerCapture(e.pointerId);
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
         });
-        stage.addEventListener('pointermove', (e) => {
+        stage.addEventListener('pointermove', function (e) {
           if (!dragging) return;
           stage.scrollLeft = left - (e.clientX - sx);
           stage.scrollTop = top - (e.clientY - sy);
         });
-        stage.addEventListener('pointerup', () => {
+        stage.addEventListener('pointerup', function () {
           dragging = false;
           stage.classList.remove('dragging');
         });
 
-        if (img.complete) apply();
-        else img.addEventListener('load', apply);
+        function boot() { apply(); }
+        if (img.complete) boot();
+        img.addEventListener('load', boot);
+        setTimeout(boot, 250);
       }
 
       document.querySelectorAll('.zoom-viewer').forEach(initViewer);
