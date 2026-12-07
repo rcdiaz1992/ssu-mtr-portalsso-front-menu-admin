@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Menú V2 — Flujo, Procesos y ER</title>
+  <title>Menú V2 — Diagramas por sección</title>
   <style>
     :root {
       --bg: #0b1220;
@@ -12,46 +12,61 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --ok: #34d399;
+      --header-h: 64px;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
     body {
       margin: 0;
       font-family: "Segoe UI", "IBM Plex Sans", system-ui, sans-serif;
-      background: radial-gradient(900px 500px at 0% 0%, #1e3a5f 0%, transparent 50%), var(--bg);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.4;
     }
     header {
-      padding: 28px 28px 8px;
+      position: sticky; top: 0; z-index: 20;
+      height: var(--header-h);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 16px;
+      background: rgba(2,6,23,.92);
       border-bottom: 1px solid var(--line);
-      background: rgba(2,6,23,.55);
-      position: sticky; top: 0; z-index: 5;
       backdrop-filter: blur(8px);
     }
-    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
-    header p { margin: 0; color: var(--muted); }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    header h1 { margin: 0; font-size: 1.05rem; white-space: nowrap; }
+    header p { display: none; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
     nav a {
       text-decoration: none; color: var(--text);
       border: 1px solid var(--line); background: #1e293b;
-      padding: 7px 12px; border-radius: 999px; font-size: .86rem; font-weight: 600;
+      padding: 5px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600;
     }
-    nav a:hover { border-color: var(--accent); color: white; }
-    main { padding: 20px 28px 60px; max-width: 1400px; margin: 0 auto; }
-    section {
-      margin: 28px 0; padding: 18px;
-      background: linear-gradient(180deg, rgba(30,41,59,.9), rgba(15,23,42,.92));
-      border: 1px solid var(--line); border-radius: 16px;
+    nav a:hover, nav a.active { border-color: var(--accent); color: #fff; }
+    main { margin: 0; padding: 0; max-width: none; }
+
+    section.full {
+      min-height: calc(100vh - var(--header-h));
+      height: calc(100vh - var(--header-h));
+      scroll-snap-align: start;
+      display: flex; flex-direction: column;
+      padding: 12px 16px 16px;
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(900px 420px at 0% 0%, #1e3a5f 0%, transparent 55%), #0b1220;
     }
-    h2 { margin: 0 0 8px; font-size: 1.25rem; }
-    h3 { margin: 16px 0 8px; color: var(--accent); font-size: 1rem; }
-    .lead { color: var(--muted); margin: 0 0 14px; }
+    section.full .sec-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    section.full h2 { margin: 0; font-size: 1.15rem; }
+    section.full .lead { margin: 0; color: var(--muted); font-size: .9rem; }
     .zoom-viewer {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column;
       background: #020617; border: 1px solid #1e293b; border-radius: 12px; overflow: hidden;
     }
     .zoom-toolbar {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      padding: 8px 10px; border-bottom: 1px solid #1e293b; background: rgba(15,23,42,.9);
+      padding: 8px 10px; border-bottom: 1px solid #1e293b; background: rgba(15,23,42,.95);
+      flex: 0 0 auto;
     }
     .zoom-toolbar button {
       background: #1e293b; color: var(--text); border: 1px solid var(--line);
@@ -61,199 +76,227 @@
     .zoom-label { color: var(--muted); font-size: .85rem; min-width: 52px; }
     .zoom-hint { color: var(--muted); font-size: .78rem; margin-left: auto; }
     .zoom-stage {
-      height: min(58vh, 520px); overflow: auto; cursor: grab; position: relative;
-      background: #020617;
+      flex: 1; min-height: 0;
+      overflow: auto; cursor: grab; position: relative; background: #020617;
     }
     .zoom-stage.dragging { cursor: grabbing; }
-    .zoom-canvas {
-      display: inline-block; transform-origin: 0 0; will-change: transform;
-    }
+    .zoom-canvas { display: inline-block; transform-origin: 0 0; will-change: transform; }
     .zoom-stage img {
       display: block; width: auto; height: auto; max-width: none;
       user-select: none; -webkit-user-drag: none; pointer-events: none;
     }
-    table {
-      width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 12px;
-      background: rgba(2,6,23,.45); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    details.notes {
+      margin-top: 8px; flex: 0 0 auto;
+      border: 1px solid var(--line); border-radius: 10px; background: rgba(15,23,42,.7);
+      padding: 6px 10px;
     }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: rgba(51,65,85,.45); color: #cbd5e1; font-size: .74rem; text-transform: uppercase; }
+    details.notes summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 8px;
+    }
+    th, td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #cbd5e1; font-size: .72rem; text-transform: uppercase; }
     code { color: #a5f3fc; font-family: ui-monospace, Consolas, monospace; font-size: .86em; }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:.75rem; margin-right:6px; }
     .ok { color: var(--ok); }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:.72rem; margin-right:4px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Menú Portal V1/V2 — Diagramas</h1>
-    <p>Diagramas orientados horizontalmente (izquierda → derecha). Zoom: − / + / 100% / Ajustar.</p>
+    <h1>Menú V1/V2 — Diagramas</h1>
     <nav>
-      <a href="#flujo">1. Flujo</a>
-      <a href="#procesos">2. Procesos</a>
-      <a href="#er">3. ER</a>
-      <a href="#matriz">4. Herencia</a>
+      <a href="#flujo">Flujo</a>
+      <a href="#proceso-a">Crear</a>
+      <a href="#proceso-b">Mover</a>
+      <a href="#proceso-c">Permiso</a>
+      <a href="#proceso-d">Migración</a>
+      <a href="#er">ER</a>
+      <a href="#matriz">Herencia</a>
     </nav>
   </header>
+
   <main>
-    <section id="flujo">
-      <h2>1. Diagrama de flujo — ¿el usuario ve la opción?</h2>
-      <p class="lead">Flujo de decisión al cargar el portal. Beneficio: diagnosticar fallas por capa (sesión → rol → opción → ubicación → destino).</p>
-      <div class="zoom-viewer" data-zoom-default="0.38">
+    <section class="full" id="flujo">
+      <div class="sec-head">
+        <h2>1. Flujo — ¿el usuario ve la opción?</h2>
+        <p class="lead">Sesión → rol → ubicación → destino (horizontal)</p>
+      </div>
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
         <div class="zoom-toolbar">
           <button type="button" data-zoom-out>−</button>
           <button type="button" data-zoom-in>+</button>
           <button type="button" data-zoom-reset>100%</button>
           <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>45%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
         </div>
         <div class="zoom-stage">
           <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Diagrama de flujo de visibilidad del menú V2" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/01-flujo-visibilidad.svg" alt="Flujo de visibilidad" onerror="this.onerror=null;this.src='diagram-assets/01-flujo-visibilidad.svg'" />
           </div>
         </div>
       </div>
-      <table>
-        <thead><tr><th>Punto de fallo</th><th>Tabla a revisar</th><th>Acción</th></tr></thead>
-        <tbody>
-          <tr><td>No entra / sin roles</td><td><code>sessiones</code>, <code>usuario_role</code></td><td>Asignar rol en Gestión de roles</td></tr>
-          <tr><td>No ve opción</td><td><code>role_menu_item</code></td><td>Marcar rol en menu-admin</td></tr>
-          <tr><td>Tiene permiso pero no aparece</td><td><code>menu_group_item</code></td><td>Enlazar a un grupo/cubo</td></tr>
-          <tr><td>Aparece pero click falla</td><td><code>menu_target</code></td><td>Definir LEGACY_SSO o PORTAL_ROUTE</td></tr>
-        </tbody>
-      </table>
+      <details class="notes">
+        <summary>Notas / diagnóstico</summary>
+        <table>
+          <thead><tr><th>Fallo</th><th>Tabla</th><th>Acción</th></tr></thead>
+          <tbody>
+            <tr><td>Sin roles</td><td><code>sessiones</code>, <code>usuario_role</code></td><td>Asignar rol</td></tr>
+            <tr><td>No ve opción</td><td><code>role_menu_item</code></td><td>Marcar rol en menu-admin</td></tr>
+            <tr><td>No aparece</td><td><code>menu_group_item</code></td><td>Enlazar a grupo/cubo</td></tr>
+            <tr><td>Click falla</td><td><code>menu_target</code></td><td>LEGACY_SSO / PORTAL_ROUTE</td></tr>
+          </tbody>
+        </table>
+      </details>
     </section>
 
-        <section id="procesos">
-      <h2>2. Diagrama de procesos — operación del menú V2</h2>
-      <p class="lead">Procesos A/B/C/D en orientación horizontal (izquierda → derecha).</p>
-
-      <h3>2.1 Proceso A — Crear cubo con opciones</h3>
-      <div class="zoom-viewer" data-zoom-default="0.42">
-        <div class="zoom-toolbar">
-          <button type="button" data-zoom-out>−</button>
-          <button type="button" data-zoom-in>+</button>
-          <button type="button" data-zoom-reset>100%</button>
-          <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>42%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
-        </div>
-        <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Proceso crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
-          </div>
-        </div>
+    <section class="full" id="proceso-a">
+      <div class="sec-head">
+        <h2>2A. Proceso — Crear cubo</h2>
+        <p class="lead">family → group → group_item → target → role_menu_item → usuario_role</p>
       </div>
-
-      <h3>2.2 Proceso B — Mover opción de un cubo a otro</h3>
-      <div class="zoom-viewer" data-zoom-default="0.5">
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
         <div class="zoom-toolbar">
           <button type="button" data-zoom-out>−</button>
           <button type="button" data-zoom-in>+</button>
           <button type="button" data-zoom-reset>100%</button>
           <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>50%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
         </div>
         <div class="zoom-stage">
           <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Proceso mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
-          </div>
-        </div>
-      </div>
-
-      <h3>2.3 Proceso C — Dar permiso a un usuario determinado</h3>
-      <div class="zoom-viewer" data-zoom-default="0.48">
-        <div class="zoom-toolbar">
-          <button type="button" data-zoom-out>−</button>
-          <button type="button" data-zoom-in>+</button>
-          <button type="button" data-zoom-reset>100%</button>
-          <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>48%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
-        </div>
-        <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Proceso dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
-          </div>
-        </div>
-      </div>
-
-      <h3>2.4 Proceso D — Migración / herencia desde V1</h3>
-      <div class="zoom-viewer" data-zoom-default="0.55">
-        <div class="zoom-toolbar">
-          <button type="button" data-zoom-out>−</button>
-          <button type="button" data-zoom-in>+</button>
-          <button type="button" data-zoom-reset>100%</button>
-          <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>55%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
-        </div>
-        <div class="zoom-stage">
-          <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Proceso migración V1 a V2" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/02-proceso-crear.svg" alt="Crear cubo" onerror="this.onerror=null;this.src='diagram-assets/02-proceso-crear.svg'" />
           </div>
         </div>
       </div>
     </section>
 
-    <section id="er">
-      <h2>3. Diagrama entidad-relación completo</h2>
-      <p class="lead">
-        Modelo de datos del menú en <code>sga_auth</code>.
-        <span class="pill">V2 estructura</span>
-        <span class="pill">Auth</span>
-        <span class="pill">Legacy V1</span>
-      </p>
-      <div class="zoom-viewer" data-zoom-default="0.32">
+    <section class="full" id="proceso-b">
+      <div class="sec-head">
+        <h2>2B. Proceso — Mover opción</h2>
+        <p class="lead">Solo toca <code>menu_group_item</code> (ubicación), no roles ni destino</p>
+      </div>
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
         <div class="zoom-toolbar">
           <button type="button" data-zoom-out>−</button>
           <button type="button" data-zoom-in>+</button>
           <button type="button" data-zoom-reset>100%</button>
           <button type="button" data-zoom-fit>Ajustar</button>
-          <span class="zoom-label" data-zoom-label>40%</span>
-          <span class="zoom-hint">rueda = zoom · arrastrar = mover</span>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
         </div>
         <div class="zoom-stage">
           <div class="zoom-canvas">
-            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="Diagrama entidad relación completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/03-proceso-mover.svg" alt="Mover opción" onerror="this.onerror=null;this.src='diagram-assets/03-proceso-mover.svg'" />
           </div>
         </div>
       </div>
-
-      <h3>Lectura del ER</h3>
-      <table>
-        <thead><tr><th>Relación</th><th>Cardinalidad</th><th>Significado de negocio</th></tr></thead>
-        <tbody>
-          <tr><td>family → group</td><td>1:N</td><td>Un cubo tiene varias ramas</td></tr>
-          <tr><td>group ↔ item via group_item</td><td>N:M</td><td>Una opción puede estar en varios grupos</td></tr>
-          <tr><td>item → target</td><td>1:0..1</td><td>Destino de navegación</td></tr>
-          <tr><td>role ↔ item</td><td>N:M</td><td>Permiso de visualización V2</td></tr>
-          <tr><td>usuario ↔ role</td><td>N:M</td><td>Identidad compartida V1/V2</td></tr>
-          <tr><td>menus → menu_item</td><td>1:0..1</td><td><code>legacy_menu_id</code> = <code>menus.id</code></td></tr>
-        </tbody>
-      </table>
     </section>
 
-    <section id="matriz">
-      <h2>4. Matriz de herencia V1 → V2</h2>
-      <table>
-        <thead><tr><th>Origen V1</th><th>Campo</th><th>Destino V2</th><th>Regla</th></tr></thead>
-        <tbody>
-          <tr><td><code>menus</code></td><td><code>id</code></td><td><code>menu_item.legacy_menu_id</code></td><td>Copia directa</td></tr>
-          <tr><td><code>menus</code></td><td><code>titulo</code></td><td><code>menu_item.title</code></td><td>COALESCE</td></tr>
-          <tr><td><code>menu_opciones</code></td><td>padre/hijo</td><td><code>menu_item.parent_id</code></td><td>Join por legacy</td></tr>
-          <tr><td><code>modulo_role_menu</code></td><td>con módulo</td><td>target + roles</td><td>OPTION</td></tr>
-          <tr><td>—</td><td>opción portal nueva</td><td><code>legacy_menu_id = NULL</code></td><td>Nativa V2</td></tr>
-        </tbody>
-      </table>
-      <p class="ok">Visibilidad = <code>usuario_role ∩ role_menu_item</code> (+ ubicación en <code>menu_group_item</code>).</p>
+    <section class="full" id="proceso-c">
+      <div class="sec-head">
+        <h2>2C. Proceso — Dar permiso</h2>
+        <p class="lead">Ubicación → role_menu_item → usuario_role → refresh sesión</p>
+      </div>
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/04-proceso-permiso.svg" alt="Dar permiso" onerror="this.onerror=null;this.src='diagram-assets/04-proceso-permiso.svg'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="full" id="proceso-d">
+      <div class="sec-head">
+        <h2>2D. Proceso — Migración / herencia V1→V2</h2>
+        <p class="lead"><code>legacy_menu_id</code> hereda de <code>menus.id</code></p>
+      </div>
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/05-proceso-migracion.svg" alt="Migración" onerror="this.onerror=null;this.src='diagram-assets/05-proceso-migracion.svg'" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="full" id="er">
+      <div class="sec-head">
+        <h2>3. ER completo</h2>
+        <p class="lead"><span class="pill">V2</span><span class="pill">Auth</span><span class="pill">Legacy</span></p>
+      </div>
+      <div class="zoom-viewer" data-zoom-fit-on-load="1">
+        <div class="zoom-toolbar">
+          <button type="button" data-zoom-out>−</button>
+          <button type="button" data-zoom-in>+</button>
+          <button type="button" data-zoom-reset>100%</button>
+          <button type="button" data-zoom-fit>Ajustar</button>
+          <span class="zoom-label" data-zoom-label>—</span>
+          <span class="zoom-hint">pantalla completa · rueda / arrastrar</span>
+        </div>
+        <div class="zoom-stage">
+          <div class="zoom-canvas">
+            <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/06-er-completo.svg" alt="ER completo" onerror="this.onerror=null;this.src='diagram-assets/06-er-completo.svg'" />
+          </div>
+        </div>
+      </div>
+      <details class="notes">
+        <summary>Lectura del ER</summary>
+        <table>
+          <thead><tr><th>Relación</th><th>Cardinalidad</th><th>Significado</th></tr></thead>
+          <tbody>
+            <tr><td>family → group</td><td>1:N</td><td>Cubo con ramas</td></tr>
+            <tr><td>group ↔ item</td><td>N:M</td><td>Ubicación vía group_item</td></tr>
+            <tr><td>item → target</td><td>1:0..1</td><td>Destino de navegación</td></tr>
+            <tr><td>role ↔ item</td><td>N:M</td><td>Permiso V2</td></tr>
+            <tr><td>menus → menu_item</td><td>1:0..1</td><td>legacy_menu_id = menus.id</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="full" id="matriz">
+      <div class="sec-head">
+        <h2>4. Matriz de herencia V1 → V2</h2>
+        <p class="lead">Qué se copia desde legacy y qué nace en V2</p>
+      </div>
+      <div style="flex:1; overflow:auto; background:#020617; border:1px solid #1e293b; border-radius:12px; padding:14px;">
+        <table>
+          <thead><tr><th>Origen V1</th><th>Campo</th><th>Destino V2</th><th>Regla</th></tr></thead>
+          <tbody>
+            <tr><td><code>menus</code></td><td><code>id</code></td><td><code>menu_item.legacy_menu_id</code></td><td>Copia directa</td></tr>
+            <tr><td><code>menus</code></td><td><code>titulo</code></td><td><code>menu_item.title</code></td><td>COALESCE</td></tr>
+            <tr><td><code>menu_opciones</code></td><td>padre/hijo</td><td><code>menu_item.parent_id</code></td><td>Join por legacy</td></tr>
+            <tr><td><code>modulo_role_menu</code></td><td>con módulo</td><td>target + roles</td><td>OPTION</td></tr>
+            <tr><td>—</td><td>opción portal nueva</td><td><code>legacy_menu_id = NULL</code></td><td>Nativa V2</td></tr>
+          </tbody>
+        </table>
+        <p class="ok" style="margin-top:14px">Visibilidad = <code>usuario_role ∩ role_menu_item</code> (+ ubicación en <code>menu_group_item</code>).</p>
+      </div>
     </section>
   </main>
 
   <script>
     (function () {
-      var MIN = 0.15, MAX = 3, STEP = 0.1;
+      var MIN = 0.1, MAX = 3, STEP = 0.1;
 
       function initViewer(root) {
         var stage = root.querySelector('.zoom-stage');
@@ -262,22 +305,19 @@
         var label = root.querySelector('[data-zoom-label]');
         if (!stage || !canvas || !img || !label) return;
 
-        var scale = parseFloat(root.getAttribute('data-zoom-default') || '0.5');
+        var scale = 1;
 
         function baseSize() {
-          var w = img.naturalWidth || 900;
-          var h = img.naturalHeight || 600;
-          if (!img.naturalWidth) {
-            var r = img.getBoundingClientRect();
-            if (r.width > 0) { w = r.width / (scale || 1); h = r.height / (scale || 1); }
-          }
-          return { w: w, h: h };
+          return {
+            w: img.naturalWidth || 900,
+            h: img.naturalHeight || 600
+          };
         }
 
         function apply() {
           var size = baseSize();
-          canvas.style.transform = 'scale(' + scale + ')';
           canvas.style.transformOrigin = '0 0';
+          canvas.style.transform = 'scale(' + scale + ')';
           canvas.style.width = size.w + 'px';
           canvas.style.height = size.h + 'px';
           canvas.style.marginRight = Math.max(0, (size.w * scale) - size.w) + 'px';
@@ -290,10 +330,12 @@
           apply();
         }
 
-        var btnIn = root.querySelector('[data-zoom-in]');
-        var btnOut = root.querySelector('[data-zoom-out]');
-        var btnReset = root.querySelector('[data-zoom-reset]');
-        var btnFit = root.querySelector('[data-zoom-fit]');
+        function fit() {
+          var size = baseSize();
+          var fitW = (stage.clientWidth - 24) / (size.w || 1);
+          var fitH = (stage.clientHeight - 24) / (size.h || 1);
+          setScale(Math.min(1.2, Math.max(MIN, Math.min(fitW, fitH))));
+        }
 
         function bind(btn, fn) {
           if (!btn) return;
@@ -305,14 +347,10 @@
           };
         }
 
-        bind(btnIn, function () { setScale(scale + STEP); });
-        bind(btnOut, function () { setScale(scale - STEP); });
-        bind(btnReset, function () { setScale(1); });
-        bind(btnFit, function () {
-          var size = baseSize();
-          var fit = (stage.clientWidth - 24) / (size.w || 1);
-          setScale(Math.min(1, Math.max(MIN, fit)));
-        });
+        bind(root.querySelector('[data-zoom-in]'), function () { setScale(scale + STEP); });
+        bind(root.querySelector('[data-zoom-out]'), function () { setScale(scale - STEP); });
+        bind(root.querySelector('[data-zoom-reset]'), function () { setScale(1); });
+        bind(root.querySelector('[data-zoom-fit]'), fit);
 
         stage.addEventListener('wheel', function (e) {
           e.preventDefault();
@@ -337,15 +375,39 @@
           stage.classList.remove('dragging');
         });
 
-        function boot() { apply(); }
-        if (img.complete) boot();
+        function boot() {
+          if (root.getAttribute('data-zoom-fit-on-load') === '1') fit();
+          else apply();
+        }
+        if (img.complete && img.naturalWidth) boot();
         img.addEventListener('load', boot);
-        setTimeout(boot, 250);
+        setTimeout(boot, 300);
+        window.addEventListener('resize', function () {
+          if (root.getAttribute('data-zoom-fit-on-load') === '1') fit();
+        });
+
+        root._fitZoom = fit;
       }
 
       document.querySelectorAll('.zoom-viewer').forEach(initViewer);
-        });
-      });
+
+      // resaltar nav de la sección visible
+      var sections = Array.prototype.slice.call(document.querySelectorAll('section.full'));
+      var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var id = entry.target.id;
+            links.forEach(function (a) {
+              a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+            });
+            var viewer = entry.target.querySelector('.zoom-viewer');
+            if (viewer && typeof viewer._fitZoom === 'function') viewer._fitZoom();
+          });
+        }, { threshold: 0.55 });
+        sections.forEach(function (s) { io.observe(s); });
+      }
     })();
   </script>
 </body>
