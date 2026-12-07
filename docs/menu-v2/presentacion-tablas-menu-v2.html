@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Menú Portal V1/V2 — Tablas y flujos</title>
+  <title>Menú Portal V1/V2 — Beneficios, mejoras y porqués</title>
   <style>
     :root {
       --bg: #0f172a;
-      --panel: #111827;
       --card: #1e293b;
       --line: #334155;
       --text: #e2e8f0;
@@ -18,6 +17,7 @@
       --bad: #f87171;
       --v1: #fb923c;
       --v2: #60a5fa;
+      --why: #c4b5fd;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -30,38 +30,40 @@
     }
     .deck { height: 100%; overflow: hidden; position: relative; }
     .slide {
-      display: none; height: 100%; padding: 36px 48px 72px;
+      display: none; height: 100%; padding: 28px 44px 70px;
       overflow: auto;
     }
-    .slide.active { display: block; animation: fade .25s ease; }
+    .slide.active { display: block; animation: fade .22s ease; }
     @keyframes fade { from { opacity: .35; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-    h1 { margin: 0 0 8px; font-size: 2.1rem; letter-spacing: -.02em; }
-    h2 { margin: 0 0 14px; font-size: 1.55rem; color: #f8fafc; }
-    h3 { margin: 18px 0 8px; font-size: 1.05rem; color: var(--accent); }
+    h1 { margin: 0 0 8px; font-size: 2rem; letter-spacing: -.02em; }
+    h2 { margin: 0 0 10px; font-size: 1.45rem; color: #f8fafc; }
+    h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--accent); }
     p, li { color: var(--text); line-height: 1.45; }
-    .lead { color: var(--muted); font-size: 1.05rem; max-width: 920px; }
+    .lead { color: var(--muted); font-size: 1.02rem; max-width: 980px; }
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-      margin-right: 8px;
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      margin-right: 6px;
     }
     .badge.v1 { background: rgba(251,146,60,.18); color: var(--v1); border: 1px solid rgba(251,146,60,.35); }
     .badge.v2 { background: rgba(96,165,250,.18); color: var(--v2); border: 1px solid rgba(96,165,250,.35); }
-    .grid { display: grid; gap: 14px; }
+    .badge.ok { background: rgba(52,211,153,.14); color: var(--ok); border: 1px solid rgba(52,211,153,.35); }
+    .badge.why { background: rgba(196,181,253,.14); color: var(--why); border: 1px solid rgba(196,181,253,.35); }
+    .grid { display: grid; gap: 12px; }
     .grid.2 { grid-template-columns: 1fr 1fr; }
     .grid.3 { grid-template-columns: 1fr 1fr 1fr; }
     .card {
       background: linear-gradient(180deg, rgba(30,41,59,.95), rgba(15,23,42,.9));
-      border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
-      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
     }
     .card small { color: var(--muted); }
     table {
-      width: 100%; border-collapse: collapse; font-size: .9rem;
+      width: 100%; border-collapse: collapse; font-size: .86rem;
       background: rgba(15,23,42,.55); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
     }
-    th, td { padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { background: rgba(51,65,85,.55); color: #cbd5e1; font-size: .78rem; letter-spacing: .03em; text-transform: uppercase; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: rgba(51,65,85,.55); color: #cbd5e1; font-size: .74rem; letter-spacing: .03em; text-transform: uppercase; }
     tr:last-child td { border-bottom: 0; }
     code, .mono {
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -69,37 +71,45 @@
     }
     .sql {
       background: #020617; border: 1px solid #1e293b; border-radius: 10px;
-      padding: 12px 14px; overflow: auto; color: #bbf7d0; font-size: .82rem; line-height: 1.4;
+      padding: 11px 13px; overflow: auto; color: #bbf7d0; font-size: .8rem; line-height: 1.4;
       white-space: pre; font-family: ui-monospace, Consolas, monospace;
     }
     .formula {
-      display: inline-block; margin: 8px 0 12px; padding: 10px 14px; border-radius: 10px;
+      display: inline-block; margin: 6px 0 10px; padding: 9px 13px; border-radius: 10px;
       background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.35); color: var(--ok);
       font-weight: 700;
     }
     .nav {
-      position: fixed; left: 0; right: 0; bottom: 0; height: 54px;
+      position: fixed; left: 0; right: 0; bottom: 0; height: 52px;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0 18px; background: rgba(2,6,23,.88); border-top: 1px solid var(--line);
-      backdrop-filter: blur(8px);
+      padding: 0 16px; background: rgba(2,6,23,.9); border-top: 1px solid var(--line);
+      backdrop-filter: blur(8px); z-index: 5;
     }
     .nav button {
       background: #1e293b; color: var(--text); border: 1px solid var(--line);
-      border-radius: 8px; padding: 8px 14px; cursor: pointer; font-weight: 600;
+      border-radius: 8px; padding: 7px 13px; cursor: pointer; font-weight: 600;
     }
     .nav button:hover { border-color: var(--accent); color: white; }
-    .progress { color: var(--muted); font-size: .9rem; }
-    .tree { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; line-height: 1.55; color: #cbd5e1; }
+    .progress { color: var(--muted); font-size: .88rem; }
+    .tree { font-family: ui-monospace, Consolas, monospace; font-size: .86rem; line-height: 1.5; color: #cbd5e1; }
     .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
-    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#0f172a; border:1px solid var(--line); font-size:.75rem; color:var(--muted); }
-    ul.compact { margin: 8px 0 0; padding-left: 18px; }
+    .pill { display:inline-block; padding:2px 8px; border-radius:999px; background:#0f172a; border:1px solid var(--line); font-size:.74rem; color:var(--muted); margin-right:6px; }
+    ul.compact { margin: 6px 0 0; padding-left: 18px; }
     ul.compact li { margin: 4px 0; }
-    .title-slide { display:flex; flex-direction:column; justify-content:center; min-height: calc(100% - 20px); }
-    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; margin-bottom: 10px; }
+    .title-slide { display:flex; flex-direction:column; justify-content:center; min-height: calc(100% - 12px); }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; margin-bottom: 10px; }
+    .compare-row td:nth-child(2) { color: #fdba74; }
+    .compare-row td:nth-child(3) { color: #93c5fd; }
+    .callout {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid rgba(196,181,253,.35); background: rgba(196,181,253,.08);
+      color: #ddd6fe; font-size: .92rem;
+    }
+    .point-tag { font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
     @media (max-width: 980px) {
-      .slide { padding: 24px 18px 72px; }
+      .slide { padding: 20px 14px 68px; }
       .grid.2, .grid.3 { grid-template-columns: 1fr; }
-      h1 { font-size: 1.6rem; }
+      h1 { font-size: 1.5rem; }
     }
   </style>
 </head>
@@ -109,422 +119,611 @@
   <!-- 1 -->
   <section class="slide active">
     <div class="title-slide">
-      <div class="kicker">Portal SSO · Documentación operativa</div>
-      <h1>Menú Portal V1 / V2</h1>
-      <p class="lead">Presentación de tablas, permisos y ejemplos reales para crear cubos, mover opciones y dar visibilidad a un usuario.</p>
-      <div style="margin-top:22px">
-        <span class="badge v1">V1 Legacy</span>
-        <span class="badge v2">V2 DB-driven</span>
-        <span class="pill">esquema sga_auth</span>
-        <span class="pill">ruta admin /portal/menu-admin</span>
+      <div class="kicker">Portal SSO · Presentación ampliada</div>
+      <h1>Menú V1 → V2: qué mejora, por qué y para qué sirve cada tabla</h1>
+      <p class="lead">En cada punto se explica: <b>qué es</b>, <b>beneficio</b>, <b>mejora vs la forma anterior</b> y <b>por qué importa</b>. Incluye ejemplos de tablas y flujos operativos.</p>
+      <div style="margin-top:20px">
+        <span class="badge v1">Antes / V1</span>
+        <span class="badge v2">Ahora / V2</span>
+        <span class="badge ok">Beneficio</span>
+        <span class="badge why">Por qué</span>
       </div>
-      <p class="lead" style="margin-top:28px">Flechas ← → o botones abajo para navegar.</p>
+      <p class="lead" style="margin-top:24px">Navega con ← →. Ideal para explicar a equipo funcional + técnico.</p>
     </div>
   </section>
 
   <!-- 2 -->
   <section class="slide">
-    <h2>1. Qué resuelve cada versión</h2>
-    <div class="grid 2">
-      <div class="card">
-        <span class="badge v1">V1</span>
-        <h3>Menú legacy SSO</h3>
-        <ul class="compact">
-          <li>Estructura en tablas antiguas</li>
-          <li>Navegación por módulo + path</li>
-          <li>Permisos históricos módulo/rol/menú</li>
-          <li>Se mantiene por compatibilidad</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="badge v2">V2</span>
-        <h3>Cubos del portal</h3>
-        <ul class="compact">
-          <li>Árbol: familia → grupo → opción</li>
-          <li>Persistido en BD (no solo memoria)</li>
-          <li>Admin con drag &amp; drop</li>
-          <li>Visibilidad por rol de opción</li>
-        </ul>
-      </div>
-    </div>
-    <h3>Mapa mental</h3>
-    <div class="tree card">
-cubo (menu_family)
- └── rama/submenú (menu_group)
-      └── opción (menu_item vía menu_group_item)
-           ├── destino (menu_target)
-           └── quién la ve (role_menu_item → usuario_role)
-    </div>
+    <h2>1. El problema de partida (antes de V2)</h2>
+    <p class="lead">Sin un modelo de cubos persistido, el portal dependía de menús legacy y cambios frágiles.</p>
+    <table>
+      <thead><tr><th>Dolor</th><th>Cómo se sentía en V1</th><th>Impacto</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Reordenar / mover opciones</td>
+          <td>SQL manual o pantallas legacy poco claras</td>
+          <td class="bad">Alto riesgo de romper permisos o rutas</td>
+        </tr>
+        <tr>
+          <td>Crear “cubo” de negocio</td>
+          <td>No había entidad de cubo; se improvisaba en código/config</td>
+          <td class="warn">Poco flexible para negocio</td>
+        </tr>
+        <tr>
+          <td>Quién ve qué</td>
+          <td>Permisos mezclados con módulos/menús históricos</td>
+          <td class="warn">Difícil auditar y explicar</td>
+        </tr>
+        <tr>
+          <td>Rutas nuevas del portal Angular</td>
+          <td>Modelo pensado solo para path legacy SSO</td>
+          <td class="bad">No hay destino limpio tipo <code>/portal/menu-admin</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge why">Por qué V2</span> Separar <b>estructura visual</b>, <b>navegación</b> y <b>permiso</b> permite cambiar una sin romper las otras.</div>
   </section>
 
   <!-- 3 -->
   <section class="slide">
-    <h2>2. Inventario de tablas</h2>
-    <table>
-      <thead>
-        <tr><th>Tabla</th><th>Capa</th><th>Para qué sirve</th></tr>
-      </thead>
+    <h2>2. Comparación global V1 vs V2</h2>
+    <table class="compare-row">
+      <thead><tr><th>Punto</th><th>Antes (V1)</th><th>Ahora (V2)</th><th>Beneficio</th></tr></thead>
       <tbody>
-        <tr><td class="mono">menu_family</td><td><span class="badge v2">V2</span></td><td>Cubo visible en el portal (nombre, ícono, color, orden)</td></tr>
-        <tr><td class="mono">menu_group</td><td><span class="badge v2">V2</span></td><td>Rama / submenú dentro del cubo</td></tr>
-        <tr><td class="mono">menu_item</td><td><span class="badge v2">V2</span></td><td>Opción clickeable (título, code, legacy_menu_id)</td></tr>
-        <tr><td class="mono">menu_group_item</td><td><span class="badge v2">V2</span></td><td>Une grupo ↔ opción y guarda orden / ubicación</td></tr>
-        <tr><td class="mono">menu_target</td><td><span class="badge v2">V2</span></td><td>A dónde abre: LEGACY_SSO o PORTAL_ROUTE</td></tr>
-        <tr><td class="mono">role_menu_item</td><td><span class="badge v2">V2</span></td><td>Permiso: qué roles ven la opción</td></tr>
-        <tr><td class="mono">usuario_role</td><td>Auth</td><td>Roles asignados al usuario</td></tr>
-        <tr><td class="mono">usuarios / roles / sessiones</td><td>Auth</td><td>Identidad, catálogo de roles y sesión activa</td></tr>
-        <tr><td class="mono">menus / menu_opciones / modulo_role_menu</td><td><span class="badge v1">V1</span></td><td>Estructura y permisos legacy</td></tr>
-        <tr><td class="mono">modulos</td><td>Compartido</td><td>Catálogo de módulos (sso_admin, etc.)</td></tr>
+        <tr>
+          <td>Unidad visual</td>
+          <td>Menús/opciones planos o por módulo</td>
+          <td>Cubo → rama → opción</td>
+          <td>Negocio entiende el portal como “cubos”</td>
+        </tr>
+        <tr>
+          <td>Persistencia de orden</td>
+          <td>Dependiente de legacy / código</td>
+          <td><code>sort_order</code> en BD</td>
+          <td>Lo que arrastras queda guardado</td>
+        </tr>
+        <tr>
+          <td>Administración</td>
+          <td>SQL / pantallas viejas</td>
+          <td><code>/portal/menu-admin</code></td>
+          <td>Operación sin redeploy del FE por cada rename</td>
+        </tr>
+        <tr>
+          <td>Permisos</td>
+          <td><code>modulo_role_menu</code> (acoplado)</td>
+          <td><code>role_menu_item</code> + <code>usuario_role</code></td>
+          <td>Visibilidad auditable por opción</td>
+        </tr>
+        <tr>
+          <td>Destino</td>
+          <td>Solo módulo+path</td>
+          <td>LEGACY_SSO o PORTAL_ROUTE</td>
+          <td>Conviven pantallas viejas y nuevas</td>
+        </tr>
       </tbody>
     </table>
+    <div class="callout"><span class="badge why">Por qué no se borra V1</span> Hay pantallas productivas que aún abren por módulo/path. V2 <b>envuelve</b> y reutiliza, no corta el legado de golpe.</div>
   </section>
 
   <!-- 4 -->
   <section class="slide">
-    <h2>3. Visibilidad: la regla clave</h2>
-    <div class="formula">Visibilidad = usuario_role ∩ role_menu_item</div>
-    <p class="lead">El cubo puede existir en BD, pero el usuario solo lo ve si tiene un rol que esté ligado a esa opción.</p>
+    <h2>3. <code>menu_family</code> — el cubo</h2>
+    <div class="point-tag">Tabla de estructura V2</div>
     <div class="grid 2">
       <div class="card">
-        <h3>Cadena completa</h3>
-        <div class="tree">
-usuarios
-  → usuario_role
-    → roles
-      → role_menu_item
-        → menu_item
-          → menu_group_item → menu_group → menu_family
-        </div>
+        <h3>Qué es</h3>
+        <p>Representa el <b>cubo</b> del home del portal: nombre, ícono, color, orden y si está habilitado.</p>
+        <table>
+          <thead><tr><th>Campo clave</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">code</td><td>Identificador estable (<code>admin</code>)</td></tr>
+            <tr><td class="mono">name</td><td>Texto que ve el usuario</td></tr>
+            <tr><td class="mono">sort_order</td><td>Orden entre cubos</td></tr>
+            <tr><td class="mono">enabled</td><td>Apagar sin borrar</td></tr>
+          </tbody>
+        </table>
       </div>
       <div class="card">
-        <h3>Fallos típicos</h3>
-        <ul class="compact">
-          <li><span class="bad">✗</span> Opción creada, pero sin <code>role_menu_item</code></li>
-          <li><span class="bad">✗</span> Rol asignado a la opción, pero no al usuario</li>
-          <li><span class="warn">!</span> Opción en otro grupo/cubo (ubicación ≠ permiso)</li>
-          <li><span class="ok">✓</span> Sesión con roles vigentes en <code>sessiones</code></li>
-        </ul>
+        <h3>Antes vs ahora</h3>
+        <table>
+          <thead><tr><th>Antes</th><th>Ahora</th></tr></thead>
+          <tbody>
+            <tr><td>Cubo implícito en config/código</td><td>Fila real en BD</td></tr>
+            <tr><td>Rename = cambio de front/redeploy</td><td>Rename en admin o SQL</td></tr>
+            <tr><td>Difícil reordenar entre áreas</td><td>Cambiar <code>sort_order</code></td></tr>
+          </tbody>
+        </table>
       </div>
+    </div>
+    <div class="grid 2" style="margin-top:12px">
+      <div class="card"><span class="badge ok">Beneficio</span><p>Negocio puede crear un área nueva (“Importación”) sin tocar código Angular.</p></div>
+      <div class="card"><span class="badge why">Por qué</span><p>El portal deja de ser “menú hardcodeado” y pasa a ser catálogo administrable.</p></div>
     </div>
   </section>
 
   <!-- 5 -->
   <section class="slide">
-    <h2>4. Ejemplo de datos — estructura de un cubo</h2>
-    <h3>menu_family (cubos)</h3>
-    <table>
-      <thead><tr><th>id</th><th>code</th><th>name</th><th>icon</th><th>color</th><th>sort_order</th><th>enabled</th></tr></thead>
-      <tbody>
-        <tr><td>1</td><td>admin</td><td>Administración</td><td>settings</td><td>#1f6fb2</td><td>10</td><td>true</td></tr>
-        <tr><td>2</td><td>demo_ingreso</td><td>Importación</td><td>file-input</td><td>#0ea5e9</td><td>50</td><td>true</td></tr>
-      </tbody>
-    </table>
-    <h3>menu_group (ramas)</h3>
-    <table>
-      <thead><tr><th>id</th><th>family_id</th><th>code</th><th>name</th><th>sort_order</th></tr></thead>
-      <tbody>
-        <tr><td>11</td><td>1 (admin)</td><td>admin-m6</td><td>Gestión de Usuarios</td><td>10</td></tr>
-        <tr><td>21</td><td>2 (demo_ingreso)</td><td>demo_ingreso-m0</td><td>Principal</td><td>10</td></tr>
-      </tbody>
-    </table>
-    <h3>menu_item (opciones)</h3>
-    <table>
-      <thead><tr><th>id</th><th>code</th><th>title</th><th>legacy_menu_id</th></tr></thead>
-      <tbody>
-        <tr><td>101</td><td>sso.gestionRoles</td><td>Gestión de roles</td><td>132</td></tr>
-        <tr><td>102</td><td>portal.gestor-cubos</td><td>Gestor de contenido y ubicación de cubos</td><td>null</td></tr>
-      </tbody>
-    </table>
+    <h2>4. <code>menu_group</code> — la rama / submenú</h2>
+    <div class="point-tag">Tabla de estructura V2</div>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Qué es</h3>
+        <p>Agrupa opciones dentro de un cubo (ej. “Gestión de Usuarios”, “Principal”). Es el nivel de “carpeta”.</p>
+        <div class="tree" style="margin-top:8px">
+menu_family: Administración
+ └── menu_group: Gestión de Usuarios
+ └── menu_group: Configuración
+        </div>
+      </div>
+      <div class="card">
+        <h3>Mejora vs anterior</h3>
+        <table>
+          <thead><tr><th>Antes</th><th>Problema</th><th>V2</th></tr></thead>
+          <tbody>
+            <tr><td>Listas largas de opciones</td><td>Usuario se pierde</td><td>Ramas ordenables</td></tr>
+            <tr><td>Jerarquía rígida legacy</td><td>Costoso rearmar</td><td>Grupos independientes por cubo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid 2" style="margin-top:12px">
+      <div class="card"><span class="badge ok">Beneficio</span><p>Organizar muchas opciones sin saturar el cubo; se puede crecer por área.</p></div>
+      <div class="card"><span class="badge why">Por qué</span><p>Separa “dónde se muestra” (grupo) de “qué es la opción” (<code>menu_item</code>).</p></div>
+    </div>
   </section>
 
   <!-- 6 -->
   <section class="slide">
-    <h2>5. Ejemplo — ubicación y destino</h2>
-    <h3>menu_group_item (dónde vive la opción)</h3>
-    <table>
-      <thead><tr><th>group_id</th><th>menu_item_id</th><th>sort_order</th><th>Significado</th></tr></thead>
-      <tbody>
-        <tr><td>11 (Gestión de Usuarios)</td><td>101 (Gestión de roles)</td><td>1</td><td>Opción dentro del cubo Administración</td></tr>
-        <tr><td>11</td><td>102 (Gestor cubos)</td><td>2</td><td>Admin del menú V2 dentro del mismo cubo</td></tr>
-        <tr><td>21 (Principal)</td><td>101</td><td>10</td><td class="warn">Si se mueve aquí, cambia de cubo (misma opción, otra ubicación)</td></tr>
-      </tbody>
-    </table>
-    <h3>menu_target (a dónde navega)</h3>
-    <table>
-      <thead><tr><th>menu_item_id</th><th>open_mode</th><th>module / path</th><th>portal_route</th><th>Resultado</th></tr></thead>
-      <tbody>
-        <tr>
-          <td>101</td>
-          <td><code>LEGACY_SSO</code></td>
-          <td>sso_admin / gestionRoles</td>
-          <td>null</td>
-          <td>Abre pantalla legacy SSO</td>
-        </tr>
-        <tr>
-          <td>102</td>
-          <td><code>PORTAL_ROUTE</code></td>
-          <td>null</td>
-          <td>/portal/menu-admin</td>
-          <td>Abre ruta Angular del portal</td>
-        </tr>
-      </tbody>
-    </table>
+    <h2>5. <code>menu_item</code> — la opción</h2>
+    <div class="point-tag">Catálogo de opciones (reutilizable)</div>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Qué es</h3>
+        <p>La opción clickeable en sí (título, código, vínculo opcional al menú legacy).</p>
+        <table>
+          <thead><tr><th>Campo</th><th>Para qué</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">title</td><td>Texto visible (“Gestión de roles”)</td></tr>
+            <tr><td class="mono">code</td><td>Clave estable de sistema</td></tr>
+            <tr><td class="mono">legacy_menu_id</td><td>Puente al id histórico V1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Ejemplo</h3>
+        <table>
+          <thead><tr><th>id</th><th>title</th><th>legacy_menu_id</th></tr></thead>
+          <tbody>
+            <tr><td>101</td><td>Gestión de roles</td><td>132</td></tr>
+            <tr><td>102</td><td>Gestor de cubos</td><td>null (nativa V2)</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:8px"><span class="badge v1">V1</span> 132 sigue existiendo en tablas legacy.<br>
+        <span class="badge v2">V2</span> 101 es la misma opción “modernizada”.</p>
+      </div>
+    </div>
+    <div class="callout"><span class="badge ok">Beneficio</span> Una opción se define <b>una vez</b> y puede vivir en distintos grupos/cubos sin duplicar la lógica de pantalla.
+    <br><span class="badge why">Por qué</span> Evita el anti-patrón “copiar la misma opción en 3 menús” del modelo viejo.</div>
   </section>
 
   <!-- 7 -->
   <section class="slide">
-    <h2>6. Ejemplo — permisos por rol y usuario</h2>
-    <h3>role_menu_item</h3>
+    <h2>6. <code>menu_group_item</code> — ubicación y orden</h2>
+    <div class="point-tag">La tabla más importante para “mover de un cubo a otro”</div>
+    <p class="lead">No es la opción: es el <b>enlace</b> opción↔grupo. Cambiar de cubo = cambiar este vínculo.</p>
     <table>
-      <thead><tr><th>role</th><th>opción</th><th>¿Ve la opción?</th></tr></thead>
+      <thead><tr><th>Escenario</th><th>Antes</th><th>Ahora</th><th>Beneficio</th></tr></thead>
       <tbody>
-        <tr><td>OCE_SOPORTE</td><td>Gestión de roles</td><td class="ok">Sí (si el usuario tiene ese rol)</td></tr>
-        <tr><td>OCE_SOPORTE</td><td>Gestor de cubos</td><td class="ok">Sí</td></tr>
-        <tr><td>CONSULTA_OCE</td><td>Gestor de cubos</td><td class="bad">No (no hay fila)</td></tr>
+        <tr>
+          <td>Mover “Gestión de roles” a Importación</td>
+          <td>Editar estructuras legacy / riesgo alto</td>
+          <td>Cambiar <code>group_id</code> / reorder</td>
+          <td>Operación segura y reversible</td>
+        </tr>
+        <tr>
+          <td>Reordenar dentro del submenú</td>
+          <td>Poco predecible</td>
+          <td><code>sort_order</code> persistido</td>
+          <td>Lo que ves = lo que queda en BD</td>
+        </tr>
+        <tr>
+          <td>Quitar opción del cubo</td>
+          <td>A veces se “apagaba” mal</td>
+          <td>Unlink = borrar fila de enlace</td>
+          <td>La opción sigue existiendo en catálogo</td>
+        </tr>
       </tbody>
     </table>
-    <h3>usuario_role</h3>
-    <table>
-      <thead><tr><th>usuario</th><th>rol</th><th>Efecto</th></tr></thead>
-      <tbody>
-        <tr><td>jperez</td><td>OCE_SOPORTE</td><td class="ok">Ve opciones ligadas a OCE_SOPORTE</td></tr>
-        <tr><td>mlopez</td><td>CONSULTA_OCE</td><td class="warn">No ve Gestor de cubos</td></tr>
-        <tr><td>jperez</td><td>+ ADMIN_PORTAL</td><td class="ok">Suma más opciones de ese rol</td></tr>
-      </tbody>
-    </table>
-    <p class="lead">Mover una opción de cubo (<code>menu_group_item</code>) <b>no</b> cambia permisos. Los permisos viven en <code>role_menu_item</code>.</p>
+    <div class="grid 2" style="margin-top:12px">
+      <div class="card">
+        <h3>Ejemplo antes → después</h3>
+        <table>
+          <thead><tr><th></th><th>group</th><th>item</th><th>sort</th></tr></thead>
+          <tbody>
+            <tr><td>Antes</td><td>admin-m6</td><td>101</td><td>1</td></tr>
+            <tr><td>Después</td><td>demo_ingreso-m0</td><td>101</td><td>10</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <span class="badge why">Por qué es mejora</span>
+        <ul class="compact">
+          <li>Ubicación ≠ permiso ≠ destino</li>
+          <li>Mover no borra roles ni target</li>
+          <li>Admin puede drag &amp; drop sin SQL</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <!-- 8 -->
   <section class="slide">
-    <h2>7. Flujo A — crear un cubo nuevo con opciones</h2>
-    <div class="grid 2">
-      <div class="card">
-        <h3>En sistema (menu-admin)</h3>
-        <ol>
-          <li>Entrar a <code>/portal/menu-admin</code></li>
-          <li>Crear familia/cubo</li>
-          <li>Crear grupo dentro del cubo</li>
-          <li>Enlazar opción existente o renombrar</li>
-          <li>Asignar roles a la opción</li>
-          <li>Guardar (POST a b-sso)</li>
-        </ol>
-      </div>
-      <div class="card">
-        <h3>En SQL (equivalente)</h3>
-        <div class="sql">INSERT INTO menu_family (...)
-INSERT INTO menu_group  (family_id, ...)
-INSERT INTO menu_group_item (group_id, menu_item_id, ...)
-INSERT INTO menu_target (...) -- opcional
-INSERT INTO role_menu_item (role_id, menu_item_id)
-INSERT INTO usuario_role (usuario_id, role_id)</div>
-      </div>
-    </div>
-    <h3>Resultado esperado</h3>
+    <h2>7. <code>menu_target</code> — a dónde navega</h2>
+    <div class="point-tag">Desacopla “opción” de “tecnología de pantalla”</div>
     <table>
-      <thead><tr><th>Paso</th><th>Tabla tocada</th><th>Qué cambia en UI</th></tr></thead>
+      <thead><tr><th>open_mode</th><th>Campos</th><th>Ejemplo</th><th>Cuándo usar</th></tr></thead>
       <tbody>
-        <tr><td>1-2</td><td>menu_family / menu_group</td><td>Aparece el cubo y su rama</td></tr>
-        <tr><td>3</td><td>menu_group_item</td><td>Opción listada dentro del cubo</td></tr>
-        <tr><td>4</td><td>menu_target</td><td>Click abre legacy o ruta portal</td></tr>
-        <tr><td>5-6</td><td>role_menu_item / usuario_role</td><td>Usuario concreto la visualiza</td></tr>
+        <tr>
+          <td class="mono">LEGACY_SSO</td>
+          <td>module_id + path</td>
+          <td>sso_admin / gestionRoles</td>
+          <td>Pantallas viejas que aún viven en SSO</td>
+        </tr>
+        <tr>
+          <td class="mono">PORTAL_ROUTE</td>
+          <td>portal_route</td>
+          <td>/portal/menu-admin</td>
+          <td>Pantallas nuevas Angular del portal</td>
+        </tr>
       </tbody>
     </table>
+    <div class="grid 2" style="margin-top:12px">
+      <div class="card">
+        <h3>Antes</h3>
+        <ul class="compact">
+          <li>Casi todo asumía módulo+path</li>
+          <li>Meter una ruta Angular obligaba a “trucos”</li>
+          <li>Migración total o nada</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Ahora + beneficio</h3>
+        <ul class="compact">
+          <li>Conviven ambos mundos en el mismo cubo</li>
+          <li>Migración pantalla por pantalla</li>
+          <li>Menu-admin puede ser opción nativa del portal</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout"><span class="badge why">Por qué</span> Sin esto, V2 no podría administrar pantallas nuevas sin reescribir todas las legacy.</div>
   </section>
 
   <!-- 9 -->
   <section class="slide">
-    <h2>8. Flujo B — mover una opción de un cubo a otro</h2>
-    <p class="lead">Caso: “Gestión de roles” pasa de Administración → Importación.</p>
-    <div class="grid 2">
-      <div class="card">
-        <h3>Antes</h3>
-        <table>
-          <thead><tr><th>group</th><th>item</th><th>sort</th></tr></thead>
-          <tbody>
-            <tr><td>admin-m6</td><td>101</td><td>1</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="card">
-        <h3>Después</h3>
-        <table>
-          <thead><tr><th>group</th><th>item</th><th>sort</th></tr></thead>
-          <tbody>
-            <tr><td>demo_ingreso-m0</td><td>101</td><td>10</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <h3>SQL conceptual</h3>
-    <div class="sql">-- Quitar del grupo origen y poner en destino (o UPDATE group_id)
-DELETE FROM menu_group_item
- WHERE group_id = :grupo_origen AND menu_item_id = 101;
-
-INSERT INTO menu_group_item (group_id, menu_item_id, sort_order, created_by)
-VALUES (:grupo_destino, 101, 10, 'MANUAL');</div>
-    <p><span class="ok">No se toca</span> <code>role_menu_item</code>: el permiso se mantiene. Solo cambia ubicación/orden.</p>
+    <h2>8. Permisos V2: <code>role_menu_item</code></h2>
+    <div class="point-tag">Quién puede ver la opción (a nivel rol)</div>
+    <div class="formula">Visibilidad final = usuario_role ∩ role_menu_item</div>
+    <table>
+      <thead><tr><th>Aspecto</th><th>Antes (V1)</th><th>Ahora (V2)</th><th>Mejora</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Granularidad</td>
+          <td>A menudo por módulo/menú legacy</td>
+          <td>Por opción concreta</td>
+          <td>Menos “todo o nada”</td>
+        </tr>
+        <tr>
+          <td>Auditoría</td>
+          <td>Difícil explicar a negocio</td>
+          <td>Matriz rol ↔ título de opción</td>
+          <td>Soporte y seguridad más claros</td>
+        </tr>
+        <tr>
+          <td>Mover de cubo</td>
+          <td>Podía enredar permisos</td>
+          <td>Permiso no depende de ubicación</td>
+          <td>Reorganizar sin rehacer seguridad</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>Ejemplo de matriz</h3>
+    <table>
+      <thead><tr><th>rol</th><th>Gestión de roles</th><th>Gestor de cubos</th></tr></thead>
+      <tbody>
+        <tr><td>OCE_SOPORTE</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
+        <tr><td>CONSULTA_OCE</td><td class="bad">No</td><td class="bad">No</td></tr>
+        <tr><td>ADMIN_PORTAL</td><td class="ok">Sí</td><td class="ok">Sí</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge why">Por qué</span> El equipo deja de preguntar “¿en qué menú está?” para saber si alguien tiene acceso: pregunta “¿qué rol tiene la opción?”.</div>
   </section>
 
   <!-- 10 -->
   <section class="slide">
-    <h2>9. Flujo C — dar permiso a un usuario</h2>
+    <h2>9. <code>usuario_role</code> (+ sesión) — el usuario concreto</h2>
+    <div class="point-tag">Capa de identidad (ya existía; V2 la reutiliza mejor)</div>
     <div class="grid 2">
       <div class="card">
-        <h3>Opción A — desde UI SSO</h3>
-        <ol>
-          <li>SSO Admin → Gestión de roles</li>
-          <li>Asignar rol al usuario (<code>usuario_role</code>)</li>
-          <li>En menu-admin, asegurar que ese rol está en la opción (<code>role_menu_item</code>)</li>
-        </ol>
+        <h3>Qué hace</h3>
+        <ul class="compact">
+          <li><code>usuario_role</code>: roles del usuario</li>
+          <li><code>sessiones</code>: roles vigentes del token/sesión</li>
+          <li>No define el árbol: solo autoriza</li>
+        </ul>
       </div>
       <div class="card">
-        <h3>Opción B — SQL</h3>
-        <div class="sql">-- 1) rol ve la opción
-INSERT INTO role_menu_item (role_id, menu_item_id, created_by)
-SELECT r.id, mi.id, 'MANUAL'
-FROM roles r
-JOIN menu_item mi ON mi.legacy_menu_id = 132
-WHERE r.nombre_role = 'OCE_SOPORTE';
-
--- 2) usuario tiene el rol
-INSERT INTO usuario_role (usuario_id, role_id)
-SELECT u.id, r.id
-FROM usuarios u, roles r
-WHERE u.usuario = 'jperez'
-  AND r.nombre_role = 'OCE_SOPORTE';</div>
+        <h3>Mejora de uso con V2</h3>
+        <ul class="compact">
+          <li>Misma asignación de roles de siempre (Gestión de roles)</li>
+          <li>Pero el efecto se ve en cubos V2 filtrados</li>
+          <li>No hay que inventar “permiso por cubo” aparte</li>
+        </ul>
       </div>
     </div>
-    <h3>Matriz de prueba</h3>
-    <table>
-      <thead><tr><th>usuario</th><th>tiene rol</th><th>rol↔opción</th><th>¿ve?</th></tr></thead>
+    <table style="margin-top:12px">
+      <thead><tr><th>usuario</th><th>roles</th><th>opciones con esos roles</th><th>¿ve gestor cubos?</th></tr></thead>
       <tbody>
-        <tr><td>jperez</td><td class="ok">OCE_SOPORTE</td><td class="ok">sí</td><td class="ok">Sí</td></tr>
-        <tr><td>mlopez</td><td class="ok">OCE_SOPORTE</td><td class="bad">no</td><td class="bad">No</td></tr>
-        <tr><td>agomez</td><td class="bad">sin rol</td><td class="ok">sí</td><td class="bad">No</td></tr>
+        <tr><td>jperez</td><td>OCE_SOPORTE</td><td>incluye gestor</td><td class="ok">Sí</td></tr>
+        <tr><td>mlopez</td><td>CONSULTA_OCE</td><td>sin gestor</td><td class="bad">No</td></tr>
+        <tr><td>agomez</td><td>(ninguno útil)</td><td>—</td><td class="bad">No</td></tr>
       </tbody>
     </table>
+    <div class="callout"><span class="badge ok">Beneficio</span> Un solo mecanismo de identidad sirve para legacy y portal nuevo.
+    <br><span class="badge why">Por qué</span> Evita duplicar “usuarios del menú V2” vs “usuarios SSO”.</div>
   </section>
 
   <!-- 11 -->
   <section class="slide">
-    <h2>10. Comparativa V1 vs V2 (tablas)</h2>
+    <h2>10. Tablas legacy V1 — para qué siguen</h2>
     <table>
-      <thead>
-        <tr><th>Concepto</th><th>V1 Legacy</th><th>V2 Portal</th></tr>
-      </thead>
+      <thead><tr><th>Tabla</th><th>Rol hoy</th><th>¿Se reemplaza?</th><th>Beneficio de mantenerlas</th></tr></thead>
       <tbody>
         <tr>
-          <td>Contenedor visual</td>
           <td class="mono">menus / menu_opciones</td>
-          <td class="mono">menu_family + menu_group</td>
+          <td>Fuente histórica de opciones</td>
+          <td>Parcialmente (vía <code>legacy_menu_id</code>)</td>
+          <td>No reescribir todo de golpe</td>
         </tr>
         <tr>
-          <td>Opción</td>
-          <td>filas legacy de menú</td>
-          <td class="mono">menu_item</td>
+          <td class="mono">modulo_role_menu</td>
+          <td>Permisos legacy por módulo/menú</td>
+          <td>Para portal V2: <code>role_menu_item</code></td>
+          <td>Apps viejas siguen funcionando</td>
         </tr>
         <tr>
-          <td>Ubicación / orden</td>
-          <td>estructura legacy</td>
-          <td class="mono">menu_group_item.sort_order</td>
-        </tr>
-        <tr>
-          <td>Navegación</td>
-          <td>módulo + path</td>
-          <td class="mono">menu_target (LEGACY_SSO | PORTAL_ROUTE)</td>
-        </tr>
-        <tr>
-          <td>Permiso de ver</td>
-          <td class="mono">modulo_role_menu (+ legacy)</td>
-          <td class="mono">role_menu_item + usuario_role</td>
-        </tr>
-        <tr>
-          <td>Administración</td>
-          <td>pantallas SSO antiguas / SQL</td>
-          <td><code>/portal/menu-admin</code> (+ SQL)</td>
+          <td class="mono">modulos</td>
+          <td>Catálogo de módulos</td>
+          <td>No: lo usa <code>menu_target</code></td>
+          <td>Destinos LEGACY_SSO estables</td>
         </tr>
       </tbody>
     </table>
-    <p class="lead" style="margin-top:14px">Puente entre mundos: <code>menu_item.legacy_menu_id</code> apunta al id histórico cuando la opción viene del SSO viejo.</p>
+    <div class="grid 2" style="margin-top:12px">
+      <div class="card"><span class="badge v1">Antes</span><p>Todo el portal “pensaba” en estas tablas.</p></div>
+      <div class="card"><span class="badge v2">Ahora</span><p>El home V2 lee el árbol nuevo; legacy queda de compatibilidad y puente.</p></div>
+    </div>
+    <div class="callout"><span class="badge why">Por qué no borrarlas aún</span> Cortar V1 antes de migrar pantallas rompe producción. V2 reduce dependencia, no la niega.</div>
   </section>
 
   <!-- 12 -->
   <section class="slide">
-    <h2>11. Query de verificación (copiar/pegar)</h2>
-    <div class="sql">SELECT
-  f.name AS cubo,
-  g.name AS rama,
-  mi.title AS opcion,
-  mt.open_mode,
-  mt.portal_route,
-  mod.codigo AS modulo,
-  mt.path,
-  r.nombre_role
-FROM sga_auth.menu_family f
-JOIN sga_auth.menu_group g ON g.family_id = f.id
-JOIN sga_auth.menu_group_item gi ON gi.group_id = g.id
-JOIN sga_auth.menu_item mi ON mi.id = gi.menu_item_id
-LEFT JOIN sga_auth.menu_target mt ON mt.menu_item_id = mi.id
-LEFT JOIN sga_auth.modulos mod ON mod.id = mt.module_id
-LEFT JOIN sga_auth.role_menu_item rmi ON rmi.menu_item_id = mi.id
-LEFT JOIN sga_auth.roles r ON r.id = rmi.role_id
-ORDER BY f.sort_order, g.sort_order, gi.sort_order, mi.title;</div>
-    <h3>Scripts del repo</h3>
+    <h2>11. Flujo A — crear cubo nuevo (paso a paso + porqués)</h2>
     <table>
-      <thead><tr><th>Archivo</th><th>Uso</th></tr></thead>
+      <thead><tr><th>#</th><th>Acción</th><th>Tabla</th><th>Beneficio inmediato</th><th>Vs forma anterior</th></tr></thead>
       <tbody>
-        <tr><td class="mono">01_fix_asignacion_roles.sql</td><td>Separar opciones y retarget</td></tr>
-        <tr><td class="mono">02_ejemplos_crud_cubo.sql</td><td>Ejemplos CRUD de cubo</td></tr>
-        <tr><td class="mono">03_gestor_contenido_cubos.sql</td><td>Alta opción menu-admin</td></tr>
-        <tr><td class="mono">04_replicar_funcionalidad_v1_v2.sql</td><td>Flujo integral estructura + permisos</td></tr>
+        <tr><td>1</td><td>Crear cubo</td><td class="mono">menu_family</td><td>Área visible en home</td><td>Antes: config/código</td></tr>
+        <tr><td>2</td><td>Crear rama</td><td class="mono">menu_group</td><td>Orden interno</td><td>Antes: listas planas</td></tr>
+        <tr><td>3</td><td>Enlazar opción</td><td class="mono">menu_group_item</td><td>Aparece en el cubo</td><td>Antes: duplicar menú</td></tr>
+        <tr><td>4</td><td>Definir destino</td><td class="mono">menu_target</td><td>Click navega bien</td><td>Antes: solo path legacy</td></tr>
+        <tr><td>5</td><td>Roles de opción</td><td class="mono">role_menu_item</td><td>Control de quién ve</td><td>Antes: permisos opacos</td></tr>
+        <tr><td>6</td><td>Rol al usuario</td><td class="mono">usuario_role</td><td>Usuario concreto lo ve</td><td>Igual que SSO, reutilizado</td></tr>
       </tbody>
     </table>
+    <div class="callout"><span class="badge why">Por qué este orden</span> Si das permiso antes de enlazar, el usuario “tiene acceso” a algo que aún no está en ningún cubo. Si enlazas sin permiso, el cubo existe pero nadie lo ve: ambos casos son fáciles de diagnosticar por capas.</div>
   </section>
 
   <!-- 13 -->
   <section class="slide">
-    <h2>12. Checklist para pasar a test</h2>
+    <h2>12. Flujo B — mover opción entre cubos</h2>
+    <p class="lead">Caso de negocio: “Gestión de roles” debe vivir en Importación, no en Administración.</p>
     <div class="grid 2">
       <div class="card">
-        <h3>BD</h3>
-        <ul class="compact">
-          <li>Tablas V2 creadas en <code>sga_auth</code></li>
-          <li>Cubos/grupos/opciones seed o migrados</li>
-          <li><code>menu_target</code> con open_mode correcto</li>
-          <li>Roles ligados en <code>role_menu_item</code></li>
-          <li>Usuarios de prueba con <code>usuario_role</code></li>
-        </ul>
+        <h3>Qué se cambia</h3>
+        <div class="sql">-- solo ubicación
+UPDATE/DELETE+INSERT en menu_group_item
+-- NO tocar role_menu_item
+-- NO tocar menu_target
+-- NO tocar usuario_role</div>
       </div>
       <div class="card">
-        <h3>App</h3>
+        <h3>Qué mejora vs antes</h3>
         <ul class="compact">
-          <li>WAR b-sso con endpoints POST admin</li>
-          <li>FE con ruta <code>/portal/menu-admin</code></li>
-          <li>Proxy <code>/b-sso</code> apuntando al WAR deployado</li>
-          <li>Probar rename/mover opción y refrescar</li>
-          <li>Probar usuario con/sin rol</li>
+          <li><span class="ok">✓</span> No reasignar roles</li>
+          <li><span class="ok">✓</span> No romper la URL/destino</li>
+          <li><span class="ok">✓</span> Se puede hacer en menu-admin (drag)</td></li>
+          <li><span class="ok">✓</span> Queda auditado en BD, no en memoria</li>
         </ul>
       </div>
     </div>
-    <div class="card" style="margin-top:14px">
-      <h3>Recuerda</h3>
-      <p><b>Estructura</b> (dónde está) ≠ <b>Permiso</b> (quién la ve).  
-      Menu-admin edita estructura y roles de opción; asignación usuario↔rol sigue en Gestión de roles / SQL.</p>
-    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Pregunta de negocio</th><th>Respuesta técnica</th></tr></thead>
+      <tbody>
+        <tr><td>¿El usuario pierde el permiso al mover?</td><td class="ok">No. Permiso está en role_menu_item</td></tr>
+        <tr><td>¿Cambia a dónde abre?</td><td class="ok">No. Destino está en menu_target</td></tr>
+        <tr><td>¿Qué ve distinto?</td><td>Solo el cubo/rama donde aparece</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge why">Por qué es la gran mejora</span> En V1, “mover” muchas veces significaba tocar varias tablas acopladas. En V2 es un cambio de una sola relación.</div>
   </section>
 
   <!-- 14 -->
   <section class="slide">
+    <h2>13. Flujo C — dar permiso a un usuario determinado</h2>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Camino recomendado</h3>
+        <ol>
+          <li>Asegurar opción en algún cubo (<code>menu_group_item</code>)</li>
+          <li>En menu-admin: marcar roles de la opción</li>
+          <li>En Gestión de roles SSO: asignar ese rol al usuario</li>
+          <li>Usuario vuelve a entrar / refresca sesión</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Por qué dos pantallas</h3>
+        <ul class="compact">
+          <li><b>menu-admin</b> = qué roles aplican a la opción</li>
+          <li><b>gestionRoles</b> = qué roles tiene la persona</li>
+          <li>Separación de deberes: contenido vs identidad</li>
+        </ul>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Si falta…</th><th>Síntoma</th><th>Dónde corregir</th></tr></thead>
+      <tbody>
+        <tr><td>role_menu_item</td><td>Nadie con ese rol ve la opción</td><td>menu-admin / SQL</td></tr>
+        <tr><td>usuario_role</td><td>Ese usuario no la ve (otros sí)</td><td>Gestión de roles</td></tr>
+        <tr><td>menu_group_item</td><td>Tiene permiso pero no aparece en cubo</td><td>menu-admin enlace</td></tr>
+        <tr><td>menu_target</td><td>Aparece pero click falla / va mal</td><td>target open_mode</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge ok">Beneficio</span> Diagnóstico por capas: ubicación, destino, permiso de opción, permiso de persona.</div>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide">
+    <h2>14. Menu-admin vs solo SQL</h2>
+    <table>
+      <thead><tr><th>Capacidad</th><th>Solo BD</th><th>Menu-admin V2</th><th>Mejora</th></tr></thead>
+      <tbody>
+        <tr><td>Crear/renombrar cubo</td><td class="ok">Sí</td><td class="ok">Sí</td><td>Negocio no depende de DBA para textos</td></tr>
+        <tr><td>Drag &amp; drop orden</td><td class="warn">Manual UPDATE</td><td class="ok">Visual + POST persistido</td><td>Menos error humano</td></tr>
+        <tr><td>Asignar roles a opción</td><td class="ok">Sí</td><td class="ok">Sí</td><td>Misma verdad en BD</td></tr>
+        <tr><td>Asignar rol a usuario</td><td class="ok">Sí</td><td class="warn">No (usa gestionRoles)</td><td>Se mantiene gobierno de identidad</td></tr>
+        <tr><td>Persistencia</td><td class="ok">BD</td><td class="ok">BD (no memoria)</td><td>Refrescar no pierde cambios</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge why">Por qué no “todo en SQL”</span> SQL es potente para seed/migración, pero el día a día de rename/reorden necesita UI. Menu-admin no inventa otro modelo: escribe las mismas tablas.</div>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide">
+    <h2>15. Ejemplo integral con tablas (mini caso)</h2>
+    <p class="lead">Objetivo: usuario <code>jperez</code> debe ver “Importación → Principal → Gestión de roles”.</p>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Estructura</h3>
+        <table>
+          <thead><tr><th>Tabla</th><th>Dato</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">menu_family</td><td>Importación</td></tr>
+            <tr><td class="mono">menu_group</td><td>Principal</td></tr>
+            <tr><td class="mono">menu_item</td><td>Gestión de roles (legacy 132)</td></tr>
+            <tr><td class="mono">menu_group_item</td><td>Principal ↔ item 101</td></tr>
+            <tr><td class="mono">menu_target</td><td>LEGACY_SSO → gestionRoles</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Permisos</h3>
+        <table>
+          <thead><tr><th>Tabla</th><th>Dato</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">roles</td><td>OCE_SOPORTE</td></tr>
+            <tr><td class="mono">role_menu_item</td><td>OCE_SOPORTE ↔ 101</td></tr>
+            <tr><td class="mono">usuarios</td><td>jperez</td></tr>
+            <tr><td class="mono">usuario_role</td><td>jperez ↔ OCE_SOPORTE</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Si quitas…</th><th>Resultado para jperez</th><th>Lección</th></tr></thead>
+      <tbody>
+        <tr><td>menu_group_item</td><td>No ve la opción en el cubo</td><td>Sin ubicación no hay UI</td></tr>
+        <tr><td>role_menu_item</td><td>Cubo/opción filtrada</td><td>Sin permiso de opción</td></tr>
+        <tr><td>usuario_role</td><td>Igual: no ve</td><td>Sin rol personal</td></tr>
+        <tr><td>menu_target</td><td>Puede ver el tile pero navega mal</td><td>Destino es otra capa</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 17 -->
+  <section class="slide">
+    <h2>16. Resumen de mejoras (una tabla para presentar)</h2>
+    <table>
+      <thead><tr><th>Punto</th><th>Beneficio</th><th>Mejora vs anterior</th><th>Por qué</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Cubos en BD</td>
+          <td>Home administrable</td>
+          <td>Deja de depender de hardcode</td>
+          <td>Negocio cambia más rápido que los releases</td>
+        </tr>
+        <tr>
+          <td>Grupos / ramas</td>
+          <td>Orden comprensible</td>
+          <td>Menos menús planos</td>
+          <td>Escala cuando hay muchas opciones</td>
+        </tr>
+        <tr>
+          <td>group_item</td>
+          <td>Mover sin romper</td>
+          <td>Una relación vs varias tablas</td>
+          <td>Ubicación desacoplada</td>
+        </tr>
+        <tr>
+          <td>menu_target</td>
+          <td>Legacy + Angular juntos</td>
+          <td>Antes solo path SSO</td>
+          <td>Migración gradual</td>
+        </tr>
+        <tr>
+          <td>role_menu_item</td>
+          <td>Permiso por opción</td>
+          <td>Más claro que módulo/menú mezclado</td>
+          <td>Auditoría y soporte</td>
+        </tr>
+        <tr>
+          <td>menu-admin</td>
+          <td>Operación visual persistida</td>
+          <td>Menos SQL diario</td>
+          <td>Misma BD, mejor UX</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 18 -->
+  <section class="slide">
+    <h2>17. Checklist de adopción (test) con criterio de éxito</h2>
+    <table>
+      <thead><tr><th>Prueba</th><th>Qué validar</th><th>Éxito</th></tr></thead>
+      <tbody>
+        <tr><td>Rename cubo</td><td>UPDATE family + refresh portal</td><td>Nuevo nombre sin redeploy FE</td></tr>
+        <tr><td>Mover opción</td><td>Cambia group_item, mismos roles</td><td>Aparece en otro cubo; mismo acceso</td></tr>
+        <tr><td>Usuario sin rol</td><td>Quitar usuario_role</td><td>Deja de ver la opción</td></tr>
+        <tr><td>PORTAL_ROUTE</td><td>Opción gestor cubos</td><td>Abre /portal/menu-admin</td></tr>
+        <tr><td>LEGACY_SSO</td><td>Opción gestionRoles</td><td>Abre pantalla SSO correcta</td></tr>
+        <tr><td>Persistencia</td><td>F5 después de drag</td><td>Orden se mantiene</td></tr>
+        <tr><td>WAR admin POST</td><td>Guardar desde UI</td><td>No 405 Method Not Allowed</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><span class="badge why">Por qué estas pruebas</span> Cubren las 3 capas: estructura, destino y permiso. Si una falla, ya sabes en qué tabla mirar.</div>
+  </section>
+
+  <!-- 19 -->
+  <section class="slide">
     <div class="title-slide">
       <div class="kicker">Cierre</div>
-      <h1>Resumen en una frase</h1>
-      <p class="lead"><code>menu_family/group/item</code> arman el árbol; <code>menu_group_item</code> ubica; <code>menu_target</code> navega; <code>role_menu_item + usuario_role</code> deciden si el usuario lo ve.</p>
-      <div class="grid 3" style="margin-top:28px">
-        <div class="card"><small>Diagrama</small><p>menu-v1-v2.html</p></div>
-        <div class="card"><small>SQL integral</small><p>04_replicar_funcionalidad_v1_v2.sql</p></div>
-        <div class="card"><small>Admin UI</small><p>/portal/menu-admin</p></div>
+      <h1>Mensaje para el equipo</h1>
+      <p class="lead">V2 no es “otro menú paralelo por capricho”: es el mismo negocio, con capas separadas para <b>mostrar</b>, <b>navegar</b> y <b>autorizar</b>. Por eso reordenar es barato, migrar es gradual y explicar permisos es más simple.</p>
+      <div class="grid 3" style="margin-top:22px">
+        <div class="card"><small>Estructura</small><p class="mono">family → group → group_item → item</p></div>
+        <div class="card"><small>Navegación</small><p class="mono">menu_target</p></div>
+        <div class="card"><small>Permiso</small><p class="mono">role_menu_item ∩ usuario_role</p></div>
       </div>
+      <p class="lead" style="margin-top:20px">Material: esta presentación + <code>menu-v1-v2.html</code> + <code>04_replicar_funcionalidad_v1_v2.sql</code></p>
     </div>
   </section>
 
