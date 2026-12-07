@@ -10,6 +10,10 @@ erDiagram
   MENU_ITEM ||--o| MENU_TARGET : "menu_item_id"
   MODULOS ||--o{ MENU_TARGET : "module_id"
   MENUS ||--o| MENU_ITEM : "legacy_menu_id"
+  MENUS ||--o{ MENU_OPCIONES : "menu_id"
+  MENUS ||--o{ MODULO_ROLE_MENU : "menu_id"
+  ROLES ||--o{ MODULO_ROLE_MENU : "role_id"
+  MODULOS ||--o{ MODULO_ROLE_MENU : "modulo_id"
 
   MENU_FAMILY {
     bigint id PK
@@ -70,7 +74,21 @@ erDiagram
   }
   MENUS {
     bigint id PK "ej: 132"
-    varchar titulo "opcion legacy V1"
+    varchar titulo "nodo menu V1"
+    varchar url
+    int orden
+  }
+  MENU_OPCIONES {
+    bigint id PK
+    bigint menu_id FK
+    varchar titulo "hoja / opcion"
+    varchar url "ej: con %ip"
+  }
+  MODULO_ROLE_MENU {
+    bigint id PK
+    bigint modulo_id FK
+    bigint role_id FK
+    bigint menu_id FK
   }
   MODULOS {
     bigint id PK
