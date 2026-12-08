@@ -15,6 +15,7 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | `02_ejemplos_crud_cubo.sql` | Ejemplos: alta de cubo / rename (referencia; no correr a ciegas) |
 | `03_gestor_contenido_cubos.sql` | Opción de cubo **Gestor de contenido…** (`PORTAL_ROUTE` → `/portal/menu-admin`) |
 | `04_replicar_funcionalidad_v1_v2.sql` | Flujo integral SQL: crear cubo, enlazar opción, asignar rol y validar visibilidad por usuario |
+| `05_alta_rol_opciones_menu_v1.sql` | Alta paso a paso de rol + tipo usuario OCE + permisos `modulo_role_menu` (menú LEGACY) |
 | `menu-v1-v2.html` | Diagrama Archify V1/V2 (arquitectura) |
 | `presentacion-tablas-menu-v2.html` | Presentación sencilla (slides) + estructura BD |
 | `diagramas-flujo-proceso-er.html` | Diagramas SVG: flujos sencillos + ER técnico de tablas |
