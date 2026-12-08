@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ER + Servicios · gestionRoles</title>
+  <style>
+    :root { --bg:#0b1220; --line:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; --tab-h:48px; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; height:100%; overflow:hidden; }
+    body { font-family:"Segoe UI","IBM Plex Sans",system-ui,sans-serif; color:var(--text);
+      background: radial-gradient(900px 420px at 0% 0%, #1e3a5f 0%, transparent 55%), var(--bg); }
+    header { padding:14px 18px; border-bottom:1px solid var(--line); background:rgba(2,6,23,.9); }
+    .kicker { color:var(--accent); font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+    h1 { margin:0; font-size:1.2rem; }
+    .lead { margin:6px 0 0; color:var(--muted); font-size:.92rem; max-width:960px; }
+    .tabs { height:var(--tab-h); display:flex; overflow-x:auto; border-bottom:1px solid var(--line); background:#020617; }
+    .tabs button { flex:0 0 auto; border:0; border-right:1px solid var(--line); background:#0f172a; color:var(--muted); padding:0 16px; font-size:.9rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .tabs button.active { color:#04111f; background:var(--accent); }
+    .panel { display:none; height:calc(100% - 140px); padding:10px 14px; }
+    .panel.active { display:flex; flex-direction:column; }
+    .top { display:flex; justify-content:space-between; gap:10px; align-items:baseline; margin-bottom:8px; flex-wrap:wrap; }
+    .top h2 { margin:0; font-size:1.05rem; }
+    .top p { margin:0; color:var(--muted); font-size:.9rem; max-width:760px; }
+    .links a { color:#7dd3fc; text-decoration:none; font-weight:600; }
+    .zoom-viewer { flex:1; min-height:0; display:flex; flex-direction:column; background:#020617; border:1px solid #1e293b; border-radius:12px; overflow:hidden; }
+    .zoom-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 10px; border-bottom:1px solid #1e293b; }
+    .zoom-toolbar button { background:#1e293b; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 10px; cursor:pointer; font-weight:700; }
+    .zoom-label,.zoom-hint { color:var(--muted); font-size:.84rem; }
+    .zoom-hint { margin-left:auto; }
+    .zoom-stage { flex:1; min-height:0; overflow:auto; cursor:grab; }
+    .zoom-canvas { display:inline-block; transform-origin:0 0; }
+    .zoom-stage img { display:block; max-width:none; height:auto; pointer-events:none; user-select:none; }
+    iframe { width:100%; height:100%; border:0; border-radius:12px; background:#020617; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">SSO Admin · gestionRoles</div>
+    <h1>Entidad-relación + servicios + SQL + validaciones</h1>
+    <p class="lead">Tab 1: ER de tablas. Tab 2: Archify de caminos (interno/externo), servicios, cambios en BD y reglas de validación.</p>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button type="button" class="active" data-tab="0">ER tablas</button>
+    <button type="button" data-tab="1">Archify servicios y validaciones</button>
+  </div>
+
+  <section class="panel active" data-panel="0">
+    <div class="top">
+      <h2>ER técnico</h2>
+      <p>Relaciones entre <code>usuario_role</code>, <code>usuario_role_det</code>, <code>roles</code>, <code>usuarios</code> y <code>role_menu_item</code>.</p>
+    </div>
+    <div class="zoom-viewer" data-zoom-default="1">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>100%</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/11-er-servicios-roles.svg" alt="ER servicios roles" onerror="this.onerror=null;this.src='diagram-assets/11-er-servicios-roles.svg'" />
+      </div></div>
+    </div>
+  </section>
+
+  <section class="panel" data-panel="1">
+    <div class="top">
+      <h2>Archify técnico</h2>
+      <p>Mapa de APIs (<code>rolesUsuario</code> y <code>menu/admin</code>), tablas tocadas, SQL lógico y validaciones de camino.</p>
+      <div class="links"><a href="roles-servicios-validaciones.html" target="_blank" rel="noopener">Abrir Archify completo</a></div>
+    </div>
+    <iframe src="roles-servicios-validaciones.html" title="Archify servicios validaciones"></iframe>
+  </section>
+
+  <script>
+    (function(){
+      var tabs=[].slice.call(document.querySelectorAll('#tabs [data-tab]'));
+      var panels=[].slice.call(document.querySelectorAll('.panel'));
+      var i=0, MIN=0.1, MAX=3, STEP=0.1;
+      function show(n){ i=Math.max(0,Math.min(panels.length-1,n)); tabs.forEach((t,k)=>t.classList.toggle('active',k===i)); panels.forEach((p,k)=>p.classList.toggle('active',k===i)); }
+      tabs.forEach(t=>t.onclick=()=>show(parseInt(t.getAttribute('data-tab'),10)));
+
+      function init(root){
+        var stage=root.querySelector('.zoom-stage'), canvas=root.querySelector('.zoom-canvas'), img=root.querySelector('img'), label=root.querySelector('[data-zoom-label]');
+        if(!stage||!canvas||!img||!label) return;
+        function s(){ var v=parseFloat(root.getAttribute('data-zoom-scale')||'1'); return isFinite(v)?v:1; }
+        function apply(){ var z=s(), w=img.naturalWidth||1200, h=img.naturalHeight||800; canvas.style.transform='scale('+z+')'; canvas.style.width=w+'px'; canvas.style.height=h+'px'; canvas.style.marginRight=Math.max(0,w*z-w)+'px'; canvas.style.marginBottom=Math.max(0,h*z-h)+'px'; label.textContent=Math.round(z*100)+'%'; }
+        function set(z){ root.setAttribute('data-zoom-scale',String(Math.min(MAX,Math.max(MIN,z)))); apply(); }
+        function fit(){ var w=img.naturalWidth||1200,h=img.naturalHeight||800; set(Math.min(1,Math.max(MIN,Math.min((stage.clientWidth-24)/w,(stage.clientHeight-24)/h)))); }
+        root.querySelector('[data-zoom-in]').onclick=()=>set(s()+STEP);
+        root.querySelector('[data-zoom-out]').onclick=()=>set(s()-STEP);
+        root.querySelector('[data-zoom-reset]').onclick=()=>set(1);
+        root.querySelector('[data-zoom-fit]').onclick=fit;
+        stage.addEventListener('wheel',e=>{e.preventDefault();set(s()+(e.deltaY<0?STEP:-STEP));},{passive:false});
+        var d=false,sx=0,sy=0,l=0,t=0;
+        stage.addEventListener('pointerdown',e=>{d=true;sx=e.clientX;sy=e.clientY;l=stage.scrollLeft;t=stage.scrollTop;try{stage.setPointerCapture(e.pointerId);}catch(_){}});
+        stage.addEventListener('pointermove',e=>{if(!d)return;stage.scrollLeft=l-(e.clientX-sx);stage.scrollTop=t-(e.clientY-sy);});
+        stage.addEventListener('pointerup',()=>{d=false;});
+        function boot(){ set(1); }
+        if(img.complete&&img.naturalWidth) boot(); else img.addEventListener('load',boot);
+      }
+      document.querySelectorAll('.zoom-viewer').forEach(init);
+    })();
+  </script>
+</body>
+</html>

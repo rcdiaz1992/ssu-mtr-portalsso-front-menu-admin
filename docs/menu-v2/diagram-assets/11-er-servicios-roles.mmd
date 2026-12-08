@@ -1,0 +1,79 @@
+erDiagram
+  USUARIOS ||--o{ USUARIO_ROLE : "vigente"
+  ROLES ||--o{ USUARIO_ROLE : "vigente"
+
+  USUARIOS ||--o{ USUARIO_ROLE_DET : "tramite"
+  ROLES ||--o{ USUARIO_ROLE_DET : "tramite"
+  RH_TIPO_DOCUMENTO_SOLICITUD ||--o{ USUARIO_ROLE_DET : "tipo_doc_alta"
+  RH_TIPO_DOCUMENTO_SOLICITUD ||--o{ USUARIO_ROLE_DET : "tipo_doc_baja"
+
+  ROLES ||--o{ ROLE_MENU_ITEM : "visibilidad"
+  MENU_ITEM ||--o{ ROLE_MENU_ITEM : "opcion"
+  MENU_ITEM ||--o| MENU_TARGET : "destino"
+  MODULOS ||--o{ MENU_TARGET : "module_id"
+
+  USUARIOS {
+    bigint id PK
+    varchar nombre_usuario
+    varchar tipo "INTERNO/EXTERNO"
+    varchar estado
+  }
+
+  ROLES {
+    bigint id PK
+    varchar nombre_role UK
+    boolean disabled
+  }
+
+  USUARIO_ROLE {
+    bigint usuario_id FK
+    bigint role_id FK
+  }
+
+  USUARIO_ROLE_DET {
+    bigint id PK
+    bigint usuario_id FK
+    bigint role_id FK
+    bigint tipo_documento_id FK
+    varchar numero_solicitud
+    varchar adjunto_id
+    bigint tipo_documento_id_del FK
+    varchar numero_solicitud_del
+    varchar adjunto_id_del
+    varchar accion
+    boolean disabled
+    varchar created_by
+    timestamp created_at
+  }
+
+  RH_TIPO_DOCUMENTO_SOLICITUD {
+    bigint id PK
+    varchar ts_descripcion
+  }
+
+  ROLE_MENU_ITEM {
+    bigint id PK
+    bigint role_id FK
+    bigint menu_item_id FK
+  }
+
+  MENU_ITEM {
+    bigint id PK
+    varchar title
+    bigint legacy_menu_id
+  }
+
+  MENU_TARGET {
+    bigint id PK
+    bigint menu_item_id FK
+    bigint module_id FK
+    varchar open_mode
+    varchar path
+    varchar portal_route
+  }
+
+  MODULOS {
+    bigint id PK
+    varchar codigo
+    varchar url
+  }

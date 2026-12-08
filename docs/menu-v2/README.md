@@ -22,6 +22,9 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | `uml-estructura-bd-menu-v2.html` | Diagramas UML (clases BD + actividad de visibilidad) |
 | `diagram-assets/*.svg` | SVG pre-renderizados (incluye `07-er-bd-estructura.svg`) |
 | `procesos-menu-v2.html` | Diagrama Archify de procesos (lanes negocio/admin/SSO/BD) |
+| `er-asignacion-roles.html` | ER de asignación de roles (gestionRoles) |
+| `er-servicios-validaciones.html` | ER + Archify: servicios, SQL y validaciones por camino |
+| `roles-servicios-validaciones.html` | Archify técnico (servicios → tablas → validaciones) |
 
 Gestor (WAR con API admin + FE): ruta `/portal/menu-admin`, también como opción de cubo tras correr `03_…sql`.
 Soporta drag-and-drop de cubos/grupos/opciones con persistencia en BD.
