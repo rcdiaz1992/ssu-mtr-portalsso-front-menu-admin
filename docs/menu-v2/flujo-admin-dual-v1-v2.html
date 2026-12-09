@@ -5,181 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Flujo admin · Dual-write V1+V2</title>
   <style>
-    :root {
-      --bg: #0b1220; --card: #152033; --line: #2a3b55; --text: #e8eef8;
-      --muted: #9aabbf; --v2: #5aa7ff; --v1: #f0a35a; --ok: #3dcf9a;
-    }
+    :root { --bg:#0b1220; --line:#2a3b55; --text:#e8eef8; --muted:#9aabbf; --v2:#5aa7ff; }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; color: var(--text);
       font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
       background: radial-gradient(900px 420px at 8% -10%, #1a3358 0%, transparent 55%), var(--bg);
     }
-    body { display: flex; flex-direction: column; padding: 20px 18px 18px; }
-    h1 { margin: 0 0 4px; font-size: 1.4rem; }
-    .lead { color: var(--muted); margin: 0 0 12px; max-width: 820px; line-height: 1.45; }
-    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; margin-right: 6px; }
-    .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
-    .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
-    .zoom-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #020617; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .zoom-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-    .zoom-toolbar button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700; }
-    .zoom-label, .zoom-hint { color: var(--muted); font-size: .84rem; }
-    .zoom-hint { margin-left: auto; }
-    .zoom-stage { flex: 1; min-height: 0; overflow: auto; cursor: grab; }
-    .zoom-stage.dragging { cursor: grabbing; }
-    .zoom-canvas { display: inline-block; transform-origin: 0 0; }
-    .zoom-canvas svg { display: block; width: 900px; height: 480px; max-width: none; }
-    .foot { margin-top: 10px; color: var(--muted); font-size: .82rem; flex-shrink: 0; }
+    body { display: flex; flex-direction: column; padding: 16px 16px 12px; }
+    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .lead { color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+    .links a { color: #7dd3fc; font-weight: 600; text-decoration: none; margin-right: 14px; font-size: .9rem; }
+    .frame { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #020617; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
   </style>
 </head>
 <body>
-  <div class="kicker">Menu-admin · actualización corta</div>
+  <div class="kicker">Menu-admin · Archify</div>
   <h1>Dual-write: un alta, V1 + V2</h1>
-  <p class="lead">Puntos nuevos del flujo. Sin SQL manual por cada opción. <span class="badge v2">V2</span> <span class="badge v1">V1</span></p>
-
-  <div class="zoom-viewer" data-zoom-default="1" data-zoom-w="900" data-zoom-h="480">
-    <div class="zoom-toolbar">
-      <button type="button" data-zoom-out>−</button>
-      <button type="button" data-zoom-in>+</button>
-      <button type="button" data-zoom-reset>100%</button>
-      <button type="button" data-zoom-fit>Ajustar</button>
-      <span class="zoom-label" data-zoom-label>100%</span>
-      <span class="zoom-hint">rueda / arrastrar</span>
-    </div>
-    <div class="zoom-stage">
-      <div class="zoom-canvas">
-        <svg viewBox="0 0 900 480" width="900" height="480" role="img" aria-label="Dual-write V2 a V1 completo">
-          <defs>
-            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="#9aabbf"/>
-            </marker>
-            <marker id="arrV2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="#5aa7ff"/>
-            </marker>
-            <marker id="arrV1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="#f0a35a"/>
-            </marker>
-            <marker id="arrOk" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0,0 L6,3 L0,6 Z" fill="#3dcf9a"/>
-            </marker>
-          </defs>
-
-          <rect x="30" y="30" width="200" height="70" rx="12" fill="#1a2a44" stroke="#5aa7ff" stroke-width="1.5"/>
-          <text x="130" y="58" text-anchor="middle" fill="#e8eef8" font-size="14" font-weight="700">menu-admin</text>
-          <text x="130" y="78" text-anchor="middle" fill="#9aabbf" font-size="11">crear / enlazar / baja</text>
-
-          <path d="M230 65 H290" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
-
-          <rect x="290" y="24" width="200" height="82" rx="12" fill="#14263f" stroke="#5aa7ff" stroke-width="1.5"/>
-          <text x="390" y="52" text-anchor="middle" fill="#5aa7ff" font-size="14" font-weight="700">b-sso</text>
-          <text x="390" y="72" text-anchor="middle" fill="#cfe3ff" font-size="11">API PortalMenuAdmin</text>
-          <text x="390" y="90" text-anchor="middle" fill="#9aabbf" font-size="10">un request · dual-write</text>
-
-          <path d="M490 65 H540" stroke="#9aabbf" stroke-width="2"/>
-          <path d="M540 65 V140" stroke="#9aabbf" stroke-width="2"/>
-          <path d="M200 140 H780" stroke="#9aabbf" stroke-width="2"/>
-          <path d="M200 140 V160" stroke="#5aa7ff" stroke-width="2" marker-end="url(#arrV2)"/>
-          <path d="M780 140 V160" stroke="#f0a35a" stroke-width="2" marker-end="url(#arrV1)"/>
-
-          <rect x="40" y="160" width="320" height="130" rx="12" fill="#0f1c2e" stroke="#5aa7ff" stroke-width="1.5"/>
-          <text x="200" y="190" text-anchor="middle" fill="#5aa7ff" font-size="13" font-weight="700">V2 · tablas nuevas</text>
-          <text x="60" y="220" fill="#cfe3ff" font-size="12">family · group · item</text>
-          <text x="60" y="242" fill="#cfe3ff" font-size="12">target · group_item</text>
-          <text x="60" y="264" fill="#cfe3ff" font-size="12">role_menu_item · enabled</text>
-
-          <rect x="540" y="160" width="320" height="130" rx="12" fill="#2a1f14" stroke="#f0a35a" stroke-width="1.5"/>
-          <text x="700" y="190" text-anchor="middle" fill="#f0a35a" font-size="13" font-weight="700">V1 · legacy</text>
-          <text x="560" y="220" fill="#ffe0c2" font-size="12">menus · menu_opciones</text>
-          <text x="560" y="242" fill="#ffe0c2" font-size="12">modulo_role_menu</text>
-          <text x="560" y="264" fill="#ffe0c2" font-size="12">menus.disabled</text>
-
-          <path d="M200 290 V320" stroke="#5aa7ff" stroke-width="2" marker-end="url(#arrV2)"/>
-          <path d="M700 290 V320" stroke="#f0a35a" stroke-width="2" marker-end="url(#arrV1)"/>
-
-          <rect x="70" y="320" width="260" height="60" rx="10" fill="#14263f" stroke="#5aa7ff"/>
-          <text x="200" y="345" text-anchor="middle" fill="#5aa7ff" font-size="12" font-weight="700">Portal V2</text>
-          <text x="200" y="365" text-anchor="middle" fill="#9aabbf" font-size="11">GET /menu/portal?v2</text>
-
-          <rect x="570" y="320" width="260" height="60" rx="10" fill="#2a1f14" stroke="#f0a35a"/>
-          <text x="700" y="345" text-anchor="middle" fill="#f0a35a" font-size="12" font-weight="700">Menú V1</text>
-          <text x="700" y="365" text-anchor="middle" fill="#9aabbf" font-size="11">credentialPortal</text>
-
-          <path d="M200 380 V410" stroke="#3dcf9a" stroke-width="2"/>
-          <path d="M700 380 V410" stroke="#3dcf9a" stroke-width="2"/>
-          <path d="M200 410 H700" stroke="#3dcf9a" stroke-width="2"/>
-          <path d="M450 410 V425" stroke="#3dcf9a" stroke-width="2" marker-end="url(#arrOk)"/>
-
-          <rect x="200" y="425" width="500" height="40" rx="10" fill="#10241c" stroke="#3dcf9a"/>
-          <text x="450" y="450" text-anchor="middle" fill="#3dcf9a" font-size="13" font-weight="700">Misma opción en ambas · puente legacy_menu_id</text>
-        </svg>
-      </div>
-    </div>
+  <p class="lead">Diagrama Archify con zoom. Misma opción en Portal V2 y menú V1 vía <code>legacy_menu_id</code>.</p>
+  <div class="links">
+    <a href="dual-write-sistema.html" target="_blank" rel="noopener">Sistema</a>
+    <a href="dual-write-sql.html" target="_blank" rel="noopener">SQL / tablas</a>
+    <a href="presentacion-flujo-sistema-sql.html" target="_blank" rel="noopener">Presentación 2 pantallas</a>
   </div>
-
-  <p class="foot">Ver también <code>presentacion-flujo-sistema-sql.html</code> · detalle <code>07_dual_write_v1_desde_admin.md</code></p>
-
-<script>
-  var ZOOM_MIN = 0.25, ZOOM_MAX = 3, ZOOM_STEP = 0.1;
-  var root = document.querySelector('.zoom-viewer');
-  function getZoomScale() {
-    var s = parseFloat(root.getAttribute('data-zoom-scale') || root.getAttribute('data-zoom-default') || '1');
-    return isFinite(s) ? s : 1;
-  }
-  function canvasSize() {
-    return { w: parseFloat(root.getAttribute('data-zoom-w') || '900'), h: parseFloat(root.getAttribute('data-zoom-h') || '480') };
-  }
-  function applyZoom() {
-    var stage = root.querySelector('.zoom-stage');
-    var canvas = root.querySelector('.zoom-canvas');
-    var label = root.querySelector('[data-zoom-label]');
-    var scale = getZoomScale();
-    var size = canvasSize();
-    canvas.style.transformOrigin = '0 0';
-    canvas.style.transform = 'scale(' + scale + ')';
-    canvas.style.width = size.w + 'px';
-    canvas.style.height = size.h + 'px';
-    canvas.style.marginRight = Math.max(0, size.w * scale - size.w) + 'px';
-    canvas.style.marginBottom = Math.max(0, size.h * scale - size.h) + 'px';
-    label.textContent = Math.round(scale * 100) + '%';
-  }
-  function setZoom(next) {
-    root.setAttribute('data-zoom-scale', String(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next))));
-    applyZoom();
-  }
-  function fitZoom() {
-    var stage = root.querySelector('.zoom-stage');
-    var size = canvasSize();
-    setZoom(Math.min(1.2, Math.max(ZOOM_MIN, Math.min((stage.clientWidth - 24) / size.w, (stage.clientHeight - 24) / size.h))));
-  }
-  root.querySelector('[data-zoom-in]').onclick = function () { setZoom(getZoomScale() + ZOOM_STEP); };
-  root.querySelector('[data-zoom-out]').onclick = function () { setZoom(getZoomScale() - ZOOM_STEP); };
-  root.querySelector('[data-zoom-reset]').onclick = function () { setZoom(1); };
-  root.querySelector('[data-zoom-fit]').onclick = fitZoom;
-  root.querySelector('.zoom-stage').addEventListener('wheel', function (e) {
-    e.preventDefault();
-    setZoom(getZoomScale() + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
-  }, { passive: false });
-  (function pan() {
-    var stage = root.querySelector('.zoom-stage');
-    var dragging = false, sx = 0, sy = 0, left = 0, top = 0;
-    stage.addEventListener('pointerdown', function (e) {
-      if (e.target.closest && e.target.closest('.zoom-toolbar')) return;
-      dragging = true; stage.classList.add('dragging');
-      sx = e.clientX; sy = e.clientY; left = stage.scrollLeft; top = stage.scrollTop;
-      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    stage.addEventListener('pointermove', function (e) {
-      if (!dragging) return;
-      stage.scrollLeft = left - (e.clientX - sx);
-      stage.scrollTop = top - (e.clientY - sy);
-    });
-    stage.addEventListener('pointerup', function () {
-      stage.classList.remove('dragging'); dragging = false;
-    });
-  })();
-  setTimeout(fitZoom, 40);
-  window.addEventListener('resize', function () { fitZoom(); });
-</script>
+  <div class="frame">
+    <iframe src="dual-write-sistema.html" title="Archify dual-write sistema"></iframe>
+  </div>
 </body>
 </html>

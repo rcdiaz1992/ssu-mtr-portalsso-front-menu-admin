@@ -12,7 +12,9 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | Script | Para qué |
 |--------|----------|
 | `00_PACK_SQL_ENVIO.md` | **Orden de envío** de todos los SQL desde el inicio del proyecto |
-| `presentacion-flujo-sistema-sql.html` | **2 pantallas**: flujo por sistema + flujo por SQL (V1 y V2 juntos) |
+| `presentacion-flujo-sistema-sql.html` | **2 pantallas Archify**: flujo por sistema + flujo por SQL (V1 y V2 juntos) |
+| `dual-write-sistema.html` | Archify: menu-admin → b-sso dual-write → Portal V2 / Menú V1 |
+| `dual-write-sql.html` | Archify: cadena SQL tablas V2 + puente + V1 |
 | `01_fix_asignacion_roles.sql` | Separar opciones SSO Admin vs RRHH y retarget de `asignaRol` → `gestionRoles` |
 | `02_ejemplos_crud_cubo.sql` | Ejemplos: alta de cubo / rename (referencia; no correr a ciegas) |
 | `03_gestor_contenido_cubos.sql` | Opción de cubo **Gestor de contenido…** (`PORTAL_ROUTE` → `/portal/menu-admin`) |
@@ -20,7 +22,7 @@ psql -h 10.0.67.28 -p 5434 -U sga_auth -d bds01 -f docs/menu-v2/<script>.sql
 | `05_alta_rol_opciones_menu_v1.sql` | Alta paso a paso de rol + tipo usuario OCE + permisos `modulo_role_menu` (menú LEGACY) |
 | `06_alta_opcion_menu_admin_rrhh.sql` | Dual V1+V2: opción menu-admin + permiso `RRHH` (`menus`/`modulo_role_menu` + `menu_item`/`role_menu_item`) |
 | `07_dual_write_v1_desde_admin.md` | Dual-write admin → V1 (resumen corto) |
-| `flujo-admin-dual-v1-v2.html` | Diagrama 1 pantalla: tablas V2 + dual-write + beneficio |
+| `flujo-admin-dual-v1-v2.html` | Wrapper 1 pantalla → Archify dual-write sistema |
 | `menu-v1-v2.html` | Diagrama Archify V1/V2 (arquitectura) |
 | `presentacion-tablas-menu-v2.html` | Presentación sencilla (slides) + estructura BD |
 | `diagramas-flujo-proceso-er.html` | Diagramas SVG: flujos sencillos + ER técnico de tablas |

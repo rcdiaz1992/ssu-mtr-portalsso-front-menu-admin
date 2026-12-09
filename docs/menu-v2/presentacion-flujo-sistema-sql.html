@@ -13,262 +13,70 @@
     html, body { margin: 0; height: 100%; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; color: var(--text);
       background: radial-gradient(1000px 480px at 12% -12%, #1a3358 0%, transparent 55%), var(--bg); }
     .deck { height: 100%; overflow: hidden; }
-    .slide { display: none; height: 100%; padding: 22px 28px 64px; overflow: auto; }
+    .slide { display: none; height: 100%; padding: 20px 24px 60px; overflow: auto; }
     .slide.active { display: block; }
     .slide.diagram-slide.active { display: flex; flex-direction: column; overflow: hidden; }
     .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
     h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
-    h2 { margin: 0 0 8px; font-size: 1.2rem; }
-    .lead { color: var(--muted); margin: 0 0 12px; line-height: 1.45; max-width: 980px; }
+    h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .lead { color: var(--muted); margin: 0 0 10px; line-height: 1.45; max-width: 980px; }
     .grid { display: grid; gap: 12px; }
     .grid.2 { grid-template-columns: 1fr 1fr; }
-    @media (max-width: 900px) { .grid.2 { grid-template-columns: 1fr; } .slide { padding: 16px 12px 64px; } }
+    @media (max-width: 900px) { .grid.2 { grid-template-columns: 1fr; } .slide { padding: 14px 10px 60px; } }
     .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; margin-right: 5px; }
     .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
     .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
     .badge.sys { background: rgba(167,139,250,.14); color: var(--sys); border: 1px solid rgba(167,139,250,.35); }
     .badge.ok { background: rgba(61,207,154,.12); color: var(--ok); border: 1px solid rgba(61,207,154,.35); }
-    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: #cbd5e1; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
     code { color: #cfe3ff; font-size: .84em; }
-    ol { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.5; }
-    li { margin: .3rem 0; }
-    .callout { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(90,167,255,.35); background: rgba(90,167,255,.08); color: #dbeafe; font-size: .9rem; }
     .title-slide { min-height: calc(100% - 20px); display: flex; flex-direction: column; justify-content: center; }
     .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
     .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 650; }
     .progress { color: var(--muted); }
     b { color: var(--text); }
-    .zoom-viewer { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #020617; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .zoom-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
-    .zoom-toolbar button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700; }
-    .zoom-label, .zoom-hint { color: var(--muted); font-size: .84rem; }
-    .zoom-hint { margin-left: auto; }
-    .zoom-stage { flex: 1; min-height: 0; overflow: auto; cursor: grab; }
-    .zoom-stage.dragging { cursor: grabbing; }
-    .zoom-canvas { display: inline-block; transform-origin: 0 0; }
-    .zoom-canvas svg { display: block; width: 980px; height: 620px; max-width: none; }
+    .frame-wrap { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #020617; }
+    .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .links { margin: 0 0 8px; font-size: .86rem; }
+    .links a { color: #7dd3fc; font-weight: 600; text-decoration: none; margin-right: 12px; }
   </style>
 </head>
 <body>
 <div class="deck">
 
-  <!-- Portada -->
   <section class="slide active">
     <div class="title-slide">
       <div class="kicker">Portal SUMA · Menú unificado</div>
       <h1>Flujo actual: sistema y base de datos</h1>
-      <p class="lead">Dos pantallas. En cada una conviven <span class="badge v1">V1</span> y <span class="badge v2">V2</span> (no hay slide separado “solo V1” / “solo V2”).</p>
+      <p class="lead">Dos pantallas Archify (con zoom). En cada una conviven <span class="badge v1">V1</span> y <span class="badge v2">V2</span>.</p>
       <div class="grid 2" style="max-width:720px;margin-top:18px">
-        <div class="card"><span class="badge sys">Pantalla 1</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por sistema</b> (quién hace qué en el portal / b-sso)</p></div>
-        <div class="card"><span class="badge ok">Pantalla 2</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por SQL / tablas</b> al crear opción y demás</p></div>
+        <div class="card"><span class="badge sys">Pantalla 1</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por sistema</b> (menu-admin → b-sso → V1/V2)</p></div>
+        <div class="card"><span class="badge ok">Pantalla 2</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por SQL / tablas</b> (cadena dual-write)</p></div>
       </div>
     </div>
   </section>
 
-  <!-- Pantalla 1: Sistema (diagrama completo + zoom) -->
   <section class="slide diagram-slide">
-    <div class="kicker">Pantalla 1 · Sistema</div>
-    <h2>Crear / ubicar opción · flujo actual (V1 + V2 juntos)</h2>
-    <p class="lead" style="margin-bottom:10px">Todo parte de <b>/portal/menu-admin</b>. b-sso hace <b>dual-write</b>: escribe V2 y, con puente <code>legacy_menu_id</code>, también V1.</p>
-
-    <div class="zoom-viewer" data-zoom-default="1" data-zoom-w="980" data-zoom-h="620">
-      <div class="zoom-toolbar">
-        <button type="button" data-zoom-out>−</button>
-        <button type="button" data-zoom-in>+</button>
-        <button type="button" data-zoom-reset>100%</button>
-        <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>100%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
-      </div>
-      <div class="zoom-stage">
-        <div class="zoom-canvas">
-          <svg viewBox="0 0 980 620" width="980" height="620" aria-label="Flujo sistema dual-write V1 y V2">
-            <defs>
-              <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#9aabbf"/>
-              </marker>
-              <marker id="arrV2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#5aa7ff"/>
-              </marker>
-              <marker id="arrV1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#f0a35a"/>
-              </marker>
-              <marker id="arrOk" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#3dcf9a"/>
-              </marker>
-            </defs>
-
-            <!-- Paso 0: usuario -->
-            <rect x="40" y="28" width="160" height="56" rx="12" fill="#1a2438" stroke="#64748b"/>
-            <text x="120" y="52" text-anchor="middle" fill="#e8eef8" font-size="13" font-weight="700">Usuario RRHH</text>
-            <text x="120" y="70" text-anchor="middle" fill="#9aabbf" font-size="11">entra al portal</text>
-
-            <path d="M200 56 H250" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
-
-            <!-- menu-admin -->
-            <rect x="250" y="20" width="200" height="72" rx="12" fill="#231a3a" stroke="#a78bfa" stroke-width="1.5"/>
-            <text x="350" y="46" text-anchor="middle" fill="#e8eef8" font-size="14" font-weight="700">menu-admin</text>
-            <text x="350" y="64" text-anchor="middle" fill="#c4b5fd" font-size="11">FE Angular · /portal/menu-admin</text>
-            <text x="350" y="80" text-anchor="middle" fill="#9aabbf" font-size="10">crear · enlazar · roles · baja</text>
-
-            <path d="M450 56 H510" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
-
-            <!-- b-sso -->
-            <rect x="510" y="16" width="220" height="80" rx="12" fill="#14263f" stroke="#5aa7ff" stroke-width="1.5"/>
-            <text x="620" y="42" text-anchor="middle" fill="#5aa7ff" font-size="14" font-weight="700">b-sso</text>
-            <text x="620" y="60" text-anchor="middle" fill="#cfe3ff" font-size="11">API PortalMenuAdmin</text>
-            <text x="620" y="78" text-anchor="middle" fill="#9aabbf" font-size="10">family · group · link · roles</text>
-
-            <!-- dual-write label -->
-            <path d="M620 96 V128" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
-            <rect x="545" y="128" width="150" height="36" rx="8" fill="#1e293b" stroke="#94a3b8"/>
-            <text x="620" y="151" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="700">dual-write</text>
-
-            <!-- fork -->
-            <path d="M620 164 V190" stroke="#9aabbf" stroke-width="2"/>
-            <path d="M280 190 H960" stroke="#9aabbf" stroke-width="2"/>
-            <path d="M280 190 V210" stroke="#5aa7ff" stroke-width="2" marker-end="url(#arrV2)"/>
-            <path d="M960 190 V210" stroke="#f0a35a" stroke-width="2" marker-end="url(#arrV1)"/>
-
-            <!-- V2 tablas -->
-            <rect x="40" y="210" width="480" height="150" rx="14" fill="#0f1c2e" stroke="#5aa7ff" stroke-width="1.5"/>
-            <text x="280" y="238" text-anchor="middle" fill="#5aa7ff" font-size="14" font-weight="700">V2 · tablas nuevas</text>
-            <text x="70" y="268" fill="#cfe3ff" font-size="12">1. Cubo → <tspan fill="#7dd3fc">menu_family</tspan></text>
-            <text x="70" y="290" fill="#cfe3ff" font-size="12">2. Grupo → <tspan fill="#7dd3fc">menu_group</tspan></text>
-            <text x="70" y="312" fill="#cfe3ff" font-size="12">3. Opción → <tspan fill="#7dd3fc">menu_item + menu_target + menu_group_item</tspan></text>
-            <text x="70" y="334" fill="#cfe3ff" font-size="12">4. Roles → <tspan fill="#7dd3fc">role_menu_item</tspan> · Baja → <tspan fill="#7dd3fc">enabled</tspan></text>
-
-            <!-- V1 tablas -->
-            <rect x="560" y="210" width="380" height="150" rx="14" fill="#2a1f14" stroke="#f0a35a" stroke-width="1.5"/>
-            <text x="750" y="238" text-anchor="middle" fill="#f0a35a" font-size="14" font-weight="700">V1 · legacy</text>
-            <text x="580" y="268" fill="#ffe0c2" font-size="12">1. Cubo → <tspan fill="#fdba74">menus</tspan> (url=v2f:…)</text>
-            <text x="580" y="290" fill="#ffe0c2" font-size="12">2. Grupo → <tspan fill="#fdba74">menus</tspan> + <tspan fill="#fdba74">menu_opciones</tspan></text>
-            <text x="580" y="312" fill="#ffe0c2" font-size="12">3. Opción → puente <tspan fill="#fdba74">legacy_menu_id</tspan></text>
-            <text x="580" y="334" fill="#ffe0c2" font-size="12">4. Roles → <tspan fill="#fdba74">modulo_role_menu</tspan> · Baja → <tspan fill="#fdba74">disabled</tspan></text>
-
-            <!-- bajada a consumidores -->
-            <path d="M280 360 V390" stroke="#5aa7ff" stroke-width="2" marker-end="url(#arrV2)"/>
-            <path d="M750 360 V390" stroke="#f0a35a" stroke-width="2" marker-end="url(#arrV1)"/>
-
-            <!-- Portal V2 -->
-            <rect x="90" y="390" width="380" height="88" rx="12" fill="#14263f" stroke="#5aa7ff" stroke-width="1.5"/>
-            <text x="280" y="422" text-anchor="middle" fill="#5aa7ff" font-size="14" font-weight="700">Portal V2</text>
-            <text x="280" y="444" text-anchor="middle" fill="#cfe3ff" font-size="12">cubos / grupos · GET /menu/portal?v2</text>
-            <text x="280" y="464" text-anchor="middle" fill="#9aabbf" font-size="11">shell Angular post-login</text>
-
-            <!-- Menú V1 -->
-            <rect x="560" y="390" width="380" height="88" rx="12" fill="#2a1f14" stroke="#f0a35a" stroke-width="1.5"/>
-            <text x="750" y="422" text-anchor="middle" fill="#f0a35a" font-size="14" font-weight="700">Menú V1</text>
-            <text x="750" y="444" text-anchor="middle" fill="#ffe0c2" font-size="12">credentialPortal · menus + roles</text>
-            <text x="750" y="464" text-anchor="middle" fill="#9aabbf" font-size="11">módulos legacy / listener</text>
-
-            <!-- converge -->
-            <path d="M280 478 V510" stroke="#3dcf9a" stroke-width="2"/>
-            <path d="M750 478 V510" stroke="#3dcf9a" stroke-width="2"/>
-            <path d="M280 510 H750" stroke="#3dcf9a" stroke-width="2"/>
-            <path d="M515 510 V530" stroke="#3dcf9a" stroke-width="2" marker-end="url(#arrOk)"/>
-
-            <rect x="200" y="530" width="630" height="58" rx="12" fill="#10241c" stroke="#3dcf9a" stroke-width="1.5"/>
-            <text x="515" y="556" text-anchor="middle" fill="#3dcf9a" font-size="15" font-weight="700">Misma opción visible en ambas ediciones</text>
-            <text x="515" y="576" text-anchor="middle" fill="#a7f3d0" font-size="12">sin SQL manual por cada alta · puente explícito legacy_menu_id</text>
-          </svg>
-        </div>
-      </div>
+    <div class="kicker">Pantalla 1 · Sistema · Archify</div>
+    <h2>Crear / ubicar opción · flujo actual (V1 + V2)</h2>
+    <p class="lead">b-sso hace <b>dual-write</b>: V2 siempre; V1 con puente <code>legacy_menu_id</code>. Zoom nativo del diagrama.</p>
+    <div class="links">
+      <a href="dual-write-sistema.html" target="_blank" rel="noopener">Abrir Archify completo</a>
+    </div>
+    <div class="frame-wrap">
+      <iframe src="dual-write-sistema.html" title="Archify dual-write sistema"></iframe>
     </div>
   </section>
 
-  <!-- Pantalla 2: SQL -->
   <section class="slide diagram-slide">
-    <div class="kicker">Pantalla 2 · Base de datos / SQL</div>
-    <h2>Al crear opción (y cadena) · tablas V1 + V2</h2>
-    <p class="lead" style="margin-bottom:10px">Una sola operación de negocio escribe ambos lados. Pack: <code>00_PACK_SQL_ENVIO.md</code>.</p>
-
-    <div class="zoom-viewer" data-zoom-default="1" data-zoom-w="980" data-zoom-h="560">
-      <div class="zoom-toolbar">
-        <button type="button" data-zoom-out>−</button>
-        <button type="button" data-zoom-in>+</button>
-        <button type="button" data-zoom-reset>100%</button>
-        <button type="button" data-zoom-fit>Ajustar</button>
-        <span class="zoom-label" data-zoom-label>100%</span>
-        <span class="zoom-hint">rueda / arrastrar</span>
-      </div>
-      <div class="zoom-stage">
-        <div class="zoom-canvas">
-          <svg viewBox="0 0 980 560" width="980" height="560" aria-label="Flujo SQL dual-write tablas">
-            <defs>
-              <marker id="arrS" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-                <path d="M0,0 L6,3 L0,6 Z" fill="#9aabbf"/>
-              </marker>
-            </defs>
-
-            <!-- Tabla resumen como cajas de flujo -->
-            <rect x="30" y="24" width="920" height="44" rx="10" fill="#152033" stroke="#2a3b55"/>
-            <text x="490" y="52" text-anchor="middle" fill="#e8eef8" font-size="14" font-weight="700">Cadena de alta en el mismo request (admin → b-sso)</text>
-
-            <!-- Step boxes -->
-            <rect x="30" y="90" width="170" height="120" rx="12" fill="#14263f" stroke="#5aa7ff"/>
-            <text x="115" y="118" text-anchor="middle" fill="#5aa7ff" font-size="13" font-weight="700">1. Cubo</text>
-            <text x="115" y="142" text-anchor="middle" fill="#cfe3ff" font-size="11">V2: menu_family</text>
-            <text x="115" y="162" text-anchor="middle" fill="#fdba74" font-size="11">V1: menus</text>
-            <text x="115" y="182" text-anchor="middle" fill="#9aabbf" font-size="10">url = v2f:…</text>
-
-            <path d="M200 150 H230" stroke="#9aabbf" stroke-width="2" marker-end="url(#arrS)"/>
-
-            <rect x="230" y="90" width="170" height="120" rx="12" fill="#14263f" stroke="#5aa7ff"/>
-            <text x="315" y="118" text-anchor="middle" fill="#5aa7ff" font-size="13" font-weight="700">2. Grupo</text>
-            <text x="315" y="142" text-anchor="middle" fill="#cfe3ff" font-size="11">V2: menu_group</text>
-            <text x="315" y="162" text-anchor="middle" fill="#fdba74" font-size="11">V1: menus +</text>
-            <text x="315" y="182" text-anchor="middle" fill="#fdba74" font-size="11">menu_opciones</text>
-
-            <path d="M400 150 H430" stroke="#9aabbf" stroke-width="2" marker-end="url(#arrS)"/>
-
-            <rect x="430" y="90" width="190" height="120" rx="12" fill="#14263f" stroke="#5aa7ff"/>
-            <text x="525" y="118" text-anchor="middle" fill="#5aa7ff" font-size="13" font-weight="700">3. Opción</text>
-            <text x="525" y="142" text-anchor="middle" fill="#cfe3ff" font-size="11">item + target + g_item</text>
-            <text x="525" y="162" text-anchor="middle" fill="#fdba74" font-size="11">V1: menus + opciones</text>
-            <text x="525" y="182" text-anchor="middle" fill="#3dcf9a" font-size="11">legacy_menu_id</text>
-
-            <path d="M620 150 H650" stroke="#9aabbf" stroke-width="2" marker-end="url(#arrS)"/>
-
-            <rect x="650" y="90" width="140" height="120" rx="12" fill="#14263f" stroke="#5aa7ff"/>
-            <text x="720" y="118" text-anchor="middle" fill="#5aa7ff" font-size="13" font-weight="700">4. Roles</text>
-            <text x="720" y="142" text-anchor="middle" fill="#cfe3ff" font-size="11">role_menu_item</text>
-            <text x="720" y="162" text-anchor="middle" fill="#fdba74" font-size="11">modulo_role_menu</text>
-            <text x="720" y="182" text-anchor="middle" fill="#9aabbf" font-size="10">si hay puente</text>
-
-            <path d="M790 150 H820" stroke="#9aabbf" stroke-width="2" marker-end="url(#arrS)"/>
-
-            <rect x="820" y="90" width="130" height="120" rx="12" fill="#10241c" stroke="#3dcf9a"/>
-            <text x="885" y="118" text-anchor="middle" fill="#3dcf9a" font-size="13" font-weight="700">5. Baja</text>
-            <text x="885" y="142" text-anchor="middle" fill="#cfe3ff" font-size="11">enabled=false</text>
-            <text x="885" y="162" text-anchor="middle" fill="#fdba74" font-size="11">menus.disabled</text>
-            <text x="885" y="182" text-anchor="middle" fill="#9aabbf" font-size="10">soft</text>
-
-            <!-- Pack SQL -->
-            <rect x="30" y="250" width="450" height="200" rx="14" fill="#152033" stroke="#2a3b55"/>
-            <text x="255" y="284" text-anchor="middle" fill="#e8eef8" font-size="14" font-weight="700">SQL de envío (orden corto)</text>
-            <text x="55" y="320" fill="#9aabbf" font-size="13">1. SSO 01_ddl_and_migrate_legacy.sql</text>
-            <text x="55" y="348" fill="#9aabbf" font-size="13">2. SSO 02_seed_v2_sql_only.sql (si hace falta)</text>
-            <text x="55" y="376" fill="#9aabbf" font-size="13">3. Portal 01_fix_asignacion_roles.sql</text>
-            <text x="55" y="404" fill="#9aabbf" font-size="13">4. Portal 06_alta_opcion_menu_admin_rrhh.sql</text>
-            <text x="55" y="432" fill="#64748b" font-size="12">Detalle: 00_PACK_SQL_ENVIO.md · 07_dual_write…</text>
-
-            <rect x="500" y="250" width="450" height="200" rx="14" fill="#10241c" stroke="#3dcf9a"/>
-            <text x="725" y="284" text-anchor="middle" fill="#3dcf9a" font-size="14" font-weight="700">Beneficio</text>
-            <text x="525" y="320" fill="#d7ffe8" font-size="13">• No repetir el SQL del 06 por cada opción</text>
-            <text x="525" y="348" fill="#d7ffe8" font-size="13">• Admin = fuente de verdad operativa</text>
-            <text x="525" y="376" fill="#d7ffe8" font-size="13">• V1 y V2 conviven con puente explícito</text>
-            <text x="525" y="404" fill="#d7ffe8" font-size="13">• Baja y roles sincronizados con puente</text>
-            <text x="525" y="432" fill="#a7f3d0" font-size="12">Sin puente → solo se ve en Portal V2</text>
-
-            <rect x="30" y="480" width="920" height="52" rx="12" fill="#1a2438" stroke="#64748b"/>
-            <text x="490" y="512" text-anchor="middle" fill="#cbd5e1" font-size="13">Puente clave: menu_item.legacy_menu_id → menus.id</text>
-          </svg>
-        </div>
-      </div>
+    <div class="kicker">Pantalla 2 · SQL · Archify</div>
+    <h2>Al crear opción · tablas V1 + V2</h2>
+    <p class="lead">Misma cadena de negocio, vista por tablas. Pack: <code>00_PACK_SQL_ENVIO.md</code>.</p>
+    <div class="links">
+      <a href="dual-write-sql.html" target="_blank" rel="noopener">Abrir Archify completo</a>
+    </div>
+    <div class="frame-wrap">
+      <iframe src="dual-write-sql.html" title="Archify dual-write SQL"></iframe>
     </div>
   </section>
 
@@ -285,105 +93,19 @@
   var i = 0;
   var idxEl = document.getElementById('idx');
   document.getElementById('total').textContent = String(slides.length);
-  var ZOOM_MIN = 0.25, ZOOM_MAX = 3, ZOOM_STEP = 0.1;
-
-  function getZoomScale(root) {
-    var s = parseFloat(root.getAttribute('data-zoom-scale') || root.getAttribute('data-zoom-default') || '1');
-    return isFinite(s) ? s : 1;
-  }
-  function canvasSize(root) {
-    var w = parseFloat(root.getAttribute('data-zoom-w') || '980');
-    var h = parseFloat(root.getAttribute('data-zoom-h') || '620');
-    var svg = root.querySelector('svg');
-    if (svg) {
-      var vb = (svg.getAttribute('viewBox') || '').split(/\s+/).map(Number);
-      if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; }
-    }
-    return { w: w, h: h };
-  }
-  function applyZoom(root) {
-    var stage = root.querySelector('.zoom-stage');
-    var canvas = root.querySelector('.zoom-canvas');
-    var label = root.querySelector('[data-zoom-label]');
-    if (!stage || !canvas || !label) return;
-    var scale = getZoomScale(root);
-    var size = canvasSize(root);
-    var w = size.w, h = size.h;
-    canvas.style.transformOrigin = '0 0';
-    canvas.style.transform = 'scale(' + scale + ')';
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    canvas.style.marginRight = Math.max(0, w * scale - w) + 'px';
-    canvas.style.marginBottom = Math.max(0, h * scale - h) + 'px';
-    label.textContent = Math.round(scale * 100) + '%';
-  }
-  function setZoom(root, next) {
-    root.setAttribute('data-zoom-scale', String(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, next))));
-    applyZoom(root);
-  }
-  function fitZoom(root) {
-    var stage = root.querySelector('.zoom-stage');
-    if (!stage) return;
-    var size = canvasSize(root);
-    setZoom(root, Math.min(1.2, Math.max(ZOOM_MIN, Math.min((stage.clientWidth - 24) / size.w, (stage.clientHeight - 24) / size.h))));
-  }
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
     idxEl.textContent = String(i + 1);
     history.replaceState(null, '', '#' + (i + 1));
-    slides[i].querySelectorAll('.zoom-viewer').forEach(function (v) {
-      setTimeout(function () { setZoom(v, 1); }, 30);
-      setTimeout(function () { fitZoom(v); }, 80);
-    });
   }
   document.getElementById('prev').onclick = function () { show(i - 1); };
   document.getElementById('next').onclick = function () { show(i + 1); };
-  window.addEventListener('keydown', function (e) {
+  document.addEventListener('keydown', function (e) {
     if (e.target && e.target.closest && e.target.closest('button,input,textarea')) return;
     if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
   });
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest && e.target.closest('[data-zoom-in],[data-zoom-out],[data-zoom-reset],[data-zoom-fit]');
-    if (!btn) return;
-    var root = btn.closest('.zoom-viewer');
-    if (!root) return;
-    e.preventDefault(); e.stopPropagation();
-    var scale = getZoomScale(root);
-    if (btn.hasAttribute('data-zoom-in')) setZoom(root, scale + ZOOM_STEP);
-    else if (btn.hasAttribute('data-zoom-out')) setZoom(root, scale - ZOOM_STEP);
-    else if (btn.hasAttribute('data-zoom-reset')) setZoom(root, 1);
-    else fitZoom(root);
-  }, true);
-  document.addEventListener('wheel', function (e) {
-    var stage = e.target && e.target.closest && e.target.closest('.zoom-stage');
-    if (!stage) return;
-    var root = stage.closest('.zoom-viewer');
-    if (!root) return;
-    e.preventDefault();
-    setZoom(root, getZoomScale(root) + (e.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP));
-  }, { passive: false, capture: true });
-  (function pan() {
-    var dragging = false, stage = null, sx = 0, sy = 0, left = 0, top = 0;
-    document.addEventListener('pointerdown', function (e) {
-      if (!e.target.closest || e.target.closest('.zoom-toolbar')) return;
-      stage = e.target.closest('.zoom-stage');
-      if (!stage) return;
-      dragging = true; stage.classList.add('dragging');
-      sx = e.clientX; sy = e.clientY; left = stage.scrollLeft; top = stage.scrollTop;
-      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    document.addEventListener('pointermove', function (e) {
-      if (!dragging || !stage) return;
-      stage.scrollLeft = left - (e.clientX - sx);
-      stage.scrollTop = top - (e.clientY - sy);
-    });
-    document.addEventListener('pointerup', function () {
-      if (stage) stage.classList.remove('dragging');
-      dragging = false; stage = null;
-    });
-  })();
   var hash = parseInt((location.hash || '#1').slice(1), 10);
   show(isFinite(hash) && hash > 0 ? hash - 1 : 0);
 </script>

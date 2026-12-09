@@ -20,4 +20,4 @@
 3. Roles → `role_menu_item` + `modulo_role_menu`
 4. Baja → `enabled` + `menus.disabled`
 
-Diagrama corto: [`flujo-admin-dual-v1-v2.html`](./flujo-admin-dual-v1-v2.html)
+Diagramas Archify (zoom): [`dual-write-sistema.html`](./dual-write-sistema.html) · [`dual-write-sql.html`](./dual-write-sql.html) · presentación [`presentacion-flujo-sistema-sql.html`](./presentacion-flujo-sistema-sql.html)
