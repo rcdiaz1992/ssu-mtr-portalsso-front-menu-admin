@@ -1284,10 +1284,21 @@ html[data-portal-theme="claro"] .cube.is-open {
 }
 
 html[data-portal-theme="claro"] .cube--v2style {
-  background: #fff;
-  border-color: color-mix(in srgb, var(--c) 22%, rgba(11, 39, 72, 0.1));
+  background:
+    radial-gradient(
+      circle at 18% 42%,
+      color-mix(in srgb, var(--c, #1f6fb2) 22%, transparent),
+      transparent 52%
+    ),
+    #fff;
+  border-color: color-mix(in srgb, var(--c, #1f6fb2) 28%, rgba(11, 39, 72, 0.1));
   color: #0b2748;
   box-shadow: 0 1px 2px rgba(20, 32, 43, 0.06);
+}
+
+html[data-portal-theme="claro"] .cube--v2style:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--c, #1f6fb2) 16%, rgba(11, 39, 72, 0.1));
 }
 
 html[data-portal-theme="claro"] .cube--v2style .cube-body {
@@ -1744,17 +1755,20 @@ html[data-portal-theme="claro"] .home-access-title {
 
 /* V1 con look V2 (misma tarjeta, misma estructura de menú SSO) */
 .cube--v2style {
-  --c: var(--theme-accent, #1f6fb2);
   isolation: isolate;
   min-height: 120px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--c) 28%, var(--theme-line, rgba(212, 175, 55, 0.24)));
-  background: var(
-    --theme-card,
-    linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%)
-  );
+  border: 1px solid color-mix(in srgb, var(--c, #1f6fb2) 40%, var(--theme-line, rgba(212, 175, 55, 0.24)));
+  background:
+    radial-gradient(
+      circle at 18% 42%,
+      color-mix(in srgb, var(--c, #1f6fb2) 38%, transparent),
+      transparent 52%
+    ),
+    var(--theme-card, linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%));
   color: var(--theme-ink, #f3f7ff);
   box-shadow: none;
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
 }
 
 .cube--v2style::before {
@@ -1769,28 +1783,39 @@ html[data-portal-theme="claro"] .home-access-title {
   bottom: 16%;
   width: 8px;
   border-radius: 6px 0 0 6px;
-  background: color-mix(in srgb, var(--c) 70%, transparent);
+  background: var(--c, #1f6fb2);
   pointer-events: none;
   z-index: 2;
 }
 
 .cube--v2style .v2-circ {
-  color: var(--c);
+  z-index: 0;
+  color: var(--c, #1f6fb2);
+  opacity: 0.7;
+  animation: v2-cyber-pulse 2.8s ease-in-out infinite;
 }
 
 .cube--v2style:hover {
-  border-color: color-mix(in srgb, var(--c) 55%, rgba(201, 162, 39, 0.22));
-  transform: none;
+  border-color: color-mix(in srgb, var(--c, #1f6fb2) 55%, rgba(201, 162, 39, 0.22));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c, #1f6fb2) 22%, rgba(0, 0, 0, 0.28));
+}
+
+.cube--v2style:hover .v2-circ,
+.cube--v2style.is-open .v2-circ {
+  opacity: 0.85;
+  animation-duration: 1.6s;
 }
 
 .cube--v2style.is-open {
-  border-color: var(--c);
+  border-color: var(--c, #1f6fb2);
   box-shadow:
-    0 0 0 1px var(--c) inset,
-    0 0 22px color-mix(in srgb, var(--c) 35%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--c, #1f6fb2) 45%, transparent),
+    0 0 22px color-mix(in srgb, var(--c, #1f6fb2) 35%, transparent);
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   z-index: 2;
+  transform: none;
 }
 
 .cube:hover {
@@ -1895,22 +1920,31 @@ html[data-portal-theme="claro"] .home-access-title {
   border: 0;
   background: radial-gradient(
     circle at 32% 28%,
-    color-mix(in srgb, var(--c), #fff 34%),
-    var(--c) 62%,
-    color-mix(in srgb, var(--c), #000 22%) 100%
+    color-mix(in srgb, var(--c, #1f6fb2), #fff 34%),
+    var(--c, #1f6fb2) 62%,
+    color-mix(in srgb, var(--c, #1f6fb2), #000 22%) 100%
   );
   color: #fff;
   box-shadow:
     0 0 0 4px rgba(6, 21, 38, 0.92),
-    0 0 0 7px color-mix(in srgb, var(--c) 55%, transparent),
-    0 0 22px var(--c),
-    0 0 36px color-mix(in srgb, var(--c) 45%, transparent);
+    0 0 0 7px color-mix(in srgb, var(--c, #1f6fb2) 55%, transparent),
+    0 0 22px var(--c, #1f6fb2),
+    0 0 36px color-mix(in srgb, var(--c, #1f6fb2) 45%, transparent);
+  transition: box-shadow 0.2s ease;
 }
 
 .cube--v2style .cube-icon i {
   font-size: 1.7rem;
   color: #fff;
-  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--c));
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 10px var(--c, #1f6fb2));
+}
+
+.cube--v2style:hover .cube-icon,
+.cube--v2style.is-open .cube-icon {
+  box-shadow:
+    0 0 0 4px rgba(6, 21, 38, 0.92),
+    0 0 0 7px color-mix(in srgb, var(--c, #1f6fb2) 55%, transparent),
+    0 0 28px color-mix(in srgb, var(--c, #1f6fb2) 70%, transparent);
 }
 
 .cube--v2style .cube-main {
@@ -2758,7 +2792,6 @@ button.hub-card {
 }
 
 .v2-gchip {
-  --c: #1f6fb2;
   position: relative;
   display: flex;
   flex-direction: row;
@@ -2771,10 +2804,16 @@ button.hub-card {
   text-align: left;
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(212, 175, 55, 0.24);
-  background: linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%);
-  color: #f3f7ff;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 1px solid color-mix(in srgb, var(--c, #1f6fb2) 40%, rgba(212, 175, 55, 0.24));
+  background:
+    radial-gradient(
+      circle at 18% 42%,
+      color-mix(in srgb, var(--c, #1f6fb2) 38%, transparent),
+      transparent 52%
+    ),
+    var(--theme-card, linear-gradient(155deg, #1a222e 0%, #161d27 55%, #10161e 100%));
+  color: var(--theme-ink, #f3f7ff);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
 }
 
 .v2-gchip-hit {
@@ -2796,7 +2835,17 @@ button.hub-card {
 
 .v2-gchip:hover,
 .v2-gchip:has(.v2-gchip-tg:hover) {
-  border-color: color-mix(in srgb, var(--c) 55%, rgba(201, 162, 39, 0.22));
+  border-color: color-mix(in srgb, var(--c, #1f6fb2) 55%, rgba(201, 162, 39, 0.22));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c, #1f6fb2) 22%, rgba(0, 0, 0, 0.28));
+}
+
+.v2-gchip.is-expanded {
+  border-color: var(--c, #1f6fb2);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--c, #1f6fb2) 45%, transparent),
+    0 0 22px color-mix(in srgb, var(--c, #1f6fb2) 35%, transparent);
+  transform: none;
 }
 
 .v2-gchip::after {
@@ -2807,7 +2856,9 @@ button.hub-card {
   bottom: 16%;
   width: 8px;
   border-radius: 6px 0 0 6px;
-  background: color-mix(in srgb, var(--c) 70%, transparent);
+  background: var(--c, #1f6fb2);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .v2-circ {
@@ -2816,10 +2867,10 @@ button.hub-card {
   top: 0;
   width: 118px;
   height: 100%;
-  z-index: -1;
-  color: var(--c);
+  z-index: 0;
+  color: var(--c, #1f6fb2);
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.7;
   animation: v2-cyber-pulse 2.8s ease-in-out infinite;
 }
 
@@ -3270,7 +3321,18 @@ button.hub-card {
 }
 
 /* Tema claro */
-html[data-portal-theme="claro"] .v2-gchip,
+html[data-portal-theme="claro"] .v2-gchip {
+  background:
+    radial-gradient(
+      circle at 18% 42%,
+      color-mix(in srgb, var(--c, #1f6fb2) 22%, transparent),
+      transparent 52%
+    ),
+    #fff;
+  border-color: color-mix(in srgb, var(--c, #1f6fb2) 28%, rgba(19, 87, 166, 0.16));
+  color: #0b2748;
+}
+
 html[data-portal-theme="claro"] .v2-hits,
 html[data-portal-theme="claro"] .v2-dd {
   background: #fff;

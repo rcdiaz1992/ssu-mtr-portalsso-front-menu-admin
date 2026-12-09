@@ -260,7 +260,48 @@
   </section>
 
   <section class="slide">
-    <h2>12. ¿Quién hace qué?</h2>
+    <h2>12. Nuevo: un solo alta, dos menús (V1 + V2)</h2>
+    <p class="lead">Desde el administrador de menú se escribe en las tablas nuevas <b>y</b> en el menú legacy. Ya no hace falta el SQL manual por cada opción.</p>
+    <div class="grid 2" style="margin-top:14px">
+      <div class="card">
+        <h3>Tablas nuevas (V2)</h3>
+        <ul>
+          <li><code>menu_family</code> — cubo</li>
+          <li><code>menu_group</code> — carpeta</li>
+          <li><code>menu_item</code> + <code>menu_target</code> — opción y destino</li>
+          <li><code>menu_group_item</code> — dónde cuelga</li>
+          <li><code>role_menu_item</code> — quién la ve</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Beneficio</h3>
+        <ul>
+          <li>Misma opción en portal V2 y menú V1</li>
+          <li>Roles y baja se sincronizan si hay puente</li>
+          <li>Menos scripts SQL / menos error humano</li>
+          <li>Conviven sin romper módulos legacy</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout">Puente: <code>menu_item.legacy_menu_id</code> → <code>menus.id</code>. Sin puente, solo V2.</div>
+  </section>
+
+  <section class="slide">
+    <h2>13. Flujo admin (pocos pasos)</h2>
+    <table>
+      <thead><tr><th>Acción</th><th>V2</th><th>V1 (automático)</th></tr></thead>
+      <tbody>
+        <tr><td>Crear cubo</td><td><code>menu_family</code></td><td><code>menus</code> (<code>v2f:…</code>)</td></tr>
+        <tr><td>Crear grupo</td><td><code>menu_group</code></td><td><code>menus</code> + <code>menu_opciones</code></td></tr>
+        <tr><td>Enlazar opción</td><td><code>menu_group_item</code></td><td>opción + puente <code>legacy_menu_id</code></td></tr>
+        <tr><td>Roles / baja</td><td><code>role_menu_item</code> / <code>enabled</code></td><td><code>modulo_role_menu</code> / <code>menus.disabled</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">Detalle corto: <code>07_dual_write_v1_desde_admin.md</code> · diagrama: <code>flujo-admin-dual-v1-v2.html</code></div>
+  </section>
+
+  <section class="slide">
+    <h2>14. ¿Quién hace qué?</h2>
     <table>
       <thead><tr><th>Necesidad</th><th>Dónde se hace</th><th>Quién suele hacerlo</th></tr></thead>
       <tbody>
@@ -274,7 +315,7 @@
   </section>
 
   <section class="slide">
-    <h2>13. Checklist rápido si “no se ve”</h2>
+    <h2>15. Checklist rápido si “no se ve”</h2>
     <div class="grid 2">
       <div class="card">
         <h3>Revisar en orden</h3>
@@ -302,10 +343,10 @@
     <div class="title-slide">
       <div class="kicker">Cierre</div>
       <h1>Para llevarse</h1>
-      <p class="lead">El menú nuevo separa tres cosas: <b>dónde se muestra</b>, <b>a dónde lleva</b> y <b>quién lo ve</b>. Por eso se puede reorganizar sin romper permisos, y explicar el acceso con más claridad.</p>
+      <p class="lead">El menú nuevo separa <b>dónde se muestra</b>, <b>a dónde lleva</b> y <b>quién lo ve</b>. Además, el admin escribe en V2 y, con puente, también en V1.</p>
       <div class="grid 3" style="margin-top:24px">
-        <div class="card"><h3>Cubos</h3><p>Organizan el trabajo</p></div>
-        <div class="card"><h3>Opciones</h3><p>Abren pantallas</p></div>
+        <div class="card"><h3>Cubos V2</h3><p>Organizan el portal</p></div>
+        <div class="card"><h3>Dual-write</h3><p>Misma opción en V1</p></div>
         <div class="card"><h3>Perfiles</h3><p>Deciden la visibilidad</p></div>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { MENU_CONFIG } from '../../config/menu';
+import { MENU_CONFIG, resolvePortalNativeRoute } from '../../config/menu';
 import {
   buildMenuV2View,
   mapPortalMenuV2FromApi,
@@ -692,12 +692,16 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   openNode(node: SsoMenuNode): void {
     const rawUrl = String(node.url || '').trim();
-    // Rutas nativas del portal (menu_target.open_mode = PORTAL_ROUTE)
-    if (/^portal:\/\//i.test(rawUrl)) {
-      const route = '/' + rawUrl.replace(/^portal:\/\//i, '').replace(/^\/+/, '');
+    // PORTAL_ROUTE: V2 (portal://…) y V1 (%ip…/menu-admin/… → misma pantalla Angular).
+    // Solo paths en PORTAL_NATIVE_ROUTES; el resto sigue a iframe legacy.
+    const portalRoute = resolvePortalNativeRoute(rawUrl);
+    if (portalRoute) {
       this.navOpen = false;
       this.closeV2Panels();
-      this.router.navigateByUrl(route);
+      this.moduleUrl = null;
+      this.moduleHref = '';
+      this.activeId = null;
+      this.router.navigateByUrl(portalRoute);
       return;
     }
     let href = this.sso.resolveMenuUrl(rawUrl);
@@ -1286,6 +1290,10 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   v2IconOf(fam: MenuV2Family): string {
     return menuV2IconClass(fam.icon);
+  }
+
+  v2MenuIconOf(card: MenuV2MenuCard): string {
+    return menuV2IconClass(card.icon || 'folder');
   }
 
   v2MenuCountLabel(n: number): string {

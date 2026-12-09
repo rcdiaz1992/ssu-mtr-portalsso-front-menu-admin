@@ -130,7 +130,7 @@
           @for (card of v2SideMenus(); track card.id) {
             <details class="nav-group" open>
               <summary [attr.title]="card.name">
-                <span class="icon-dot icon-dot--ti"><i class="ti ti-folder"></i></span>
+                <span class="icon-dot icon-dot--ti"><i [class]="v2MenuIconOf(card)"></i></span>
                 <span class="nav-label">{{ card.name }}</span>
               </summary>
               <div class="nav-children">
@@ -753,7 +753,7 @@
                               (click)="toggleV2Menu(card, $event)"
                               >
                               <span class="v2-dd-mi" aria-hidden="true"
-                                ><i class="ti ti-folder"></i
+                                ><i [class]="v2MenuIconOf(card)"></i
                               ></span>
                               <span class="v2-dd-t">{{ card.name }}</span>
                               <span class="v2-dd-cnt">{{ card.available }}</span>

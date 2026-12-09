@@ -5,6 +5,7 @@
 | Qué | Archivo |
 |-----|---------|
 | Default V1/V2, toggle, URL del catálogo | `src/app/config/menu/menu.config.ts` |
+| Rutas nativas Angular (`PORTAL_ROUTE`, convivencia V1) | `src/app/config/menu/portal-native-routes.ts` |
 | **Agregar / quitar / ordenar opciones V2** | `src/assets/data/menu-v2-catalog.json` |
 | Lógica de match SSO ↔ catálogo | `src/app/data/menu-v2.adapter.ts` |
 
@@ -12,6 +13,17 @@
 
 - **V1**: no necesita catálogo. Muestra el árbol que devuelve el SSO (permisos + URLs).
 - **V2**: usa el **mismo** árbol SSO, pero solo muestra lo que esté listado en el catálogo, agrupado por familias.
+
+### Opciones nativas del portal (`PORTAL_ROUTE`)
+
+Pantallas Angular del shell (ej. `/portal/menu-admin`) no viven en un WAR iframe.
+
+- **V2**: b-sso manda `portal://…` → el home navega al router.
+- **V1**: el SSO envuelve `menus.url` en `%ip`+módulo; el home detecta el path corto
+  (mapa en `portal-native-routes.ts`) y navega igual. El resto de módulos sigue en iframe.
+
+Al crear una opción nativa nueva: agregar la clave en `PORTAL_NATIVE_ROUTES` y usar ese mismo
+valor en `menus.url` / `menu_target.path`.
 
 Si una opción existe en SSO pero **no** está en el JSON V2:
 

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flujo admin · Dual-write V1+V2</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #152033; --line: #2a3b55; --text: #e8eef8;
+      --muted: #9aabbf; --v2: #5aa7ff; --v1: #f0a35a; --ok: #3dcf9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(900px 420px at 8% -10%, #1a3358 0%, transparent 55%), var(--bg);
+      padding: 28px 22px 40px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .lead { color: var(--muted); margin: 0 0 18px; max-width: 720px; line-height: 1.45; }
+    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    .grid { display: grid; gap: 12px; grid-template-columns: 1.1fr .9fr; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92));
+      border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+    }
+    h2 { margin: 0 0 10px; font-size: 1rem; }
+    ul { margin: 0; padding-left: 1.1rem; color: var(--muted); line-height: 1.45; }
+    li { margin: 0.25rem 0; }
+    code { color: #cfe3ff; font-size: .86em; }
+    .ok { color: var(--ok); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; margin-right: 6px; }
+    .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
+    .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
+    svg { width: 100%; height: auto; display: block; }
+    .foot { margin-top: 14px; color: var(--muted); font-size: .86rem; }
+  </style>
+</head>
+<body>
+  <div class="kicker">Menu-admin · actualización corta</div>
+  <h1>Dual-write: un alta, V1 + V2</h1>
+  <p class="lead">Puntos nuevos del flujo. Sin SQL manual por cada opción.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Diagrama (1 pantalla)</h2>
+      <svg viewBox="0 0 720 320" role="img" aria-label="Dual-write V2 a V1">
+        <rect x="20" y="24" width="200" height="64" rx="12" fill="#1a2a44" stroke="#5aa7ff"/>
+        <text x="120" y="52" text-anchor="middle" fill="#e8eef8" font-size="14" font-weight="700">menu-admin</text>
+        <text x="120" y="72" text-anchor="middle" fill="#9aabbf" font-size="11">crear / enlazar / baja</text>
+
+        <path d="M230 56 H300" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="#9aabbf"/>
+          </marker>
+        </defs>
+
+        <rect x="310" y="16" width="180" height="88" rx="12" fill="#14263f" stroke="#5aa7ff"/>
+        <text x="400" y="42" text-anchor="middle" fill="#5aa7ff" font-size="12" font-weight="700">V2 · tablas nuevas</text>
+        <text x="400" y="62" text-anchor="middle" fill="#cfe3ff" font-size="11">family · group · item</text>
+        <text x="400" y="80" text-anchor="middle" fill="#cfe3ff" font-size="11">target · roles</text>
+
+        <path d="M400 104 V140" stroke="#9aabbf" stroke-width="2" marker-end="url(#arr)"/>
+        <text x="412" y="130" fill="#9aabbf" font-size="11">dual-write</text>
+
+        <rect x="310" y="148" width="180" height="88" rx="12" fill="#2a1f14" stroke="#f0a35a"/>
+        <text x="400" y="174" text-anchor="middle" fill="#f0a35a" font-size="12" font-weight="700">V1 · legacy</text>
+        <text x="400" y="194" text-anchor="middle" fill="#ffe0c2" font-size="11">menus · menu_opciones</text>
+        <text x="400" y="212" text-anchor="middle" fill="#ffe0c2" font-size="11">modulo_role_menu</text>
+
+        <rect x="520" y="80" width="180" height="100" rx="12" fill="#10241c" stroke="#3dcf9a"/>
+        <text x="610" y="112" text-anchor="middle" fill="#3dcf9a" font-size="12" font-weight="700">Beneficio</text>
+        <text x="610" y="134" text-anchor="middle" fill="#d7ffe8" font-size="11">misma opción en</text>
+        <text x="610" y="152" text-anchor="middle" fill="#d7ffe8" font-size="11">portal V2 y menú V1</text>
+        <text x="610" y="170" text-anchor="middle" fill="#d7ffe8" font-size="11">sin script por alta</text>
+
+        <path d="M490 100 H520" stroke="#3dcf9a" stroke-width="2" marker-end="url(#arr2)"/>
+        <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#3dcf9a"/>
+        </marker>
+
+        <text x="20" y="280" fill="#9aabbf" font-size="12">Puente: menu_item.legacy_menu_id → menus.id</text>
+        <text x="20" y="300" fill="#9aabbf" font-size="12">Baja: enabled (V2) + menus.disabled (V1)</text>
+      </svg>
+    </div>
+
+    <div class="card">
+      <h2>4 puntos</h2>
+      <ul>
+        <li><span class="badge v2">V2</span> Tablas nuevas: cubo, grupo, opción, destino, roles.</li>
+        <li><span class="badge v1">V1</span> Se crea/actualiza legacy al mismo tiempo.</li>
+        <li class="ok"><b>Beneficio:</b> una sola operación en el admin.</li>
+        <li>Sin puente <code>legacy_menu_id</code> → solo se ve en V2.</li>
+      </ul>
+      <h2 style="margin-top:14px">Tablas V2 (qué aportan)</h2>
+      <ul>
+        <li><code>menu_family</code> — cubos editables</li>
+        <li><code>menu_group</code> / <code>menu_group_item</code> — orden y ubicación</li>
+        <li><code>menu_item</code> / <code>menu_target</code> — contenido y ruta</li>
+        <li><code>role_menu_item</code> — visibilidad por rol</li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="foot">Ver también slides 12–13 de <code>presentacion-tablas-menu-v2.html</code> · detalle <code>07_dual_write_v1_desde_admin.md</code></p>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flujo actual · Sistema y SQL (V1+V2)</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #152033; --line: #2a3b55; --text: #e8eef8;
+      --muted: #9aabbf; --v2: #5aa7ff; --v1: #f0a35a; --ok: #3dcf9a; --sys: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; color: var(--text);
+      background: radial-gradient(1000px 480px at 12% -12%, #1a3358 0%, transparent 55%), var(--bg); }
+    .deck { height: 100%; overflow: hidden; }
+    .slide { display: none; height: 100%; padding: 28px 36px 64px; overflow: auto; }
+    .slide.active { display: block; }
+    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
+    h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    .lead { color: var(--muted); margin: 0 0 16px; line-height: 1.45; max-width: 920px; }
+    .grid { display: grid; gap: 12px; }
+    .grid.2 { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) { .grid.2 { grid-template-columns: 1fr; } .slide { padding: 20px 14px 64px; } }
+    .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; margin-right: 5px; }
+    .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
+    .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
+    .badge.sys { background: rgba(167,139,250,.14); color: var(--sys); border: 1px solid rgba(167,139,250,.35); }
+    .badge.ok { background: rgba(61,207,154,.12); color: var(--ok); border: 1px solid rgba(61,207,154,.35); }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #cbd5e1; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+    code { color: #cfe3ff; font-size: .84em; }
+    ol { margin: 0; padding-left: 1.2rem; color: var(--muted); line-height: 1.5; }
+    li { margin: .3rem 0; }
+    .callout { margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(90,167,255,.35); background: rgba(90,167,255,.08); color: #dbeafe; font-size: .9rem; }
+    .title-slide { min-height: calc(100% - 20px); display: flex; flex-direction: column; justify-content: center; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); }
+    .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 650; }
+    .progress { color: var(--muted); }
+    svg { width: 100%; height: auto; display: block; }
+    b { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- Portada -->
+  <section class="slide active">
+    <div class="title-slide">
+      <div class="kicker">Portal SUMA · Menú unificado</div>
+      <h1>Flujo actual: sistema y base de datos</h1>
+      <p class="lead">Dos pantallas. En cada una conviven <span class="badge v1">V1</span> y <span class="badge v2">V2</span> (no hay slide separado “solo V1” / “solo V2”).</p>
+      <div class="grid 2" style="max-width:720px;margin-top:18px">
+        <div class="card"><span class="badge sys">Pantalla 1</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por sistema</b> (quién hace qué en el portal / b-sso)</p></div>
+        <div class="card"><span class="badge ok">Pantalla 2</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por SQL / tablas</b> al crear opción y demás</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 1: Sistema -->
+  <section class="slide">
+    <div class="kicker">Pantalla 1 · Sistema</div>
+    <h2>Crear / ubicar opción · flujo actual (V1 + V2 juntos)</h2>
+    <p class="lead">Todo parte de <b>/portal/menu-admin</b>. El backend escribe en tablas V2 y, en el mismo request, arma el legacy V1.</p>
+
+    <div class="grid 2">
+      <div class="card">
+        <h2 style="font-size:1rem;margin:0 0 8px">Pasos en sistema</h2>
+        <ol>
+          <li><b>Usuario RRHH</b> entra al portal → abre <code>menu-admin</code>.</li>
+          <li><b>Crear cubo</b> → API <code>POST …/family</code>.</li>
+          <li><b>Crear grupo</b> → API <code>POST …/group</code>.</li>
+          <li><b>Enlazar opción</b> (catálogo) → <code>POST …/link-option</code>.</li>
+          <li><b>Asignar roles</b> → <code>POST …/item-roles</code>.</li>
+          <li><b>Dar de baja / reactivar</b> → mismo rename con <code>enabled</code>.</li>
+        </ol>
+        <div class="callout">b-sso hace <b>dual-write</b>: V2 siempre; V1 si hay/crea puente <code>legacy_menu_id</code>.</div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1rem;margin:0 0 8px">Qué ve cada edición</h2>
+        <svg viewBox="0 0 520 260" aria-label="Flujo sistema V1 y V2">
+          <rect x="10" y="20" width="140" height="50" rx="10" fill="#231a3a" stroke="#a78bfa"/>
+          <text x="80" y="42" text-anchor="middle" fill="#e8eef8" font-size="12" font-weight="700">menu-admin</text>
+          <text x="80" y="58" text-anchor="middle" fill="#9aabbf" font-size="10">FE Angular</text>
+
+          <path d="M150 45 H200" stroke="#9aabbf" stroke-width="2"/>
+          <rect x="200" y="20" width="130" height="50" rx="10" fill="#14263f" stroke="#5aa7ff"/>
+          <text x="265" y="42" text-anchor="middle" fill="#5aa7ff" font-size="12" font-weight="700">b-sso</text>
+          <text x="265" y="58" text-anchor="middle" fill="#9aabbf" font-size="10">API admin</text>
+
+          <path d="M265 70 V95" stroke="#9aabbf" stroke-width="2"/>
+          <path d="M200 110 H160" stroke="#5aa7ff" stroke-width="2"/>
+          <path d="M330 110 H370" stroke="#f0a35a" stroke-width="2"/>
+
+          <rect x="40" y="110" width="160" height="70" rx="10" fill="#14263f" stroke="#5aa7ff"/>
+          <text x="120" y="138" text-anchor="middle" fill="#5aa7ff" font-size="12" font-weight="700">Portal V2</text>
+          <text x="120" y="156" text-anchor="middle" fill="#cfe3ff" font-size="10">cubos / grupos</text>
+          <text x="120" y="170" text-anchor="middle" fill="#cfe3ff" font-size="10">GET /menu/portal?v2</text>
+
+          <rect x="320" y="110" width="160" height="70" rx="10" fill="#2a1f14" stroke="#f0a35a"/>
+          <text x="400" y="138" text-anchor="middle" fill="#f0a35a" font-size="12" font-weight="700">Menú V1</text>
+          <text x="400" y="156" text-anchor="middle" fill="#ffe0c2" font-size="10">credentialPortal</text>
+          <text x="400" y="170" text-anchor="middle" fill="#ffe0c2" font-size="10">menus + roles</text>
+
+          <rect x="120" y="205" width="280" height="40" rx="10" fill="#10241c" stroke="#3dcf9a"/>
+          <text x="260" y="230" text-anchor="middle" fill="#3dcf9a" font-size="12" font-weight="700">Misma opción visible en ambas ediciones</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla 2: SQL -->
+  <section class="slide">
+    <div class="kicker">Pantalla 2 · Base de datos / SQL</div>
+    <h2>Al crear opción (y cadena) · tablas V1 + V2</h2>
+    <p class="lead">Una sola operación de negocio escribe ambos lados. Pack SQL de arranque: <code>00_PACK_SQL_ENVIO.md</code>.</p>
+
+    <div class="card" style="margin-bottom:12px">
+      <table>
+        <thead>
+          <tr>
+            <th>Paso</th>
+            <th><span class="badge v2">V2</span> tablas nuevas</th>
+            <th><span class="badge v1">V1</span> legacy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>1. Cubo</b></td>
+            <td><code>menu_family</code></td>
+            <td><code>menus</code> (<code>url=v2f:…</code>)</td>
+          </tr>
+          <tr>
+            <td><b>2. Grupo</b></td>
+            <td><code>menu_group</code></td>
+            <td><code>menus</code> (<code>v2g:…</code>) + <code>menu_opciones</code></td>
+          </tr>
+          <tr>
+            <td><b>3. Opción</b></td>
+            <td><code>menu_item</code> + <code>menu_target</code> + <code>menu_group_item</code></td>
+            <td><code>menus</code> + <code>menu_opciones</code> + <code>legacy_menu_id</code></td>
+          </tr>
+          <tr>
+            <td><b>4. Roles</b></td>
+            <td><code>role_menu_item</code></td>
+            <td><code>modulo_role_menu</code></td>
+          </tr>
+          <tr>
+            <td><b>5. Baja</b></td>
+            <td><code>enabled=false</code></td>
+            <td><code>menus.disabled=true</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid 2">
+      <div class="card">
+        <h2 style="font-size:1rem;margin:0 0 8px">SQL de envío (orden corto)</h2>
+        <ol>
+          <li>SSO <code>01_ddl_and_migrate_legacy.sql</code></li>
+          <li>SSO <code>02_seed_v2_sql_only.sql</code> <span style="color:var(--muted)">(si hace falta)</span></li>
+          <li>Portal <code>01_fix_asignacion_roles.sql</code></li>
+          <li>Portal <code>06_alta_opcion_menu_admin_rrhh.sql</code></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2 style="font-size:1rem;margin:0 0 8px">Beneficio</h2>
+        <ol>
+          <li>No repetir el SQL del <code>06</code> por cada opción nueva.</li>
+          <li>Admin = fuente de verdad operativa.</li>
+          <li>V1 y V2 conviven con puente explícito.</li>
+          <li>Baja y roles sincronizados cuando hay puente.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button type="button" id="prev">← Anterior</button>
+  <div class="progress"><span id="idx">1</span> / <span id="total">3</span></div>
+  <button type="button" id="next">Siguiente →</button>
+</div>
+
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i = 0;
+  var idxEl = document.getElementById('idx');
+  document.getElementById('total').textContent = String(slides.length);
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    idxEl.textContent = String(i + 1);
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

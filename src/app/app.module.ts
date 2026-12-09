@@ -18,6 +18,7 @@ import { NhHubPage } from './pages/nh-hub/nh-hub.page';
 import { NhOpsPage } from './pages/nh-ops/nh-ops.page';
 import { NhRegistroPage } from './pages/nh-registro/nh-registro.page';
 import { MenuAdminPage } from './pages/menu-admin/menu-admin.page';
+import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { environment } from 'src/environments/environment';
 import { SumaAuthInterceptor } from './interceptors/suma-auth.interceptor';
 import { MatIconModule } from '@angular/material/icon';
@@ -37,6 +38,7 @@ function initKeycloak(keycloak: KeycloakSessionService): () => Promise<boolean> 
         NhOpsPage,
         NhRegistroPage,
         MenuAdminPage,
+        ConfirmDialogComponent,
     ],
     bootstrap: [AppComponent], 
     imports: [
