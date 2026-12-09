@@ -13,17 +13,28 @@
     html, body { margin: 0; height: 100%; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; color: var(--text);
       background: radial-gradient(1000px 480px at 12% -12%, #1a3358 0%, transparent 55%), var(--bg); }
     .deck { height: 100%; overflow: hidden; }
-    .slide { display: none; height: 100%; padding: 20px 24px 60px; overflow: auto; }
+    .slide { display: none; height: 100%; padding: 18px 22px 58px; overflow: auto; }
     .slide.active { display: block; }
     .slide.diagram-slide.active { display: flex; flex-direction: column; overflow: hidden; }
-    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
     h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
-    h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    h2 { margin: 0 0 4px; font-size: 1.12rem; }
+    h3 { margin: 0 0 6px; font-size: .95rem; color: var(--ok); }
     .lead { color: var(--muted); margin: 0 0 10px; line-height: 1.45; max-width: 980px; }
-    .grid { display: grid; gap: 12px; }
+    .grid { display: grid; gap: 10px; }
     .grid.2 { grid-template-columns: 1fr 1fr; }
-    @media (max-width: 900px) { .grid.2 { grid-template-columns: 1fr; } .slide { padding: 14px 10px 60px; } }
-    .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .grid.3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid.4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 1000px) {
+      .grid.3, .grid.4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 700px) {
+      .grid.2, .grid.3, .grid.4 { grid-template-columns: 1fr; }
+      .slide { padding: 12px 10px 58px; }
+    }
+    .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .card.ok { border-color: rgba(61,207,154,.4); background: linear-gradient(180deg, rgba(16,36,28,.98), rgba(11,18,32,.92)); }
+    .card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.4; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; margin-right: 5px; }
     .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
     .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
@@ -31,14 +42,17 @@
     .badge.ok { background: rgba(61,207,154,.12); color: var(--ok); border: 1px solid rgba(61,207,154,.35); }
     code { color: #cfe3ff; font-size: .84em; }
     .title-slide { min-height: calc(100% - 20px); display: flex; flex-direction: column; justify-content: center; }
-    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
     .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 650; }
     .progress { color: var(--muted); }
     b { color: var(--text); }
+    .benefits { flex-shrink: 0; margin: 0 0 10px; }
     .frame-wrap { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #020617; }
     .frame-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
     .links { margin: 0 0 8px; font-size: .86rem; }
     .links a { color: #7dd3fc; font-weight: 600; text-decoration: none; margin-right: 12px; }
+    ul.tight { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+    ul.tight li { margin: .2rem 0; }
   </style>
 </head>
 <body>
@@ -48,18 +62,41 @@
     <div class="title-slide">
       <div class="kicker">Portal SUMA · Menú unificado</div>
       <h1>Flujo actual: sistema y base de datos</h1>
-      <p class="lead">Dos pantallas Archify (con zoom). En cada una conviven <span class="badge v1">V1</span> y <span class="badge v2">V2</span>.</p>
-      <div class="grid 2" style="max-width:720px;margin-top:18px">
-        <div class="card"><span class="badge sys">Pantalla 1</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por sistema</b> (menu-admin → b-sso → V1/V2)</p></div>
-        <div class="card"><span class="badge ok">Pantalla 2</span><p style="margin:8px 0 0;color:var(--muted)">Flujo <b>por SQL / tablas</b> (cadena dual-write)</p></div>
+      <p class="lead">Dos pantallas. En cada una: <b>beneficios</b> + diagrama Archify. Conviven <span class="badge v1">V1</span> y <span class="badge v2">V2</span>.</p>
+      <div class="grid 2" style="max-width:760px;margin-top:18px">
+        <div class="card"><span class="badge sys">Pantalla 1</span><p style="margin-top:8px">Flujo <b>por sistema</b> + beneficios operativos</p></div>
+        <div class="card"><span class="badge ok">Pantalla 2</span><p style="margin-top:8px">Flujo <b>por SQL / tablas</b> + beneficios de envío</p></div>
       </div>
     </div>
   </section>
 
   <section class="slide diagram-slide">
-    <div class="kicker">Pantalla 1 · Sistema · Archify</div>
+    <div class="kicker">Pantalla 1 · Sistema</div>
     <h2>Crear / ubicar opción · flujo actual (V1 + V2)</h2>
-    <p class="lead">b-sso hace <b>dual-write</b>: V2 siempre; V1 con puente <code>legacy_menu_id</code>. Zoom nativo del diagrama.</p>
+    <p class="lead">b-sso hace <b>dual-write</b>: V2 siempre; V1 con puente <code>legacy_menu_id</code>.</p>
+
+    <div class="benefits">
+      <h3><span class="badge ok">Beneficios</span> ¿Qué gana el equipo?</h3>
+      <div class="grid 4">
+        <div class="card ok">
+          <b>Una sola operación</b>
+          <p style="margin-top:6px">Alta / enlace / roles / baja en menu-admin; un request a b-sso.</p>
+        </div>
+        <div class="card ok">
+          <b>Misma opción en ambas ediciones</b>
+          <p style="margin-top:6px">Portal V2 (cubos) y menú V1 (credentialPortal) ven lo mismo.</p>
+        </div>
+        <div class="card ok">
+          <b>Sin SQL por cada alta</b>
+          <p style="margin-top:6px">No repetir el script <code>06</code> cada vez que se crea una opción.</p>
+        </div>
+        <div class="card ok">
+          <b>Baja y roles sincronizados</b>
+          <p style="margin-top:6px">Con puente: <code>enabled</code> ↔ <code>menus.disabled</code> y roles en ambos lados.</p>
+        </div>
+      </div>
+    </div>
+
     <div class="links">
       <a href="dual-write-sistema.html" target="_blank" rel="noopener">Abrir Archify completo</a>
     </div>
@@ -69,9 +106,43 @@
   </section>
 
   <section class="slide diagram-slide">
-    <div class="kicker">Pantalla 2 · SQL · Archify</div>
+    <div class="kicker">Pantalla 2 · SQL / tablas</div>
     <h2>Al crear opción · tablas V1 + V2</h2>
     <p class="lead">Misma cadena de negocio, vista por tablas. Pack: <code>00_PACK_SQL_ENVIO.md</code>.</p>
+
+    <div class="benefits">
+      <h3><span class="badge ok">Beneficios</span> ¿Qué aporta el dual-write en BD?</h3>
+      <div class="grid 3">
+        <div class="card ok">
+          <b>Tablas V2 (editables)</b>
+          <ul class="tight" style="margin-top:6px">
+            <li><code>menu_family</code> — cubos</li>
+            <li><code>menu_group</code> / <code>menu_group_item</code> — ubicación</li>
+            <li><code>menu_item</code> / <code>menu_target</code> — opción</li>
+            <li><code>role_menu_item</code> — quién la ve</li>
+          </ul>
+        </div>
+        <div class="card ok">
+          <b>Legacy V1 al mismo tiempo</b>
+          <ul class="tight" style="margin-top:6px">
+            <li><code>menus</code> (+ <code>v2f:</code> / <code>v2g:</code>)</li>
+            <li><code>menu_opciones</code></li>
+            <li><code>modulo_role_menu</code></li>
+            <li>Puente <code>legacy_menu_id</code></li>
+          </ul>
+        </div>
+        <div class="card ok">
+          <b>Resultado operativo</b>
+          <ul class="tight" style="margin-top:6px">
+            <li>Admin = fuente de verdad</li>
+            <li>V1 y V2 conviven con puente explícito</li>
+            <li>Sin puente → solo Portal V2</li>
+            <li>Pack SQL de arranque, no por cada opción</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <div class="links">
       <a href="dual-write-sql.html" target="_blank" rel="noopener">Abrir Archify completo</a>
     </div>
