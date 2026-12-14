@@ -5,12 +5,16 @@ import { catchError, map } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { UserKind } from './sso-auth.service';
 
-/** Keycloak validó usuario y contraseña y espera el código enviado al correo. */
+/** Canal de segundo factor en direct grant. */
+export type OtpChannel = 'email' | 'totp';
+
+/** Keycloak validó usuario y contraseña y espera el código (correo o app). */
 export interface EmailCodeChallenge {
+  channel: OtpChannel;
   maskedEmail: string;
   codeLength: number;
   ttlSeconds: number;
-  /** false = ya había un código vigente y no se envió otro. */
+  /** false = ya había un código vigente y no se envió otro (solo email). */
   sent: boolean;
 }
 
@@ -25,6 +29,17 @@ export type CredentialsResult =
   | { kind: 'code'; challenge: EmailCodeChallenge }
   | { kind: 'ok'; identity: KeycloakDirectIdentity };
 
+/** Datos para mostrar el QR de Google Authenticator en el portal (sin Account Console). */
+export interface TotpSetupChallenge {
+  secret: string;
+  secretEncoded: string;
+  otpauthUri: string;
+  /** PNG en Base64 (sin prefijo data:). */
+  qrCode: string;
+  digits: number;
+  period: number;
+}
+
 interface TokenResponse {
   access_token: string;
   refresh_token?: string;
@@ -32,7 +47,7 @@ interface TokenResponse {
 
 /**
  * Ingreso con el formulario del portal contra Keycloak (direct grant del cliente suma-portal-ux, flujo
- * direct-grant-sso-suma-otp): usuario y contraseña SUMA y luego el código enviado al correo.
+ * direct-grant-sso-suma-otp): usuario y contraseña SUMA y luego OTP por correo o TOTP (app).
  *
  * Keycloak no guarda la sesión del navegador (no hay SSO con otras aplicaciones). El refresh token
  * queda solo en memoria, para cerrar la sesión de Keycloak al salir del portal.
@@ -50,17 +65,91 @@ export class KeycloakDirectLoginService {
     return `${url}/realms/${encodeURIComponent(realm)}/protocol/openid-connect`;
   }
 
+  private get totpApi(): string {
+    const { url, realm } = environment.keycloak;
+    return `${url}/realms/${encodeURIComponent(realm)}/sso-suma-totp`;
+  }
+
+  /**
+   * Inicia el enrolamiento TOTP en el portal: valida usuario/contraseña y devuelve secreto + QR.
+   * No abre la Account Console de Keycloak.
+   */
+  beginTotpSetup(username: string, password: string): Observable<TotpSetupChallenge> {
+    return this.formUrlEncoded(`${this.totpApi}/setup`, {
+      username: username.trim(),
+      password,
+      client_id: environment.keycloak.clientId,
+    }).pipe(
+      map((body: any): TotpSetupChallenge => ({
+        secret: String(body.secret || ''),
+        secretEncoded: String(body.secret_encoded || ''),
+        otpauthUri: String(body.otpauth_uri || ''),
+        qrCode: String(body.qr_code || ''),
+        digits: Number(body.digits) || 6,
+        period: Number(body.period) || 30,
+      })),
+      catchError((err) => throwError(() => (err instanceof HttpErrorResponse ? this.toTotpSetupError(err) : err)))
+    );
+  }
+
+  /** Confirma el primer código de la app y guarda la credencial TOTP en Keycloak. */
+  confirmTotpSetup(
+    username: string,
+    password: string,
+    secret: string,
+    code: string
+  ): Observable<void> {
+    return this.formUrlEncoded(`${this.totpApi}/register`, {
+      username: username.trim(),
+      password,
+      secret,
+      totp: code.replace(/\s/g, ''),
+      device_label: 'Google Authenticator',
+      client_id: environment.keycloak.clientId,
+    }).pipe(
+      map(() => undefined),
+      catchError((err) => throwError(() => (err instanceof HttpErrorResponse ? this.toTotpSetupError(err) : err)))
+    );
+  }
+
+  private formUrlEncoded(url: string, fields: Record<string, string>): Observable<any> {
+    return this.http.post(url, new URLSearchParams(fields).toString(), {
+      headers: new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+    });
+  }
+
+  private toTotpSetupError(err: HttpErrorResponse): Error {
+    const body = err?.error || {};
+    if (!err?.status) return new Error('El servicio SSO SUMA no responde. Intente más tarde.');
+    switch (body.error) {
+      case 'sso_suma_totp_invalid_credentials':
+        return new Error('Usuario o contraseña incorrectos.');
+      case 'sso_suma_totp_already_configured':
+        return new Error('Este usuario ya tiene un autenticador configurado. Use el código de la app para ingresar.');
+      case 'sso_suma_totp_invalid':
+        return new Error('Código incorrecto. Espere el siguiente código en la app e intente de nuevo.');
+      case 'sso_suma_totp_setup_missing':
+        return new Error('Complete el código de la aplicación autenticadora.');
+      default:
+        return new Error(String(body.error_description || `No se pudo configurar el autenticador (HTTP ${err.status}).`));
+    }
+  }
+
   /**
    * Paso 1: valida usuario y contraseña.
-   * Si el dispositivo ya es de confianza, Keycloak emite tokens sin OTP; si no, envía el código al correo.
+   * Si el dispositivo ya es de confianza, Keycloak emite tokens sin OTP; si no, pide código del canal.
    */
   submitCredentials(
     username: string,
     password: string,
     email: string,
-    opts?: { trustedDevice?: string; trustDevice?: boolean }
+    opts?: { trustedDevice?: string; trustDevice?: boolean; channel?: OtpChannel }
   ): Observable<CredentialsResult> {
-    return this.token(username, password, email, this.deviceFields(opts)).pipe(
+    const channel = opts?.channel || 'email';
+    return this.token(username, password, email, {
+      otp_channel: channel,
+      ...this.deviceFields(opts),
+    }).pipe(
       map((res): CredentialsResult => ({ kind: 'ok', identity: this.accept(res) })),
       catchError((err: HttpErrorResponse) => {
         const challenge = this.challengeFrom(err);
@@ -69,7 +158,7 @@ export class KeycloakDirectLoginService {
     );
   }
 
-  /** Pide otro código (respeta la espera y el límite de envíos configurados en Keycloak). */
+  /** Pide otro código por correo (respeta la espera y el límite de envíos configurados en Keycloak). */
   resendCode(
     username: string,
     password: string,
@@ -77,6 +166,7 @@ export class KeycloakDirectLoginService {
     opts?: { trustedDevice?: string }
   ): Observable<EmailCodeChallenge> {
     return this.token(username, password, email, {
+      otp_channel: 'email',
       email_otp_resend: 'true',
       ...this.deviceFields(opts),
     }).pipe(
@@ -96,12 +186,20 @@ export class KeycloakDirectLoginService {
     password: string,
     code: string,
     email: string,
-    opts?: { trustedDevice?: string; trustDevice?: boolean }
+    opts?: { trustedDevice?: string; trustDevice?: boolean; channel?: OtpChannel }
   ): Observable<KeycloakDirectIdentity> {
-    return this.token(username, password, email, {
-      email_otp: code.replace(/\s/g, ''),
+    const channel = opts?.channel || 'email';
+    const digits = code.replace(/\s/g, '');
+    const extra: Record<string, string> = {
+      otp_channel: channel,
       ...this.deviceFields(opts),
-    }).pipe(
+    };
+    if (channel === 'totp') {
+      extra['totp'] = digits;
+    } else {
+      extra['email_otp'] = digits;
+    }
+    return this.token(username, password, email, extra).pipe(
       map((res) => this.accept(res)),
       catchError((err) => throwError(() => (err instanceof HttpErrorResponse ? this.toError(err) : err)))
     );
@@ -168,13 +266,26 @@ export class KeycloakDirectLoginService {
 
   private challengeFrom(err: HttpErrorResponse): EmailCodeChallenge | null {
     const body = err?.error;
-    if (err?.status !== 401 || body?.error !== 'sso_suma_email_otp_required') return null;
-    return {
-      maskedEmail: String(body.masked_email || ''),
-      codeLength: Number(body.code_length) || 6,
-      ttlSeconds: Number(body.ttl_seconds) || 300,
-      sent: body.code_sent === true,
-    };
+    if (err?.status !== 401) return null;
+    if (body?.error === 'sso_suma_email_otp_required') {
+      return {
+        channel: 'email',
+        maskedEmail: String(body.masked_email || ''),
+        codeLength: Number(body.code_length) || 6,
+        ttlSeconds: Number(body.ttl_seconds) || 300,
+        sent: body.code_sent === true,
+      };
+    }
+    if (body?.error === 'sso_suma_totp_required') {
+      return {
+        channel: 'totp',
+        maskedEmail: '',
+        codeLength: Number(body.code_length) || 6,
+        ttlSeconds: 30,
+        sent: false,
+      };
+    }
+    return null;
   }
 
   private toError(err: HttpErrorResponse): Error {
@@ -192,6 +303,7 @@ export class KeycloakDirectLoginService {
     }
     switch (body.error) {
       case 'sso_suma_email_otp_invalid':
+      case 'sso_suma_totp_invalid':
         return new Error('Código incorrecto.');
       case 'sso_suma_email_otp_too_many_attempts':
         return new Error('Demasiados intentos con ese código. Pida otro.');
@@ -205,6 +317,10 @@ export class KeycloakDirectLoginService {
         return new Error('No se pudo enviar el código a su correo. Intente más tarde.');
       case 'sso_suma_email_otp_no_email':
         return new Error('Su usuario no tiene un correo registrado para recibir el código.');
+      case 'sso_suma_totp_not_configured':
+        return new Error(
+          'Aún no configuró Google Authenticator. Use el enlace «Configurar autenticador» para registrar el QR.'
+        );
       case 'invalid_grant':
         return new Error(
           /credentials/i.test(String(body.error_description || ''))

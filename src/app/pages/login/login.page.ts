@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -8,6 +8,8 @@ import {
   EmailCodeChallenge,
   KeycloakDirectIdentity,
   KeycloakDirectLoginService,
+  OtpChannel,
+  TotpSetupChallenge,
 } from '../../services/keycloak-direct-login.service';
 import { KeycloakSessionService } from '../../services/keycloak-session.service';
 import { SsoAuthService } from '../../services/sso-auth.service';
@@ -22,8 +24,9 @@ type CanalOpe = 'OPE2' | 'OPE3' | 'OPE8' | '';
     styleUrls: ['./login.page.scss'],
     standalone: false
 })
-export class LoginPage implements OnInit {
+export class LoginPage implements OnInit, OnDestroy {
   readonly useMock = environment.useMockAuth !== false;
+  private static readonly TOTP_ALREADY_CLOSE_SECONDS = 10;
   loading = false;
   error = '';
   info = '';
@@ -41,9 +44,20 @@ export class LoginPage implements OnInit {
   /** Formulario clásico (b-sso) desplegado cuando Keycloak es el ingreso principal. */
   showClassic = false;
   kcRedirecting = false;
-  /** Ingreso por el formulario con Keycloak: usuario y contraseña, luego el código del correo. */
+  /** Ingreso por el formulario con Keycloak: usuario y contraseña, luego OTP correo o TOTP. */
   step: 'credenciales' | 'codigo' = 'credenciales';
+  /** Canal de 2FA elegido en el formulario (correo por defecto). */
+  otpChannel: OtpChannel = 'email';
   codeChallenge: EmailCodeChallenge | null = null;
+  /** Modal de enrolamiento TOTP (QR) en la misma vista de login. */
+  showTotpSetup = false;
+  totpSetupLoading = false;
+  totpSetupError = '';
+  totpSetupChallenge: TotpSetupChallenge | null = null;
+  totpSetupCode = '';
+  /** Usuario ya tiene TOTP: mensaje informativo + cierre automático. */
+  totpAlreadyConfigured = false;
+  totpAlreadyCloseIn = 0;
   /** Casillas del OTP (un dígito por índice); se sincroniza con form.codigo. */
   codeDigits: string[] = [];
   resending = false;
@@ -51,6 +65,7 @@ export class LoginPage implements OnInit {
   private identity: KeycloakDirectIdentity | null = null;
   /** Marcar este navegador como dispositivo de confianza tras el OTP (máx. 5 en SSO). */
   trustThisDevice = true;
+  private totpAlreadyTimer: ReturnType<typeof setInterval> | null = null;
 
   @ViewChildren('otpDigit') private otpDigitInputs?: QueryList<ElementRef<HTMLInputElement>>;
 
@@ -90,9 +105,18 @@ export class LoginPage implements OnInit {
     return !this.keycloakOffered || !this.keycloakAvailable || this.showClassic;
   }
 
-  /** El formulario autentica con Keycloak (código por correo) y luego abre la sesión SUMA. */
+  /** El formulario autentica con Keycloak (código por correo o app) y luego abre la sesión SUMA. */
   get directMode(): boolean {
     return this.keycloakDirect.enabled && !this.showRegistrar && !this.useMock;
+  }
+
+  get otpChannelIsEmail(): boolean {
+    return this.otpChannel === 'email';
+  }
+
+  get totpQrSrc(): string {
+    const b64 = this.totpSetupChallenge?.qrCode || '';
+    return b64 ? `data:image/png;base64,${b64}` : '';
   }
 
   loginKeycloak(): void {
@@ -147,6 +171,10 @@ export class LoginPage implements OnInit {
     if ((this.session.isLoggedIn() || this.keycloak.isLoggedIn()) && !razon) {
       void this.router.navigateByUrl('/portal');
     }
+  }
+
+  ngOnDestroy(): void {
+    this.clearTotpAlreadyTimer();
   }
 
   /**
@@ -253,8 +281,114 @@ export class LoginPage implements OnInit {
     });
   }
 
+  /** Cambia el canal de 2FA en el paso de credenciales. */
+  setOtpChannel(channel: OtpChannel): void {
+    if (this.step !== 'credenciales' || this.loading) return;
+    this.otpChannel = channel;
+    this.error = '';
+    this.info = '';
+    this.syncEmailValidators();
+  }
+
+  /** Abre el modal de QR usando usuario/contraseña ya escritos en el formulario. */
+  openTotpSetup(): void {
+    this.error = '';
+    this.info = '';
+    this.totpSetupError = '';
+    this.clearTotpAlreadyTimer();
+    this.totpAlreadyConfigured = false;
+    this.totpAlreadyCloseIn = 0;
+    const v = this.form.getRawValue();
+    const user = (v.nombreUsuario || '').trim();
+    const password = v.password || '';
+    if (!user || !password) {
+      this.error = 'Ingrese usuario y contraseña antes de configurar el autenticador.';
+      this.form.controls.nombreUsuario.markAsTouched();
+      this.form.controls.password.markAsTouched();
+      return;
+    }
+    this.showTotpSetup = true;
+    this.totpSetupChallenge = null;
+    this.totpSetupCode = '';
+    this.totpSetupLoading = true;
+    this.keycloakDirect.beginTotpSetup(user, password).subscribe({
+      next: (challenge) => {
+        this.totpSetupLoading = false;
+        this.totpSetupChallenge = challenge;
+      },
+      error: (err) => {
+        this.totpSetupLoading = false;
+        const msg = String(err?.message || 'No se pudo iniciar la configuración');
+        if (/ya tiene un autenticador/i.test(msg)) {
+          this.totpAlreadyConfigured = true;
+          this.totpSetupError = '';
+          this.startTotpAlreadyCloseTimer();
+          return;
+        }
+        this.totpSetupError = msg;
+      },
+    });
+  }
+
+  closeTotpSetup(): void {
+    this.clearTotpAlreadyTimer();
+    this.showTotpSetup = false;
+    this.totpSetupLoading = false;
+    this.totpSetupError = '';
+    this.totpSetupChallenge = null;
+    this.totpSetupCode = '';
+    this.totpAlreadyConfigured = false;
+    this.totpAlreadyCloseIn = 0;
+  }
+
+  private startTotpAlreadyCloseTimer(): void {
+    this.clearTotpAlreadyTimer();
+    this.totpAlreadyCloseIn = LoginPage.TOTP_ALREADY_CLOSE_SECONDS;
+    this.totpAlreadyTimer = setInterval(() => {
+      this.totpAlreadyCloseIn -= 1;
+      if (this.totpAlreadyCloseIn <= 0) {
+        this.closeTotpSetup();
+      }
+    }, 1000);
+  }
+
+  private clearTotpAlreadyTimer(): void {
+    if (this.totpAlreadyTimer != null) {
+      clearInterval(this.totpAlreadyTimer);
+      this.totpAlreadyTimer = null;
+    }
+  }
+
+  confirmTotpSetup(): void {
+    if (!this.totpSetupChallenge) return;
+    const code = (this.totpSetupCode || '').replace(/\D/g, '');
+    if (code.length < (this.totpSetupChallenge.digits || 6)) {
+      this.totpSetupError = 'Ingrese el código de 6 dígitos que muestra la aplicación.';
+      return;
+    }
+    const v = this.form.getRawValue();
+    this.totpSetupError = '';
+    this.totpSetupLoading = true;
+    this.keycloakDirect
+      .confirmTotpSetup(v.nombreUsuario || '', v.password || '', this.totpSetupChallenge.secret, code)
+      .subscribe({
+        next: () => {
+          this.totpSetupLoading = false;
+          this.closeTotpSetup();
+          this.otpChannel = 'totp';
+          this.syncEmailValidators();
+          this.info = 'Autenticador configurado. Continúe e ingrese el código de la aplicación.';
+        },
+        error: (err) => {
+          this.totpSetupLoading = false;
+          this.totpSetupError = String(err?.message || 'No se pudo confirmar el código');
+        },
+      });
+  }
+
   /** Pide otro código al correo (Keycloak aplica la espera y el límite de envíos). */
   resendCode(): void {
+    if (this.otpChannel !== 'email') return;
     const v = this.form.getRawValue();
     this.error = '';
     this.info = '';
@@ -267,6 +401,7 @@ export class LoginPage implements OnInit {
         next: (challenge) => {
           this.resending = false;
           this.codeChallenge = challenge;
+          this.otpChannel = challenge.channel;
           this.resetCodeDigits(challenge.codeLength);
           this.info = 'Enviamos un código nuevo a su correo.';
         },
@@ -288,6 +423,7 @@ export class LoginPage implements OnInit {
     this.info = '';
     this.form.controls.password.setValue('');
     this.form.controls.codigo.setValue('');
+    this.syncEmailValidators();
   }
 
   onCodeDigitInput(index: number, event: Event): void {
@@ -356,32 +492,44 @@ export class LoginPage implements OnInit {
       return;
     }
     if (this.step === 'credenciales') {
-      this.keycloakDirect.submitCredentials(user, password, email, deviceOpts).subscribe({
-        next: (result) => {
-          if (result.kind === 'ok') {
-            this.identity = result.identity;
-            this.openSumaSession(password, captcha, captchaToken);
-            return;
-          }
-          this.loading = false;
-          this.codeChallenge = result.challenge;
-          this.step = 'codigo';
-          this.resetCodeDigits(result.challenge.codeLength);
-        },
-        error: (err) => this.onDirectErr(err),
-      });
+      this.keycloakDirect
+        .submitCredentials(user, password, email, { ...deviceOpts, channel: this.otpChannel })
+        .subscribe({
+          next: (result) => {
+            if (result.kind === 'ok') {
+              this.identity = result.identity;
+              this.openSumaSession(password, captcha, captchaToken);
+              return;
+            }
+            this.loading = false;
+            this.codeChallenge = result.challenge;
+            this.otpChannel = result.challenge.channel;
+            this.step = 'codigo';
+            this.resetCodeDigits(result.challenge.codeLength);
+          },
+          error: (err) => {
+            if (this.otpChannel === 'totp' && /configur[oó]|autenticador|Google Authenticator/i.test(String(err?.message || ''))) {
+              this.loading = false;
+              this.openTotpSetup();
+              return;
+            }
+            this.onDirectErr(err);
+          },
+        });
       return;
     }
-    this.keycloakDirect.verifyCode(user, password, v.codigo || '', email, deviceOpts).subscribe({
-      next: (identity) => {
-        this.identity = identity;
-        this.openSumaSession(password, captcha, captchaToken);
-      },
-      error: (err) => {
-        this.resetCodeDigits(this.codeChallenge?.codeLength || this.codeDigits.length || 6);
-        this.onDirectErr(err);
-      },
-    });
+    this.keycloakDirect
+      .verifyCode(user, password, v.codigo || '', email, { ...deviceOpts, channel: this.otpChannel })
+      .subscribe({
+        next: (identity) => {
+          this.identity = identity;
+          this.openSumaSession(password, captcha, captchaToken);
+        },
+        error: (err) => {
+          this.resetCodeDigits(this.codeChallenge?.codeLength || this.codeDigits.length || 6);
+          this.onDirectErr(err);
+        },
+      });
   }
 
   private resetCodeDigits(length: number): void {
@@ -439,10 +587,10 @@ export class LoginPage implements OnInit {
       });
   }
 
-  /** El correo solo lo exige el ingreso con Keycloak; el clásico sigue con usuario y contraseña. */
+  /** El correo solo lo exige el canal OTP por correo; TOTP y clásico no. */
   private syncEmailValidators(): void {
     const email = this.form.controls.email;
-    if (this.directMode) {
+    if (this.directMode && this.otpChannel === 'email') {
       email.setValidators([
         Validators.required,
         Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/),
