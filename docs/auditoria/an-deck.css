@@ -340,6 +340,50 @@ html, body {
 
 .compare-list strong { color: var(--an-navy); font-weight: 700; }
 
+/* Plain bullet list (exact PPT lists) */
+.plain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--an-cream-2);
+  border: 1px solid rgba(0, 40, 85, 0.1);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 6px 20px rgba(0, 40, 85, 0.07);
+  animation: rise 0.55s 0.12s both;
+  overflow: auto;
+}
+
+.plain-list li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+  line-height: 1.4;
+  color: var(--an-ink);
+}
+
+.plain-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--an-orange);
+}
+
+.lead-text {
+  font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+  color: var(--an-ink);
+  line-height: 1.45;
+  margin-bottom: 0.65rem;
+  animation: rise 0.5s both;
+}
+
+.lead-text + .lead-text { animation-delay: 0.12s; }
+
 /* Tip bar (navy) */
 .tip {
   display: flex;
