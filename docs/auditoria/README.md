@@ -8,7 +8,7 @@ Ambas decks incluyen una diapositiva **Abreviaturas en breve** (UX, SSO, b-sso, 
 
 | Archivo | Audiencia | Contenido |
 |---------|-----------|-----------|
-| [presentacion-auth-hibrido-keycloak-suma.html](./presentacion-auth-hibrido-keycloak-suma.html) | Seguridad / auditoría | Keycloak + OTP correo (2FA), SPI, trusted device, evolución TOTP; coexistencia con sesión SUMA |
+| [presentacion-auth-hibrido-keycloak-suma.html](./presentacion-auth-hibrido-keycloak-suma.html) | Técnica / decisión | Contenido del PPT Keycloak+OTP/TOTP (19 diapositivas) con estilo AN |
 | [presentacion-portal-menu-roles-seguridad.html](./presentacion-portal-menu-roles-seguridad.html) | Auditoría general | Gestión de menú sin SQL directo, control de roles, trazabilidad de cambios |
 
 Estilos compartidos: [`an-deck.css`](./an-deck.css) · assets en [`assets/`](./assets/).

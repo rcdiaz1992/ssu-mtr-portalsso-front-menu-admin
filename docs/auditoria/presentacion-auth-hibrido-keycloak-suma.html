@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Keycloak + segundo factor (OTP correo) — Auditoría</title>
+  <title>Keycloak + Segundo factor (OTP por correo)</title>
   <link rel="stylesheet" href="an-deck.css" />
 </head>
 <body>
@@ -15,16 +15,18 @@
       <div class="slide-top">
         <div class="brand-mark">
           <img src="assets/logo-an-brand.png" alt="Aduana Nacional" />
-          <div class="org">Aduana Nacional<small>Portal unificado · Autenticación</small></div>
+          <div class="org">Aduana Nacional<small>Área técnica · SUMA</small></div>
         </div>
       </div>
       <div class="hero">
-        <p class="slide-kicker">Justificación de arquitectura</p>
-        <h1>Keycloak + segundo factor<br />(OTP por correo)</h1>
-        <p>Evolucionar la autenticación del SSO SUMA: federación, OTP institucional y base para TOTP — sin reemplazar la sesión operativa.</p>
+        <p class="slide-kicker">Documento de respaldo · arquitectura de autenticación</p>
+        <h1>Keycloak + Segundo factor<br />(OTP por correo)</h1>
+        <p>Justificación para evolucionar la autenticación del SSO SUMA</p>
         <div class="meta">
-          <span class="chip">Federación · SPI</span>
-          <span class="chip">OTP · correo institucional</span>
+          <span class="chip">Federación</span>
+          <span class="chip">SPI</span>
+          <span class="chip">OTP</span>
+          <span class="chip">Correo institucional</span>
           <span class="chip">Dispositivos de confianza</span>
         </div>
       </div>
@@ -34,38 +36,6 @@
     <section class="slide" data-slide="1">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Vocabulario</p>
-          <h2 class="slide-title">Abreviaturas en breve</h2>
-          <p class="slide-sub">Para seguir la presentación sin jerga.</p>
-        </div>
-        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
-      </div>
-      <div class="slide-body">
-        <table class="data glossary-table">
-          <thead>
-            <tr><th>Abreviatura</th><th>Explicación breve</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>IdP</strong></td><td>Proveedor de identidad (Keycloak)</td></tr>
-            <tr><td><strong>SSO</strong></td><td>Inicio de sesión único para varios sistemas</td></tr>
-            <tr><td><strong>b-sso</strong></td><td>Backend SSO de SUMA: sesión operativa y menú por roles</td></tr>
-            <tr><td><strong>SPI</strong></td><td>Extensión oficial de Keycloak para conectar SUMA sin migrar usuarios</td></tr>
-            <tr><td><strong>OTP / 2FA</strong></td><td>Código de un solo uso · segundo factor de autenticación</td></tr>
-            <tr><td><strong>TOTP</strong></td><td>Código rotativo en app (p. ej. Authenticator) — evolución opcional</td></tr>
-            <tr><td><strong>OIDC</strong></td><td>Estándar moderno para autenticar aplicaciones</td></tr>
-            <tr><td><strong>MFA</strong></td><td>Más de un factor (contraseña + código)</td></tr>
-            <tr><td><strong>JWT</strong></td><td>Credencial digital de sesión</td></tr>
-            <tr><td><strong>Legacy</strong></td><td>Sistemas ya existentes que siguen en uso</td></tr>
-            <tr><td><strong>UX</strong></td><td>Experiencia de usuario: pantallas e interacción del portal</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- 3 -->
-    <section class="slide" data-slide="2">
-      <div class="slide-top">
-        <div>
           <p class="slide-kicker">Agenda</p>
           <h2 class="slide-title">Contenido de la presentación</h2>
         </div>
@@ -73,10 +43,53 @@
       </div>
       <div class="slide-body">
         <div class="cards">
-          <article class="card"><span class="tag">1–2</span><h3>Situación y conceptos</h3><p>SSO actual, Keycloak, SPI, OTP/2FA y rol del correo.</p></article>
-          <article class="card"><span class="tag">3–4</span><h3>Qué se agregó y flujo</h3><p>Piezas nuevas y cómo entra el usuario con OTP.</p></article>
-          <article class="card"><span class="tag">5–6</span><h3>Justificación y seguridad</h3><p>Por qué conviene, controles y dispositivos de confianza.</p></article>
-          <article class="card"><span class="tag">7–8</span><h3>Coexistencia y cierre</h3><p>Qué no se rompe, TOTP futuro y solicitud.</p></article>
+          <article class="card"><span class="tag">1</span><h3>Situación actual</h3><p>SSO SUMA y limitaciones</p></article>
+          <article class="card"><span class="tag">2</span><h3>Conceptos</h3><p>Keycloak, SPI, OTP / 2FA, correo como segundo factor</p></article>
+          <article class="card"><span class="tag">3</span><h3>Qué se agregó</h3><p>Componentes y piezas</p></article>
+          <article class="card"><span class="tag">4</span><h3>Flujo nuevo</h3><p>Cómo funciona la autenticación</p></article>
+          <article class="card"><span class="tag">5</span><h3>Justificación</h3><p>Por qué conviene el cambio</p></article>
+          <article class="card"><span class="tag">6</span><h3>Seguridad</h3><p>Dispositivos de confianza y evolución a TOTP</p></article>
+          <article class="card"><span class="tag">7</span><h3>Compatibilidad</h3><p>Qué no se rompe y requisitos</p></article>
+          <article class="card"><span class="tag">8</span><h3>Cierre</h3><p>Conclusión y solicitud</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">1. Situación actual del SSO SUMA</p>
+          <h2 class="slide-title">Autenticación clásica basada en b-sso</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">→</span> Cómo entra el usuario hoy</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Login con usuario + contraseña hacia <strong>b-sso</strong></span></li>
+              <li><span class="bullet"></span><span><code>POST /rest/autenticar[-captcha]/portal</code></span></li>
+              <li><span class="bullet"></span><span>Tipos de identidad: <strong>INTERNO</strong> y <strong>EXTERNO</strong></span></li>
+              <li><span class="bullet"></span><span>Muchos caminos UX (portal, OPE, no habituales…)</span></li>
+              <li><span class="bullet"></span><span>Ingresos públicos con usuarios técnicos</span></li>
+              <li><span class="bullet"></span><span>Sesión SUMA = token/JWT propio del SSO</span></li>
+              <li><span class="bullet"></span><span>Sin IdP estándar OIDC/SAML para el ecosistema</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Limitaciones relevantes</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Un solo factor: quien tenga la clave, entra</span></li>
+              <li><span class="bullet"></span><span>No hay segundo factor institucional unificado</span></li>
+              <li><span class="bullet"></span><span>Difícil integrar apps modernas (OIDC/OAuth2)</span></li>
+              <li><span class="bullet"></span><span>CORS y políticas repartidas en el SSO</span></li>
+              <li><span class="bullet"></span><span>Fuerza bruta / MFA dependen de lógica propia</span></li>
+              <li><span class="bullet"></span><span>No hay federación estándar hacia un IdP</span></li>
+              <li><span class="bullet"></span><span>El correo no se usa como control de acceso</span></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -85,41 +98,7 @@
     <section class="slide" data-slide="3">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Situación actual</p>
-          <h2 class="slide-title">Autenticación clásica basada en b-sso</h2>
-          <p class="slide-sub">Login con usuario + contraseña; un solo factor; sesión SUMA propia.</p>
-        </div>
-        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
-      </div>
-      <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Ventajas de evolucionar</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Segundo factor institucional</strong> con código al correo SUMA.</span></li>
-              <li><span class="bullet"></span><span><strong>IdP estándar (OIDC)</strong> reutilizable para nuevas aplicaciones.</span></li>
-              <li><span class="bullet"></span><span><strong>Políticas centralizadas</strong>: fuerza bruta, MFA y clientes en un solo lugar.</span></li>
-              <li><span class="bullet"></span><span><strong>Mejor trazabilidad</strong> del ingreso para auditoría de seguridad.</span></li>
-            </ul>
-          </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Limitaciones de lo actual</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Un solo factor</strong>: quien tenga la clave, entra.</span></li>
-              <li><span class="bullet"></span><span><strong>Sin 2FA unificado</strong> a nivel institucional.</span></li>
-              <li><span class="bullet"></span><span><strong>Integración ad-hoc</strong>: cada app reinventa autenticación.</span></li>
-              <li><span class="bullet"></span><span><strong>El correo</strong> es dato de perfil, no control de acceso.</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5 -->
-    <section class="slide" data-slide="4">
-      <div class="slide-top">
-        <div>
-          <p class="slide-kicker">El problema</p>
+          <p class="slide-kicker">El problema a resolver</p>
           <h2 class="slide-title">Riesgo + deuda técnica + modernización</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
@@ -144,14 +123,35 @@
           </article>
           <article class="card">
             <span class="tag">Operación</span>
-            <h3>Políticas difíciles de centralizar</h3>
+            <h3>Cada app reinventa autenticación</h3>
             <ul>
-              <li>Cada app reinventa autenticación</li>
+              <li>Políticas difíciles de centralizar</li>
               <li>Auditoría y MFA no unificados</li>
             </ul>
           </article>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>El cambio apunta a <strong>cerrar esos vacíos</strong>, no a inventar riesgos nuevos sobre el modelo actual.</span></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">2. ¿Qué es Keycloak?</p>
+          <h2 class="slide-title">Identity Provider (IdP) open source</h2>
+          <p class="slide-sub">Servidor de identidad y acceso (IAM). Centraliza login, tokens, clientes y políticas.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="cards">
+          <article class="card"><span class="tag">Estándares</span><h3>OIDC / OAuth2 / SAML</h3><p>Autenticar apps sin reinventar el login.</p></article>
+          <article class="card"><span class="tag">Aislamiento</span><h3>Realms y clientes</h3><p>Dominio <strong>suma-auth</strong> y apps (<strong>suma-portal-ux</strong>).</p></article>
+          <article class="card"><span class="tag">Tokens</span><h3>JWT</h3><p>Access / ID / Refresh con claims (roles, suma_tipo, usuario).</p></article>
+          <article class="card"><span class="tag">Flujos</span><h3>Browser y Direct Grant</h3><p>Contraseña, OTP, etc. configurables.</p></article>
+          <article class="card"><span class="tag">Protección</span><h3>Fuerza bruta</h3><p>Bloqueo por intentos fallidos a nivel de realm.</p></article>
+          <article class="card"><span class="tag">Extensión</span><h3>SPI</h3><p>Conecta sistemas existentes (SUMA) sin migrar usuarios.</p></article>
+        </div>
       </div>
     </section>
 
@@ -159,20 +159,36 @@
     <section class="slide" data-slide="5">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Conceptos</p>
-          <h2 class="slide-title">¿Qué es Keycloak?</h2>
-          <p class="slide-sub">Identity Provider (IdP) open source: centraliza login, tokens, clientes y políticas.</p>
+          <p class="slide-kicker">2. ¿Qué es un SPI en Keycloak?</p>
+          <h2 class="slide-title">Service Provider Interface — extensión oficial</h2>
+          <p class="slide-sub">Permite “enchufar” lógica propia en Keycloak sin fork. En SUMA: User Storage Provider + Authenticators.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="cards">
-          <article class="card"><span class="tag">Estándar</span><h3>OIDC / OAuth2 / SAML</h3><p>Autenticar apps sin reinventar el login.</p></article>
-          <article class="card"><span class="tag">Organización</span><h3>Realms y clientes</h3><p>Aislamiento por dominio (suma-auth) y apps (portal).</p></article>
-          <article class="card"><span class="tag">Sesión</span><h3>Tokens JWT</h3><p>Access / ID / Refresh con claims de usuario y roles.</p></article>
-          <article class="card"><span class="tag">Extensión</span><h3>SPI</h3><p>Conecta SUMA sin migrar usuarios ni copiar claves.</p></article>
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">→</span> SPI de usuarios (sso-suma)</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Federa usuarios de SUMA vía REST</span></li>
+              <li><span class="bullet"></span><span>Sin JDBC a SGA_AUTH</span></li>
+              <li><span class="bullet"></span><span>Solo lectura: no guarda contraseñas en KC</span></li>
+              <li><span class="bullet"></span><span>Valida clave contra b-sso</span></li>
+              <li><span class="bullet"></span><span>Mapea roles SUMA → roles Keycloak</span></li>
+              <li><span class="bullet"></span><span>Fallo cerrado si SUMA no responde</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">→</span> SPI de autenticadores</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span><strong>sso-suma-email-otp</strong> (flujo browser)</span></li>
+              <li><span class="bullet"></span><span><strong>sso-suma-email-otp-direct-grant</strong> (portal)</span></li>
+              <li><span class="bullet"></span><span><strong>sso-suma-role-sync</strong> (roles con cookie)</span></li>
+              <li><span class="bullet"></span><span><strong>Trusted device</strong> (omite OTP si confiable)</span></li>
+              <li><span class="bullet"></span><span>Todo en un JAR en <code>providers/</code></span></li>
+            </ul>
+          </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span><strong>SPI</strong> = “enchufe” oficial: Keycloak valida contra b-sso; SUMA sigue siendo la fuente de usuarios, claves y roles.</span></div>
       </div>
     </section>
 
@@ -180,30 +196,34 @@
     <section class="slide" data-slide="6">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Segundo factor</p>
-          <h2 class="slide-title">OTP por correo (implementado)</h2>
-          <p class="slide-sub">“Algo que sabes” (contraseña) + “algo que recibes” (código). Reduce el impacto de una clave filtrada.</p>
+          <p class="slide-kicker">2. ¿Qué es OTP / segundo factor?</p>
+          <h2 class="slide-title">One-Time Password — código de un solo uso</h2>
+          <p class="slide-sub">Exige “algo que sabes” (contraseña) + “algo que recibes/tienes” (código). Reduce el impacto de una clave filtrada.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> OTP correo — adopción inmediata</div>
+            <div class="compare-head"><span class="ico">✓</span> OTP por correo (implementado)</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Código de 6 dígitos al email que entrega SUMA.</span></li>
-              <li><span class="bullet"></span><span>Vigencia corta; límite de intentos y reenvíos.</span></li>
-              <li><span class="bullet"></span><span>No requiere app en el teléfono para empezar.</span></li>
-              <li><span class="bullet"></span><span>Ideal para arranque institucional con SMTP propio.</span></li>
+              <li><span class="bullet"></span><span>Código de 6 dígitos al email de SUMA</span></li>
+              <li><span class="bullet"></span><span>Vigencia corta (p. ej. 5 minutos)</span></li>
+              <li><span class="bullet"></span><span>Hash en sesión KC (nunca en logs/BD)</span></li>
+              <li><span class="bullet"></span><span>Límite de intentos y reenvíos</span></li>
+              <li><span class="bullet"></span><span>No requiere app en el teléfono</span></li>
+              <li><span class="bullet"></span><span>Ideal para arranque institucional</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Condiciones que hay que cuidar</div>
+            <div class="compare-head"><span class="ico">→</span> TOTP con app (evolución opcional)</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Calidad del correo</strong> en SUMA: emails falsos rompen el OTP.</span></li>
-              <li><span class="bullet"></span><span><strong>SMTP institucional</strong> operativo (p. ej. ancorreo).</span></li>
-              <li><span class="bullet"></span><span>Quien no controle el buzón <strong>no completa</strong> el login.</span></li>
-              <li><span class="bullet"></span><span>Evolución opcional a <strong>TOTP</strong> con app (sin bloquear el día 1).</span></li>
+              <li><span class="bullet"></span><span>Google Authenticator / similares</span></li>
+              <li><span class="bullet"></span><span>Código rotativo cada ~30 segundos</span></li>
+              <li><span class="bullet"></span><span>No depende de SMTP en cada login</span></li>
+              <li><span class="bullet"></span><span>Requiere enrollment (QR) por usuario</span></li>
+              <li><span class="bullet"></span><span>Puede convivir con OTP correo</span></li>
+              <li><span class="bullet"></span><span>Keycloak ya lo trae de forma nativa</span></li>
             </ul>
           </div>
         </div>
@@ -214,33 +234,33 @@
     <section class="slide" data-slide="7">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Evolución</p>
-          <h2 class="slide-title">Antes vs después</h2>
+          <p class="slide-kicker">2. Rol del correo electrónico</p>
+          <h2 class="slide-title">Más que un dato de contacto</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Después — Keycloak + SSO</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span>Usuario + contraseña → Keycloak (SPI).</span></li>
-              <li><span class="bullet"></span><span>Segundo factor: OTP al correo.</span></li>
-              <li><span class="bullet"></span><span>Tokens OIDC + luego sesión SUMA.</span></li>
-              <li><span class="bullet"></span><span>Estándar para nuevas apps; MFA centralizado.</span></li>
-              <li><span class="bullet"></span><span>Correo = canal de verificación · opción TOTP.</span></li>
-            </ul>
-          </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Antes — Solo SSO SUMA</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span>Usuario + contraseña → b-sso.</span></li>
-              <li><span class="bullet"></span><span>Un solo factor de autenticación.</span></li>
-              <li><span class="bullet"></span><span>Sesión SUMA inmediata sin 2FA.</span></li>
-              <li><span class="bullet"></span><span>Integración ad-hoc por aplicación.</span></li>
-              <li><span class="bullet"></span><span>Correo = dato de perfil, no control.</span></li>
-            </ul>
-          </div>
+        <div class="cards">
+          <article class="card">
+            <span class="tag">Canal</span>
+            <h3>Segundo factor</h3>
+            <p>El OTP se envía al email que entrega SUMA (solo lectura en Keycloak). Quien no controle el buzón no completa el login.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Datos</span>
+            <h3>Calidad del dato</h3>
+            <p>Emails falsos (test@…) rompen el OTP. Corregir el correo en SUMA es parte del control de acceso.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Infra</span>
+            <h3>SMTP institucional</h3>
+            <p>Relay del ambiente (p. ej. ancorreo). Sin SMTP operativo no hay login formulario con 2FA correo.</p>
+          </article>
+          <article class="card">
+            <span class="tag">UX</span>
+            <h3>Theme / plantilla</h3>
+            <p>Plantilla propia del SPI (<strong>suma-otp-email</strong>), compatible con themes institucionales (p. ej. an).</p>
+          </article>
         </div>
       </div>
     </section>
@@ -249,35 +269,22 @@
     <section class="slide" data-slide="8">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Flujo nuevo</p>
-          <h2 class="slide-title">Portal: password + OTP + sesión SUMA</h2>
+          <p class="slide-kicker">3. ¿Qué se agregó al ecosistema?</p>
+          <h2 class="slide-title">Piezas nuevas sobre el SSO existente (sin reemplazarlo)</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="flow">
-          <div class="flow-step">
-            <div class="n">1</div>
-            <h3>Portal</h3>
-            <p>Usuario / clave (+ correo si aplica).</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">2</div>
-            <h3>Keycloak</h3>
-            <p>SPI valida la clave contra b-sso.</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">3</div>
-            <h3>OTP</h3>
-            <p>Código al email SUMA (SMTP institucional).</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">4</div>
-            <h3>Sesión SUMA</h3>
-            <p>Tras el código: menú y módulos operativos.</p>
-          </div>
+        <div class="cards">
+          <article class="card"><span class="tag">IdP</span><h3>Keycloak 21.1.2</h3><p>BD propia, distinta de SGA_AUTH</p></article>
+          <article class="card"><span class="tag">SPI</span><h3>keycloak-sso-suma-spi</h3><p>JAR: federación + OTP + trusted device + theme</p></article>
+          <article class="card"><span class="tag">Realm</span><h3>suma-auth</h3><p>OIDC, SMTP, fuerza bruta, flujos browser/direct-grant</p></article>
+          <article class="card"><span class="tag">Cliente</span><h3>suma-portal-ux</h3><p>Direct grant + mappers suma_* + CORS sin path</p></article>
+          <article class="card"><span class="tag">Portal</span><h3>Angular (formulario)</h3><p>Password → OTP correo → sesión b-sso</p></article>
+          <article class="card"><span class="tag">b-sso</span><h3>trusted-device</h3><p>verify / register / last-used + AuthFilter</p></article>
+          <article class="card"><span class="tag">OTP</span><h3>Email</h3><p>Authenticators browser + direct-grant</p></article>
+          <article class="card"><span class="tag">Docs</span><h3>Despliegue</h3><p>Contrato, seguridad, DESA y guía productiva</p></article>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>Si el dispositivo es de <strong>confianza</strong>, se puede omitir el OTP tras verificar el registro — sin apagar el 2FA.</span></div>
       </div>
     </section>
 
@@ -285,35 +292,37 @@
     <section class="slide" data-slide="9">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Justificación</p>
-          <h2 class="slide-title">¿Por qué conviene el cambio?</h2>
+          <p class="slide-kicker">4. Antes vs después</p>
+          <h2 class="slide-title">Evolución del método de autenticación</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="cards">
-          <article class="card">
-            <span class="tag">Seguridad</span>
-            <h3>Menos riesgo de cuenta comprometida</h3>
-            <p>Aunque filtren la contraseña, falta el código del buzón institucional.</p>
-          </article>
-          <article class="card">
-            <span class="tag">Datos</span>
-            <h3>Sin migrar usuarios</h3>
-            <p>El SPI mantiene a SUMA como fuente de verdad (usuarios, claves y roles).</p>
-          </article>
-          <article class="card">
-            <span class="tag">Ecosistema</span>
-            <h3>Estándar OIDC</h3>
-            <p>Otras apps pueden autenticar contra el mismo IdP sin copiar el login.</p>
-          </article>
-          <article class="card">
-            <span class="tag">Gobernanza</span>
-            <h3>Políticas centralizadas</h3>
-            <p>Fuerza bruta, SMTP, MFA y clientes se administran en Keycloak.</p>
-          </article>
+        <div class="compare">
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> ANTES — Solo SSO SUMA</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Usuario + contraseña → b-sso</span></li>
+              <li><span class="bullet"></span><span>Un factor de autenticación</span></li>
+              <li><span class="bullet"></span><span>Sesión SUMA inmediata</span></li>
+              <li><span class="bullet"></span><span>Integración ad-hoc por app</span></li>
+              <li><span class="bullet"></span><span>Políticas MFA inexistentes o dispersas</span></li>
+              <li><span class="bullet"></span><span>Correo = dato de perfil, no control</span></li>
+            </ul>
+          </div>
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> DESPUÉS — Keycloak + SSO</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Usuario + contraseña → Keycloak (SPI)</span></li>
+              <li><span class="bullet"></span><span>Segundo factor: OTP al correo</span></li>
+              <li><span class="bullet"></span><span>Tokens OIDC + luego sesión SUMA</span></li>
+              <li><span class="bullet"></span><span>Estándar para nuevas aplicaciones</span></li>
+              <li><span class="bullet"></span><span>Fuerza bruta + MFA centralizados</span></li>
+              <li><span class="bullet"></span><span>Correo = canal de verificación</span></li>
+              <li><span class="bullet"></span><span>Opción futura: TOTP con app</span></li>
+            </ul>
+          </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span><strong>Compatible:</strong> b-sso sigue; el portal abre sesión SUMA después del 2FA. Base lista para TOTP / WebAuthn.</span></div>
       </div>
     </section>
 
@@ -321,34 +330,40 @@
     <section class="slide" data-slide="10">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Seguridad</p>
-          <h2 class="slide-title">Controles incorporados</h2>
-          <p class="slide-sub">Diseño orientado a “fallo cerrado” y trazabilidad.</p>
+          <p class="slide-kicker">4. Flujo nuevo (portal modo formulario)</p>
+          <h2 class="slide-title">Password + OTP correo + sesión SUMA</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Controles que se ganan</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span>No se guardan contraseñas SUMA en Keycloak.</span></li>
-              <li><span class="bullet"></span><span>OTP solo como hash en la sesión de autenticación.</span></li>
-              <li><span class="bullet"></span><span>Email de federación de solo lectura (no se desvía desde KC).</span></li>
-              <li><span class="bullet"></span><span>Fuerza bruta del realm + límites de intentos OTP.</span></li>
-              <li><span class="bullet"></span><span>Logs sin secretos; comunicación segura hacia b-sso.</span></li>
-            </ul>
+        <div class="flow" style="grid-template-columns: repeat(5, 1fr);">
+          <div class="flow-step">
+            <div class="n">1</div>
+            <h3>Portal</h3>
+            <p>Usuario / clave (+ correo si aplica)</p>
           </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Dispositivos de confianza (equilibrio UX)</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span>Pedir OTP siempre cansa; el riesgo es que pidan “apagar” el 2FA.</span></li>
-              <li><span class="bullet"></span><span>Solución: “Confiar en este dispositivo” con registro en b-sso.</span></li>
-              <li><span class="bullet"></span><span>Tope (p. ej. 5), vigencia y verificación antes de omitir OTP.</span></li>
-              <li><span class="bullet"></span><span>Si la verificación falla → se exige el código.</span></li>
-            </ul>
+          <div class="flow-step">
+            <div class="n">2</div>
+            <h3>Keycloak</h3>
+            <p>Direct grant · SPI valida clave contra b-sso</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">3</div>
+            <h3>OTP</h3>
+            <p>Código al email SUMA (SMTP)</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">4</div>
+            <h3>Portal</h3>
+            <p>Usuario ingresa código de 6 dígitos</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">5</div>
+            <h3>SUMA</h3>
+            <p>autenticar-captcha abre sesión y menú</p>
           </div>
         </div>
+        <div class="tip"><span class="bulb">💡</span><span>Si el dispositivo es de confianza (<strong>trusted_device</strong>): se omiten los pasos 3–4 y se emiten tokens tras la contraseña.</span></div>
       </div>
     </section>
 
@@ -356,19 +371,44 @@
     <section class="slide" data-slide="11">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Coexistencia</p>
-          <h2 class="slide-title">Qué NO se rompe</h2>
+          <p class="slide-kicker">5. ¿Por qué conviene hacer el cambio?</p>
+          <h2 class="slide-title">Argumentos de negocio y técnicos</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="cards">
-          <article class="card"><span class="tag">Identidad</span><h3>SUMA sigue siendo la fuente</h3><p>Usuarios INTERNO/EXTERNO y credenciales no se migran a Keycloak.</p></article>
-          <article class="card"><span class="tag">Operación</span><h3>Menú y módulos legacy</h3><p>Siguen con sesión SUMA (híbrido tras el 2FA).</p></article>
-          <article class="card"><span class="tag">Ingresos</span><h3>Caminos públicos / no habituales</h3><p>Pueden continuar en b-sso según el caso.</p></article>
-          <article class="card"><span class="tag">Infra</span><h3>BD propia del IdP</h3><p>Keycloak no mezcla su base con SGA_AUTH.</p></article>
+          <article class="card">
+            <span class="tag">Riesgo</span>
+            <h3>Reduce cuenta comprometida</h3>
+            <p>Aunque filtren la contraseña, falta el código enviado al buzón institucional.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Datos</span>
+            <h3>Moderniza sin migrar usuarios</h3>
+            <p>El SPI mantiene a SUMA como fuente de verdad (usuarios, claves y roles).</p>
+          </article>
+          <article class="card">
+            <span class="tag">Estándar</span>
+            <h3>OIDC para el ecosistema</h3>
+            <p>Otras apps pueden autenticar contra el mismo realm sin copiar el login SUMA.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Gobernanza</span>
+            <h3>Políticas centralizadas</h3>
+            <p>Fuerza bruta, SMTP, MFA, CORS y clientes se administran en Keycloak.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Compatibilidad</span>
+            <h3>Compatible con lo existente</h3>
+            <p>b-sso sigue; el portal abre sesión SUMA después del 2FA.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Futuro</span>
+            <h3>Base para TOTP / WebAuthn</h3>
+            <p>Misma arquitectura permite sumar app authenticator sin rehacer el IdP.</p>
+          </article>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>Se puede activar por ambiente (DESA validado; QA/Prod con endurecimiento).</span></div>
       </div>
     </section>
 
@@ -376,32 +416,23 @@
     <section class="slide" data-slide="12">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Evolución</p>
-          <h2 class="slide-title">OTP correo + TOTP (pueden coexistir)</h2>
+          <p class="slide-kicker">6. Controles de seguridad incorporados</p>
+          <h2 class="slide-title">Diseño “fallo cerrado”</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Estrategia sugerida</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Fase 1:</strong> OTP correo obligatorio (adopción inmediata).</span></li>
-              <li><span class="bullet"></span><span><strong>Fase 2:</strong> enrollment TOTP opcional con app.</span></li>
-              <li><span class="bullet"></span><span>Si tiene TOTP → pedir app; si no → correo.</span></li>
-              <li><span class="bullet"></span><span>Trusted device aplica a ambos.</span></li>
-            </ul>
-          </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Beneficio de no forzar TOTP el día 1</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span>Nadie queda bloqueado al inicio.</span></li>
-              <li><span class="bullet"></span><span>Menos dependencia de SMTP a futuro.</span></li>
-              <li><span class="bullet"></span><span>Mejor higiene ante phishing de email.</span></li>
-              <li><span class="bullet"></span><span>Keycloak ya trae TOTP nativo; el portal adapta UI.</span></li>
-            </ul>
-          </div>
+        <div class="cards">
+          <article class="card"><h3>Solo REST HTTPS hacia b-sso</h3><p>Sin JDBC a SGA_AUTH</p></article>
+          <article class="card"><h3>Sin contraseñas SUMA en KC</h3><p>No se almacenan en Keycloak</p></article>
+          <article class="card"><h3>OTP como hash con sal</h3><p>Solo en la sesión de autenticación</p></article>
+          <article class="card"><h3>Email de solo lectura</h3><p>No se desvía el código desde KC</p></article>
+          <article class="card"><h3>Anti-enumeración</h3><p>Errores técnicos ≠ “contraseña incorrecta”</p></article>
+          <article class="card"><h3>mTLS o BASIC</h3><p>Servicio-a-servicio (NONE solo laboratorio)</p></article>
+          <article class="card"><h3>Fuerza bruta + límites OTP</h3><p>Intentos y reenvíos acotados</p></article>
+          <article class="card"><h3>Trusted device</h3><p>Tope 5, FIFO, vigencia; verify antes de omitir OTP</p></article>
         </div>
+        <div class="tip"><span class="bulb">💡</span><span>Logs sin secretos; login enmascarado.</span></div>
       </div>
     </section>
 
@@ -409,40 +440,33 @@
     <section class="slide" data-slide="13">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Requisitos</p>
-          <h2 class="slide-title">Qué hace falta para sostener el cambio</h2>
+          <p class="slide-kicker">6. Dispositivos de confianza</p>
+          <h2 class="slide-title">Usabilidad sin bajar el listón del 2FA</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="cards">
-          <article class="card">
-            <span class="tag">Infraestructura</span>
-            <h3>IdP + correo</h3>
-            <ul>
-              <li>Keycloak + BD propia</li>
-              <li>TLS, SMTP institucional</li>
-              <li>Red Keycloak ↔ b-sso</li>
+        <div class="compare">
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Problema de UX</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Pedir OTP en cada login cansa</span></li>
+              <li><span class="bullet"></span><span>Usuarios repetirían el mismo PC/oficina</span></li>
+              <li><span class="bullet"></span><span>Riesgo de que pidan “apagar” el 2FA</span></li>
+              <li><span class="bullet"></span><span>Hay que equilibrar seguridad y uso diario</span></li>
             </ul>
-          </article>
-          <article class="card">
-            <span class="tag">Datos</span>
-            <h3>Calidad en SUMA</h3>
-            <ul>
-              <li>Emails reales</li>
-              <li>Usuarios de prueba I/E</li>
-              <li>Política de trusted device</li>
+          </div>
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Solución implementada</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Checkbox “Confiar en este dispositivo”</span></li>
+              <li><span class="bullet"></span><span>UUID local + registro en b-sso</span></li>
+              <li><span class="bullet"></span><span>Máximo 5 dispositivos / 30 días / FIFO</span></li>
+              <li><span class="bullet"></span><span>verify → omitir OTP si es confiable</span></li>
+              <li><span class="bullet"></span><span>También en modo LEGACY (nombreUsuario)</span></li>
+              <li><span class="bullet"></span><span>Si verify falla → se exige OTP</span></li>
             </ul>
-          </article>
-          <article class="card">
-            <span class="tag">Entrega</span>
-            <h3>Piezas del stack</h3>
-            <ul>
-              <li>SPI en Keycloak</li>
-              <li>b-sso trusted-device</li>
-              <li>Portal con flujo OTP</li>
-            </ul>
-          </article>
+          </div>
         </div>
       </div>
     </section>
@@ -451,38 +475,167 @@
     <section class="slide" data-slide="14">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Conclusión</p>
-          <h2 class="slide-title">Keycloak + OTP fortalece el SSO SUMA</h2>
-          <p class="slide-sub">No lo reemplaza: introduce IdP estándar, segundo factor y base para TOTP, manteniendo la sesión que el portal y los módulos necesitan.</p>
+          <p class="slide-kicker">7. Qué NO se rompe</p>
+          <h2 class="slide-title">Coexistencia con el SSO actual</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="cards">
+          <article class="card"><h3>Fuente de identidad</h3><p>SGA_AUTH e INTERNO/EXTERNO siguen siendo la fuente de identidad y credenciales</p></article>
+          <article class="card"><h3>Ingresos públicos</h3><p>No habituales pueden seguir en b-sso</p></article>
+          <article class="card"><h3>Menú y módulos</h3><p>Legacy siguen usando sesión SUMA (híbrido formulario/canje)</p></article>
+          <article class="card"><h3>Esquema de negocio</h3><p>No se modifica el esquema SUMA para autenticar con Keycloak</p></article>
+          <article class="card"><h3>BD propia</h3><p>Keycloak no se mezcla con SGA_AUTH</p></article>
+          <article class="card"><h3>Por ambiente</h3><p>Se puede activar (DESA validado; QA/Prod con endurecimiento)</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16 -->
+    <section class="slide" data-slide="15">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">7. Requisitos para sostener el cambio</p>
+          <h2 class="slide-title">Infraestructura + datos + operación</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="cards">
+          <article class="card">
+            <span class="tag">Infraestructura</span>
+            <h3>Plataforma</h3>
+            <ul>
+              <li>Instancia Keycloak 21.1.2</li>
+              <li>PostgreSQL propia del IdP</li>
+              <li>DNS / TLS + proxy</li>
+              <li>SMTP institucional</li>
+              <li>Red Keycloak ↔ b-sso</li>
+              <li>Vault / secretos / respaldos</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag">Datos / negocio</span>
+            <h3>Calidad</h3>
+            <ul>
+              <li>Emails reales en SUMA</li>
+              <li>Endpoint validate (prod)</li>
+              <li>Reglas role-mappings</li>
+              <li>Usuarios de prueba I/E</li>
+              <li>Política de trusted device</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="tag">Desarrollo</span>
+            <h3>Entrega</h3>
+            <ul>
+              <li>JAR SPI en providers/</li>
+              <li>WAR b-sso trusted-device</li>
+              <li>Portal con flujo OTP</li>
+              <li>Realm + cliente + CORS</li>
+              <li>Pruebas de aceptación</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 17 -->
+    <section class="slide" data-slide="16">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">6. Evolución: OTP correo + TOTP</p>
+          <h2 class="slide-title">Ambas formas pueden coexistir</h2>
+          <p class="slide-sub">No es excluyente: el correo sirve para adopción inmediata; TOTP puede sumarse después.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Solicitud</div>
+            <div class="compare-head"><span class="ico">✓</span> Estrategia sugerida</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Aprobar la evolución hacia Keycloak + 2FA (OTP correo) en el portal.</span></li>
-              <li><span class="bullet"></span><span>Sostener infraestructura (Keycloak, BD propia, SMTP) y calidad de emails en SUMA.</span></li>
-              <li><span class="bullet"></span><span>Mantener b-sso / trusted-device / SPI como stack oficial del login unificado.</span></li>
+              <li><span class="bullet"></span><span><strong>Fase 1 (actual):</strong> OTP correo obligatorio</span></li>
+              <li><span class="bullet"></span><span><strong>Fase 2:</strong> enrollment TOTP opcional</span></li>
+              <li><span class="bullet"></span><span>Si el usuario tiene TOTP → pedir app</span></li>
+              <li><span class="bullet"></span><span>Si no → seguir con correo</span></li>
+              <li><span class="bullet"></span><span>Trusted device aplica a ambos</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Mensaje para auditoría</div>
+            <div class="compare-head"><span class="ico">→</span> Beneficio</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Más seguridad de la información con segundo factor.</span></li>
-              <li><span class="bullet"></span><span>Mejor trazabilidad del ingreso (identidad + operación).</span></li>
-              <li><span class="bullet"></span><span>Continuidad operativa: menú y módulos legacy no se cortan.</span></li>
+              <li><span class="bullet"></span><span>Nadie queda bloqueado al día 1</span></li>
+              <li><span class="bullet"></span><span>Menos dependencia de SMTP a futuro</span></li>
+              <li><span class="bullet"></span><span>Mejor higiene ante phishing de email</span></li>
+              <li><span class="bullet"></span><span>Keycloak ya trae TOTP nativo</span></li>
+              <li><span class="bullet"></span><span>Portal solo adapta parámetro / UI</span></li>
             </ul>
           </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>← → navegar · F pantalla completa · Esc al inicio.</span></div>
+      </div>
+    </section>
+
+    <!-- 18 -->
+    <section class="slide" data-slide="17">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">8. Conclusión</p>
+          <h2 class="slide-title">Por qué justificar el cambio</h2>
+          <p class="slide-sub">Agregar Keycloak + OTP por correo no reemplaza el SSO SUMA: lo fortalece.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="tip" style="margin-bottom: 0.9rem;">
+          <span class="bulb">💡</span>
+          <span>Se introduce un IdP estándar, un segundo factor con el correo institucional, federación sin migrar usuarios, y una base lista para TOTP y más apps OIDC — manteniendo la sesión SUMA que el portal y los módulos legacy necesitan.</span>
+        </div>
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Solicitud</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Aprobar la evolución hacia Keycloak + 2FA (OTP correo) en el portal</span></li>
+              <li><span class="bullet"></span><span>Sostener infraestructura (Keycloak, BD propia, SMTP) y calidad de emails en SUMA</span></li>
+              <li><span class="bullet"></span><span>Mantener b-sso / trusted-device / SPI como stack oficial del login unificado</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">→</span> Resultado</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>IdP estándar OIDC</span></li>
+              <li><span class="bullet"></span><span>Segundo factor institucional</span></li>
+              <li><span class="bullet"></span><span>Federación sin migrar usuarios</span></li>
+              <li><span class="bullet"></span><span>Base para TOTP y más apps</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 19 -->
+    <section class="slide" data-slide="18">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <img src="assets/logo-an-brand.png" alt="Aduana Nacional" />
+          <div class="org">Aduana Nacional<small>Keycloak SSO SUMA</small></div>
+        </div>
+      </div>
+      <div class="hero">
+        <h1>Gracias</h1>
+        <p>Keycloak SSO SUMA · Segundo factor OTP · Federación SPI</p>
+        <div class="meta">
+          <span class="chip">keycloak-sso-suma-spi/docs</span>
+          <span class="chip">documentacion-despliegue</span>
+          <span class="chip">flujos_sso.md</span>
+        </div>
       </div>
     </section>
 
     <p class="help">← → navegar · F pantalla completa</p>
     <div class="nav">
-      <span class="counter" id="counter">1 / 15</span>
+      <span class="counter" id="counter">1 / 19</span>
       <button type="button" id="prev" aria-label="Anterior">‹</button>
       <button type="button" id="next" aria-label="Siguiente">›</button>
     </div>
