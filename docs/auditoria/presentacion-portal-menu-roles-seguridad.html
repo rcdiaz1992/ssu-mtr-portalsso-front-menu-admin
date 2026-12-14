@@ -19,19 +19,51 @@
         </div>
       </div>
       <div class="hero">
-        <p class="slide-kicker">Capacitación / revisión técnica</p>
-        <h1>Portal, menú y roles:<br />seguridad operativa</h1>
-        <p>Cómo el shell Angular, el menú V1/V2 y los roles SSO definen qué ve cada operador — y dónde están los riesgos.</p>
+        <p class="slide-kicker">Auditoría · seguridad de la información</p>
+        <h1>Portal, menú y roles:<br />mejor control de acceso</h1>
+        <p>Qué se gana al administrar el menú por pantalla, con roles claros y sin depender de cambios SQL directos.</p>
         <div class="meta">
-          <span class="chip">Portal Angular · /portal</span>
-          <span class="chip">Menú V2 + dual-write V1</span>
+          <span class="chip">Menú administrable</span>
           <span class="chip">Roles por opción</span>
+          <span class="chip">Trazabilidad</span>
         </div>
       </div>
     </section>
 
     <!-- 2 -->
     <section class="slide" data-slide="1">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Vocabulario</p>
+          <h2 class="slide-title">Abreviaturas en breve</h2>
+          <p class="slide-sub">Para seguir la presentación sin jerga.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <table class="data glossary-table">
+          <thead>
+            <tr><th>Abreviatura</th><th>Explicación breve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>UX</strong></td><td>Experiencia de usuario: pantallas e interacción del portal</td></tr>
+            <tr><td><strong>SSO</strong></td><td>Inicio de sesión único para varios sistemas</td></tr>
+            <tr><td><strong>b-sso</strong></td><td>Backend SSO de SUMA: sesión operativa y menú por roles</td></tr>
+            <tr><td><strong>OCE</strong></td><td>Operador de Comercio Exterior (no administra el menú global)</td></tr>
+            <tr><td><strong>Módulos</strong></td><td>Apps de negocio (ingreso, salida, aforo…) abiertas desde el portal</td></tr>
+            <tr><td><strong>Legacy</strong></td><td>Sistemas ya existentes que siguen en uso</td></tr>
+            <tr><td><strong>Menú V1 / V2</strong></td><td>Histórico vs menú nuevo administrable por pantalla</td></tr>
+            <tr><td><strong>MFA</strong></td><td>Segundo factor (p. ej. código al correo)</td></tr>
+            <tr><td><strong>IdP</strong></td><td>Proveedor de identidad (Keycloak)</td></tr>
+            <tr><td><strong>JWT</strong></td><td>Credencial digital de sesión</td></tr>
+            <tr><td><strong>SQL</strong></td><td>Consultas directas a BD (se busca evitarlas para el menú)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-slide="2">
       <div class="slide-top">
         <div>
           <p class="slide-kicker">Arquitectura</p>
@@ -43,61 +75,27 @@
       <div class="slide-body">
         <div class="cards">
           <article class="card">
-            <span class="tag">Portal UX</span>
-            <h3>Shell Angular</h3>
-            <p>Login, registro, hub y barra/árbol de menú post-login. No es el dueño de la matriz de roles.</p>
+            <span class="tag">Portal · UX</span>
+            <h3>Pantalla del usuario</h3>
+            <p>Login, hub y menú visible. Presenta opciones; no es el dueño único de los permisos.</p>
           </article>
           <article class="card">
             <span class="tag">SSO · b-sso</span>
-            <h3>Puerta + menú</h3>
-            <p>Token SUMA, API de menú por rol, dual-write V1/V2. Fuente de verdad de visibilidad.</p>
+            <h3>Puerta de acceso</h3>
+            <p>Sesión operativa y menú según roles. Fuente de verdad de qué puede ver cada perfil.</p>
           </article>
           <article class="card">
             <span class="tag">OCE</span>
             <h3>Operadores</h3>
-            <p>Registro / gestión OCE. No concentra el menú global del portal.</p>
+            <p>Registro y gestión de operadores. No administra el menú global del portal.</p>
           </article>
           <article class="card">
             <span class="tag">Módulos</span>
-            <h3>Legacy</h3>
-            <p>Ingreso, salida, aforo… se abren vía menú/listener con token; no reescritos en el shell.</p>
+            <h3>Apps de negocio</h3>
+            <p>Ingreso, salida, aforo… Se abren desde el menú con sesión válida (sistemas legacy).</p>
           </article>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span><strong>Implicación:</strong> auditar seguridad de menú = auditar <strong>SSO + BD de menú/roles</strong>, no solo el front.</span></div>
-      </div>
-    </section>
-
-    <!-- 3 -->
-    <section class="slide" data-slide="2">
-      <div class="slide-top">
-        <div>
-          <p class="slide-kicker">Menú V1 vs V2</p>
-          <h2 class="slide-title">Dual-write: ventajas y costos</h2>
-        </div>
-        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
-      </div>
-      <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Ventajas</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Un solo admin</strong> (menu-admin) alimenta portal nuevo y clientes V1.</span></li>
-              <li><span class="bullet"></span><span><strong>Continuidad</strong>: opciones con roles aparecen en findMenuByRoleId / opciones.</span></li>
-              <li><span class="bullet"></span><span><strong>Migración controlada</strong>: se puede colgar V1 bajo carpetas (p. ej. Gestión de Usuarios).</span></li>
-              <li><span class="bullet"></span><span><strong>Trazabilidad</strong>: path, módulo e icono viven en V2 y se alinean a legacy.</span></li>
-            </ul>
-          </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Desventajas</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Dos árboles</strong>: un error de parent V1 deja la opción “invisible” aunque V2 esté bien.</span></li>
-              <li><span class="bullet"></span><span><strong>Reuso peligroso</strong> de nodos legacy (p. ej. #132) rompe rutas ajenas.</span></li>
-              <li><span class="bullet"></span><span><strong>Visibilidad</strong> depende de parents con <code>modulo_id NULL</code> + flags visibles.</span></li>
-              <li><span class="bullet"></span><span><strong>Roles de opción ≠ roles de sesión</strong>: confusión en soporte y auditoría.</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="tip"><span class="bulb">💡</span><span>V2 define la UX del portal; V1 debe tener <strong>hoja dedicada</strong> y roles en <code>modulo_role_menu</code> / <code>menu_opciones</code>.</span></div>
+        <div class="tip"><span class="bulb">💡</span><span><strong>Implicación:</strong> auditar el menú es auditar <strong>acceso + roles</strong>, no solo la pantalla.</span></div>
       </div>
     </section>
 
@@ -105,33 +103,34 @@
     <section class="slide" data-slide="3">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Autorización</p>
-          <h2 class="slide-title">Roles de sesión vs roles de opción</h2>
-          <p class="slide-sub">El usuario puede tener 7 roles en sesión; la opción solo se muestra si intersecta con los roles asignados al ítem.</p>
+          <p class="slide-kicker">Gestión del menú</p>
+          <h2 class="slide-title">Mejora frente a la operación actual</h2>
+          <p class="slide-sub">De cambios manuales en base de datos a administración controlada por pantalla.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Buenas prácticas</div>
+            <div class="compare-head"><span class="ico">✓</span> Ventajas de la mejora</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Listar <strong>todos</strong> los roles de sesión en el portal (no solo el primero).</span></li>
-              <li><span class="bullet"></span><span>En menu-admin, mostrar roles de la <strong>opción</strong> aparte de los del usuario editor.</span></li>
-              <li><span class="bullet"></span><span>Asignar el mínimo de roles necesarios por opción (least privilege).</span></li>
-              <li><span class="bullet"></span><span>Proteger nodos críticos de menú (IDs legacy sensibles).</span></li>
+              <li><span class="bullet"></span><span><strong>Menú por pantalla</strong>: se publica y ordena sin consultas SQL directas a la base.</span></li>
+              <li><span class="bullet"></span><span><strong>Mejor manejo de roles</strong>: cada opción se asocia a perfiles de forma guiada.</span></li>
+              <li><span class="bullet"></span><span><strong>Más seguridad</strong>: menos intervención manual en tablas críticas.</span></li>
+              <li><span class="bullet"></span><span><strong>Trazabilidad</strong>: se puede revisar qué cambió, quién habilitó y a quién afecta.</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Errores frecuentes</div>
+            <div class="compare-head"><span class="ico">!</span> Limitaciones de lo actual (que se mejoran)</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Creer que “tengo el rol X en sesión” ⇒ veo toda la rama.</span></li>
-              <li><span class="bullet"></span><span>Editar roles de opción pensando que son los del usuario logueado.</span></li>
-              <li><span class="bullet"></span><span>Opción con roles OK en V2 pero sin vínculo / visible en V1.</span></li>
-              <li><span class="bullet"></span><span>Colgar hoja bajo un parent no raíz → menú vacío en cliente viejo.</span></li>
+              <li><span class="bullet"></span><span><strong>Dependencia de SQL</strong>: cambios de menú hechos a mano en base de datos.</span></li>
+              <li><span class="bullet"></span><span><strong>Mayor riesgo operativo</strong>: un ajuste mal hecho podía afectar otras opciones.</span></li>
+              <li><span class="bullet"></span><span><strong>Poca trazabilidad</strong>: difícil demostrar quién habilitó qué y cuándo.</span></li>
+              <li><span class="bullet"></span><span><strong>Control disperso</strong>: permisos menos visibles para auditoría y soporte.</span></li>
             </ul>
           </div>
         </div>
+        <div class="tip"><span class="bulb">💡</span><span>Se cierra un vacío del modelo anterior: administrar menú y roles desde un lugar controlado, con foco en seguridad.</span></div>
       </div>
     </section>
 
@@ -139,33 +138,33 @@
     <section class="slide" data-slide="4">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Superficie de ataque</p>
-          <h2 class="slide-title">Riesgos de seguridad en menú/roles</h2>
+          <p class="slide-kicker">Autorización</p>
+          <h2 class="slide-title">Quién es vs qué puede ver</h2>
+          <p class="slide-sub">Los roles de la persona y los permisos de cada opción del menú son cosas distintas.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Controles a fortalecer</div>
+            <div class="compare-head"><span class="ico">✓</span> Ventajas del control nuevo</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>API menu-admin solo para perfiles de administración.</span></li>
-              <li><span class="bullet"></span><span>Validar en <strong>backend</strong> el rol al resolver menú (nunca solo ocultar en UI).</span></li>
-              <li><span class="bullet"></span><span>Auditoría de cambios: alta opción, roles, path, parent V1.</span></li>
-              <li><span class="bullet"></span><span>URLs de módulos con token; no confiar en “oculto = inaccesible”.</span></li>
+              <li><span class="bullet"></span><span>Se ve con claridad qué roles tiene la persona en sesión.</span></li>
+              <li><span class="bullet"></span><span>Cada opción del menú declara quién puede verla.</span></li>
+              <li><span class="bullet"></span><span>Se aplica mínimo privilegio: solo lo necesario.</span></li>
+              <li><span class="bullet"></span><span>Opciones sensibles quedan mejor resguardadas.</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Vectores / debilidades</div>
+            <div class="compare-head"><span class="ico">!</span> Práctica anterior / malentendidos</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>IDOR si se adivina path de módulo sin chequear rol en el WAR.</span></li>
-              <li><span class="bullet"></span><span>Dual-write incompleto: opción visible en un cliente y no en otro.</span></li>
-              <li><span class="bullet"></span><span>Escalada si un rol amplio se asigna por error a una opción sensible.</span></li>
-              <li><span class="bullet"></span><span>Mock de menú en front usado en prod por error de configuración.</span></li>
+              <li><span class="bullet"></span><span>Creer que “tener un rol” ya abre todo el menú.</span></li>
+              <li><span class="bullet"></span><span>Cambios de permisos poco visibles para quien audita.</span></li>
+              <li><span class="bullet"></span><span>Publicar accesos sin revisión formal de perfiles.</span></li>
+              <li><span class="bullet"></span><span>Confundir soporte de usuario con administración de menú.</span></li>
             </ul>
           </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>El menú filtra descubrimiento; la <strong>autorización real</strong> debe vivir en cada API/módulo.</span></div>
       </div>
     </section>
 
@@ -173,37 +172,33 @@
     <section class="slide" data-slide="5">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Operación</p>
-          <h2 class="slide-title">Flujo seguro al publicar una opción</h2>
+          <p class="slide-kicker">Seguridad de la información</p>
+          <h2 class="slide-title">Qué se fortalece</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="flow">
-          <div class="flow-step">
-            <div class="n">1</div>
-            <h3>Alta V2</h3>
-            <p>Grupo/opción, módulo, path, título, icono.</p>
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Controles que mejoran</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Solo perfiles autorizados administran el menú.</span></li>
+              <li><span class="bullet"></span><span>La visibilidad se decide en servidor, no solo “ocultando” en pantalla.</span></li>
+              <li><span class="bullet"></span><span>Queda rastro de altas y cambios de roles.</span></li>
+              <li><span class="bullet"></span><span>Se refuerza: sin permiso no hay acceso, aunque se conozca la ruta.</span></li>
+            </ul>
           </div>
-          <div class="flow-step">
-            <div class="n">2</div>
-            <h3>Roles opción</h3>
-            <p>Asignar roles mínimos; no copiar ciegos de sesión.</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">3</div>
-            <h3>Dual-write V1</h3>
-            <p>Hoja dedicada + parent correcto + visible.</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">4</div>
-            <h3>Verificar</h3>
-            <p>Usuario de prueba con intersección de roles.</p>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Debilidades del esquema anterior</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Cambios poco auditables hechos directo en base de datos.</span></li>
+              <li><span class="bullet"></span><span>Difícil demostrar quién tenía acceso a qué opción.</span></li>
+              <li><span class="bullet"></span><span>Mayor chance de error humano en ajustes manuales.</span></li>
+              <li><span class="bullet"></span><span>Gobernanza débil sobre opciones sensibles.</span></li>
+            </ul>
           </div>
         </div>
-        <div class="mono">V2 (portal) → sync → menus / menu_opciones / modulo_role_menu (V1)
-Parent V1: carpeta con modulo_id NULL · hoja con módulo + roles
-Proteger IDs legacy sensibles · no reutilizar nodos ajenos</div>
+        <div class="tip"><span class="bulb">💡</span><span>El menú organiza el acceso; la seguridad se completa con roles claros y revisión periódica.</span></div>
       </div>
     </section>
 
@@ -211,30 +206,66 @@ Proteger IDs legacy sensibles · no reutilizar nodos ajenos</div>
     <section class="slide" data-slide="6">
       <div class="slide-top">
         <div>
+          <p class="slide-kicker">Operación</p>
+          <h2 class="slide-title">Publicar una opción con control</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="flow">
+          <div class="flow-step">
+            <div class="n">1</div>
+            <h3>Definir</h3>
+            <p>Nombre, ubicación y módulo de negocio.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">2</div>
+            <h3>Asignar roles</h3>
+            <p>Solo los perfiles que deben verla.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">3</div>
+            <h3>Publicar</h3>
+            <p>Desde el administrador de menú (sin SQL).</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">4</div>
+            <h3>Verificar</h3>
+            <p>Probar con un usuario del perfil correcto.</p>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>Mismo flujo sirve para portal nuevo y para mantener alineado el menú histórico durante la transición.</span></div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" data-slide="7">
+      <div class="slide-top">
+        <div>
           <p class="slide-kicker">Checklist</p>
-          <h2 class="slide-title">Preguntas que debe hacer auditoría</h2>
+          <h2 class="slide-title">Preguntas para auditoría</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <table class="data">
           <thead>
-            <tr><th>#</th><th>Pregunta</th><th>Evidencia esperada</th></tr>
+            <tr><th>#</th><th>Pregunta</th><th>Qué se espera ver</th></tr>
           </thead>
           <tbody>
-            <tr><td>1</td><td>¿Quién puede administrar menú?</td><td>Roles admin + endpoints protegidos</td></tr>
-            <tr><td>2</td><td>¿El menú se filtra en servidor?</td><td>API SSO por roleId, no solo CSS/hide</td></tr>
-            <tr><td>3</td><td>¿V1 y V2 quedan alineados?</td><td>Dual-write + SQL de verificación</td></tr>
-            <tr><td>4</td><td>¿Módulos revalidan rol/token?</td><td>Controles en WAR / API, no solo menú</td></tr>
-            <tr><td>5</td><td>¿Hay rastro de cambios?</td><td>Logs / historial de altas y roles</td></tr>
+            <tr><td>1</td><td>¿Quién puede administrar el menú?</td><td>Perfiles autorizados y controlados</td></tr>
+            <tr><td>2</td><td>¿Se evita el SQL directo para cambios?</td><td>Administración por pantalla</td></tr>
+            <tr><td>3</td><td>¿Cada opción tiene roles claros?</td><td>Permisos revisables por ítem</td></tr>
+            <tr><td>4</td><td>¿Hay rastro de cambios?</td><td>Evidencia de altas y modificaciones</td></tr>
+            <tr><td>5</td><td>¿El acceso se valida de verdad?</td><td>Control en servidor / módulos, no solo UI</td></tr>
           </tbody>
         </table>
-        <div class="tip"><span class="bulb">💡</span><span>Scripts de apoyo en <code>docs/menu-v2/</code> (alta roles, dual-write, visible V1).</span></div>
+        <div class="tip"><span class="bulb">💡</span><span>Foco de auditoría: seguridad de la información y trazabilidad del acceso.</span></div>
       </div>
     </section>
 
-    <!-- 8 -->
-    <section class="slide" data-slide="7">
+    <!-- 9 -->
+    <section class="slide" data-slide="8">
       <div class="slide-top">
         <div>
           <p class="slide-kicker">Cierre</p>
@@ -245,31 +276,31 @@ Proteger IDs legacy sensibles · no reutilizar nodos ajenos</div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Fortalezas del modelo</div>
+            <div class="compare-head"><span class="ico">✓</span> Se está mejorando</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Portal unificado con menú por perfil SSO.</span></li>
-              <li><span class="bullet"></span><span>Admin único con dual-write hacia legacy.</span></li>
-              <li><span class="bullet"></span><span>Separación clara portal / SSO / módulos.</span></li>
-              <li><span class="bullet"></span><span>Camino de verificación SQL + UI de roles.</span></li>
+              <li><span class="bullet"></span><span>Menú administrable por pantalla, con mejor control de roles.</span></li>
+              <li><span class="bullet"></span><span>Menos dependencia de consultas SQL directas.</span></li>
+              <li><span class="bullet"></span><span>Más trazabilidad para seguridad y auditoría.</span></li>
+              <li><span class="bullet"></span><span>Portal unificado con acceso según perfil.</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Deuda / atención</div>
+            <div class="compare-head"><span class="ico">!</span> Lo que se deja atrás</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Complejidad V1+V2 y parents visibles.</span></li>
-              <li><span class="bullet"></span><span>Riesgo de confusión roles sesión vs opción.</span></li>
-              <li><span class="bullet"></span><span>Autorización profunda aún en cada módulo.</span></li>
-              <li><span class="bullet"></span><span>Gobernanza de IDs legacy y cambios en prod.</span></li>
+              <li><span class="bullet"></span><span>Cambios manuales en base de datos para el menú.</span></li>
+              <li><span class="bullet"></span><span>Poca visibilidad de quién habilitó qué.</span></li>
+              <li><span class="bullet"></span><span>Mayor riesgo de error humano en ajustes ad hoc.</span></li>
+              <li><span class="bullet"></span><span>Gobernanza débil sobre opciones sensibles.</span></li>
             </ul>
           </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>Navegación: ← → · F pantalla completa · Esc al inicio.</span></div>
+        <div class="tip"><span class="bulb">💡</span><span>← → navegar · F pantalla completa · Esc al inicio.</span></div>
       </div>
     </section>
 
     <p class="help">← → navegar · F pantalla completa</p>
     <div class="nav">
-      <span class="counter" id="counter">1 / 8</span>
+      <span class="counter" id="counter">1 / 9</span>
       <button type="button" id="prev" aria-label="Anterior">‹</button>
       <button type="button" id="next" aria-label="Siguiente">›</button>
     </div>

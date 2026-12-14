@@ -19,13 +19,13 @@
         </div>
       </div>
       <div class="hero">
-        <p class="slide-kicker">Capacitación / revisión técnica</p>
-        <h1>Autenticación híbrida:<br />Keycloak + token SUMA</h1>
-        <p>Dónde se emite el token post-login, de qué tipo es, cuánto dura y cómo se extiende — frente al modelo híbrido con Keycloak.</p>
+        <p class="slide-kicker">Auditoría · seguridad de la información</p>
+        <h1>Autenticación mejorada:<br />Keycloak + sesión SUMA</h1>
+        <p>Qué se gana en seguridad y trazabilidad al incorporar identidad institucional, sin detener la operación actual.</p>
         <div class="meta">
-          <span class="chip">b-sso · TokenUtil / JwtUtils</span>
-          <span class="chip">Redis sessiones · 2 h</span>
-          <span class="chip">JWT HS512 · 120 min</span>
+          <span class="chip">Keycloak · identidad</span>
+          <span class="chip">Sesión operativa SUMA</span>
+          <span class="chip">Trazabilidad</span>
         </div>
       </div>
     </section>
@@ -34,34 +34,31 @@
     <section class="slide" data-slide="1">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Contexto</p>
-          <h2 class="slide-title">Dos mundos, una sesión de portal</h2>
-          <p class="slide-sub">El shell Angular autentica identidad moderna; los módulos legacy siguen exigiendo el token SUMA histórico.</p>
+          <p class="slide-kicker">Vocabulario</p>
+          <h2 class="slide-title">Abreviaturas en breve</h2>
+          <p class="slide-sub">Para seguir la presentación sin jerga.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="compare">
-          <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Ventajas del híbrido</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Identidad centralizada</strong> con Keycloak (SSO institucional, MFA, políticas).</span></li>
-              <li><span class="bullet"></span><span><strong>Compatibilidad</strong> con menú / listener / módulos que ya validan token SUMA.</span></li>
-              <li><span class="bullet"></span><span><strong>Migración gradual</strong>: no hay que reescribir ingreso, salida, aforo, etc.</span></li>
-              <li><span class="bullet"></span><span><strong>Auditoría clara</strong>: se separa “quién es” (KC) de “qué puede abrir en SUMA” (b-sso).</span></li>
-            </ul>
-          </div>
-          <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Desventajas / riesgos</div>
-            <ul class="compare-list">
-              <li><span class="bullet"></span><span><strong>Dos ciclos de vida</strong>: JWT KC y token SUMA pueden desalinearse si no se sincroniza logout.</span></li>
-              <li><span class="bullet"></span><span><strong>Superficie doble</strong>: hay que proteger emisión SUMA y validación en cada backend legacy.</span></li>
-              <li><span class="bullet"></span><span><strong>Confusión operativa</strong>: “estoy logueado en KC” ≠ “tengo menú/token SUMA válido”.</span></li>
-              <li><span class="bullet"></span><span><strong>Dependencia Redis</strong> para sliding de sesión SUMA si el JWT ya expiró en cliente.</span></li>
-            </ul>
-          </div>
-        </div>
-        <div class="tip"><span class="bulb">💡</span><span><strong>Regla de oro:</strong> Keycloak prueba identidad; <strong>b-sso</strong> emite y renueva el token que abre el portal operativo SUMA.</span></div>
+        <table class="data glossary-table">
+          <thead>
+            <tr><th>Abreviatura</th><th>Explicación breve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>UX</strong></td><td>Experiencia de usuario: pantallas e interacción del portal</td></tr>
+            <tr><td><strong>SSO</strong></td><td>Inicio de sesión único para varios sistemas</td></tr>
+            <tr><td><strong>b-sso</strong></td><td>Backend SSO de SUMA: sesión operativa y menú por roles</td></tr>
+            <tr><td><strong>OCE</strong></td><td>Operador de Comercio Exterior (no administra el menú global)</td></tr>
+            <tr><td><strong>Módulos</strong></td><td>Apps de negocio (ingreso, salida, aforo…) abiertas desde el portal</td></tr>
+            <tr><td><strong>Legacy</strong></td><td>Sistemas ya existentes que siguen en uso</td></tr>
+            <tr><td><strong>Menú V1 / V2</strong></td><td>Histórico vs menú nuevo administrable por pantalla</td></tr>
+            <tr><td><strong>MFA</strong></td><td>Segundo factor (p. ej. código al correo)</td></tr>
+            <tr><td><strong>IdP</strong></td><td>Proveedor de identidad (Keycloak)</td></tr>
+            <tr><td><strong>JWT</strong></td><td>Credencial digital de sesión</td></tr>
+            <tr><td><strong>SQL</strong></td><td>Consultas directas a BD (se busca evitarlas para el menú)</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -69,36 +66,34 @@
     <section class="slide" data-slide="2">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Flujo post-login</p>
-          <h2 class="slide-title">¿Dónde se genera el token SUMA?</h2>
-          <p class="slide-sub">Tras credenciales válidas (o bridge desde Keycloak), el backend SSO construye el token de aplicación.</p>
+          <p class="slide-kicker">Mejora del acceso</p>
+          <h2 class="slide-title">Incorporar Keycloak frente a lo actual</h2>
+          <p class="slide-sub">Se refuerza la identidad institucional y se mantiene la operación SUMA.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <div class="flow">
-          <div class="flow-step">
-            <div class="n">1</div>
-            <h3>Login / bridge</h3>
-            <p>Usuario + clave o sesión Keycloak llega a <strong>b-sso</strong>.</p>
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Ventajas de la mejora</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span><strong>Identidad centralizada</strong> con Keycloak: un solo lugar para políticas de acceso y MFA.</span></li>
+              <li><span class="bullet"></span><span><strong>Mayor seguridad de la información</strong>: menos dependencia de usuario/clave solo por aplicación.</span></li>
+              <li><span class="bullet"></span><span><strong>Mejor trazabilidad</strong>: queda claro quién ingresó y bajo qué reglas de identidad.</span></li>
+              <li><span class="bullet"></span><span><strong>Continuidad</strong>: los módulos actuales siguen funcionando mientras se moderniza el acceso.</span></li>
+            </ul>
           </div>
-          <div class="flow-step">
-            <div class="n">2</div>
-            <h3>TokenUtil</h3>
-            <p>Arma payload (usuario, roles, uuid de sesión).</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">3</div>
-            <h3>JwtUtils</h3>
-            <p>Firma <strong>HS512</strong>, vigencia típica <strong>120 min</strong>.</p>
-          </div>
-          <div class="flow-step">
-            <div class="n">4</div>
-            <h3>Redis</h3>
-            <p>Clave en <code>sessiones</code>; TTL sliding ~<strong>2 h</strong>.</p>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Limitaciones de lo actual (que se mejoran)</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span><strong>Acceso fragmentado</strong>: cada sistema podía gestionar identidad por su cuenta.</span></li>
+              <li><span class="bullet"></span><span><strong>Menos control institucional</strong>: políticas de contraseña/MFA difíciles de unificar.</span></li>
+              <li><span class="bullet"></span><span><strong>Trazabilidad incompleta</strong>: más difícil auditar un ingreso de punta a punta.</span></li>
+              <li><span class="bullet"></span><span><strong>Bajas de personal</strong>: revocar acceso en varios sistemas era más lento y manual.</span></li>
+            </ul>
           </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>El front guarda el JWT SUMA y lo manda a APIs / listeners; Redis permite <strong>extender</strong> la sesión mientras haya actividad.</span></div>
+        <div class="tip"><span class="bulb">💡</span><span><strong>Enfoque:</strong> Keycloak refuerza <em>quién es</em> la persona; SUMA sigue controlando <em>qué puede hacer</em> en el portal.</span></div>
       </div>
     </section>
 
@@ -106,40 +101,36 @@
     <section class="slide" data-slide="3">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Características</p>
-          <h2 class="slide-title">Tipo, duración y extensión</h2>
+          <p class="slide-kicker">Flujo simplificado</p>
+          <h2 class="slide-title">Cómo queda el ingreso</h2>
+          <p class="slide-sub">Identidad institucional primero; luego sesión operativa del portal.</p>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
-        <table class="data">
-          <thead>
-            <tr><th>Aspecto</th><th>Token SUMA (b-sso)</th><th>Keycloak (híbrido)</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Tipo</strong></td>
-              <td>JWT firmado HS512 (+ uuid de sesión en Redis)</td>
-              <td>OIDC (access / refresh / id token)</td>
-            </tr>
-            <tr>
-              <td><strong>Duración</strong></td>
-              <td>~120 minutos en claims JWT</td>
-              <td>Según realm (access corto; refresh más largo)</td>
-            </tr>
-            <tr>
-              <td><strong>Extensión</strong></td>
-              <td>Sliding en Redis <code>sessiones</code> (~2 h de inactividad)</td>
-              <td>Refresh token / silent renew del adaptador</td>
-            </tr>
-            <tr>
-              <td><strong>Uso</strong></td>
-              <td>Menú, proxy, módulos legacy SUMA</td>
-              <td>Identidad institucional, políticas MFA</td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="tip"><span class="bulb">💡</span><span>Si el JWT SUMA vence pero Redis aún tiene la sesión, el backend puede <strong>reemitir</strong>; si Redis cayó, hay que volver a autenticar.</span></div>
+        <div class="flow">
+          <div class="flow-step">
+            <div class="n">1</div>
+            <h3>Identidad</h3>
+            <p>La persona se autentica con Keycloak (IdP institucional).</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">2</div>
+            <h3>Validación</h3>
+            <p>Se aplican políticas de acceso y, si corresponde, MFA.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">3</div>
+            <h3>Sesión SUMA</h3>
+            <p>b-sso entrega la sesión operativa del portal y módulos.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">4</div>
+            <h3>Uso seguro</h3>
+            <p>Menú y aplicaciones según roles; la sesión puede cerrarse o renovarse.</p>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>Para auditoría: hay rastro de identidad (Keycloak) y de uso operativo (sesión SUMA).</span></div>
       </div>
     </section>
 
@@ -147,29 +138,29 @@
     <section class="slide" data-slide="4">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Comparativa de seguridad</p>
-          <h2 class="slide-title">Token SUMA solo vs modelo híbrido</h2>
+          <p class="slide-kicker">Seguridad y control</p>
+          <h2 class="slide-title">Qué gana la institución</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Ventajas (híbrido bien cableado)</div>
+            <div class="compare-head"><span class="ico">✓</span> Ventajas para seguridad y trazabilidad</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Políticas de contraseña / MFA en un solo IdP.</span></li>
-              <li><span class="bullet"></span><span>Revocación de identidad sin tocar cada WAR legacy.</span></li>
-              <li><span class="bullet"></span><span>Token SUMA sigue siendo el “pase” a operaciones aduaneras.</span></li>
-              <li><span class="bullet"></span><span>Auditoría: logs KC + trazas b-sso / Redis.</span></li>
+              <li><span class="bullet"></span><span>Políticas de acceso y segundo factor administradas de forma central.</span></li>
+              <li><span class="bullet"></span><span>Dar de baja a una persona desde el IdP, sin recorrer sistema por sistema.</span></li>
+              <li><span class="bullet"></span><span>El portal mantiene el control de qué módulos y menús puede usar cada perfil.</span></li>
+              <li><span class="bullet"></span><span>Mejor evidencia para auditoría: identidad + actividad operativa.</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Desventajas si se descuida</div>
+            <div class="compare-head"><span class="ico">!</span> Situación previa / deuda que se cierra</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Emisión SUMA sin validar sesión KC = bypass de identidad.</span></li>
-              <li><span class="bullet"></span><span>Logout solo en un lado deja token vivo en el otro.</span></li>
-              <li><span class="bullet"></span><span>Secret HS512 compartido / rotación débil compromete módulos.</span></li>
-              <li><span class="bullet"></span><span>TTL Redis ≠ TTL JWT genera “fantasmas” de sesión.</span></li>
+              <li><span class="bullet"></span><span>Ingresos poco homogéneos entre aplicaciones.</span></li>
+              <li><span class="bullet"></span><span>Difícil demostrar un control único de identidad ante auditoría.</span></li>
+              <li><span class="bullet"></span><span>Revocación de acceso lenta cuando alguien deja la institución.</span></li>
+              <li><span class="bullet"></span><span>Menor visibilidad de quién estuvo activo y cuándo.</span></li>
             </ul>
           </div>
         </div>
@@ -180,47 +171,47 @@
     <section class="slide" data-slide="5">
       <div class="slide-top">
         <div>
-          <p class="slide-kicker">Checklist auditoría</p>
-          <h2 class="slide-title">Qué verificar en revisión</h2>
+          <p class="slide-kicker">Checklist</p>
+          <h2 class="slide-title">Qué revisar en auditoría</h2>
         </div>
         <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
       </div>
       <div class="slide-body">
         <div class="cards">
           <article class="card">
-            <span class="tag">Emisión</span>
-            <h3>Quién puede pedir token SUMA</h3>
+            <span class="tag">Identidad</span>
+            <h3>Keycloak activo</h3>
             <ul>
-              <li>Solo tras auth OK / bridge KC</li>
-              <li>Sin endpoints públicos de mint</li>
+              <li>Políticas de acceso definidas</li>
+              <li>MFA cuando corresponda</li>
             </ul>
           </article>
           <article class="card">
-            <span class="tag">Almacenamiento</span>
-            <h3>Front y transporte</h3>
+            <span class="tag">Sesión</span>
+            <h3>Uso operativo</h3>
             <ul>
-              <li>Preferir memoria / cookie HttpOnly</li>
-              <li>HTTPS + SameSite</li>
+              <li>Sesión SUMA solo tras identidad válida</li>
+              <li>Cierre de sesión al salir</li>
             </ul>
           </article>
           <article class="card">
-            <span class="tag">Vida</span>
-            <h3>TTL alineados</h3>
+            <span class="tag">Trazabilidad</span>
+            <h3>Quién / cuándo</h3>
             <ul>
-              <li>JWT 120 min documentado</li>
-              <li>Redis sliding ~2 h</li>
+              <li>Registro de ingresos</li>
+              <li>Altas y bajas de personal</li>
             </ul>
           </article>
           <article class="card">
-            <span class="tag">Cierre</span>
-            <h3>Logout dual</h3>
+            <span class="tag">Gobernanza</span>
+            <h3>Responsables</h3>
             <ul>
-              <li>Invalidar Redis</li>
-              <li>End-session Keycloak</li>
+              <li>Quién administra el IdP</li>
+              <li>Quién asigna roles operativos</li>
             </ul>
           </article>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>Detalle de implementación: <code>docs/AUTH-HIBRIDO.md</code> en el portal Angular y código <code>TokenUtil</code> / <code>JwtUtils</code> en b-sso.</span></div>
+        <div class="tip"><span class="bulb">💡</span><span>El objetivo no es reemplazar de golpe toda la operación: es <strong>elevar el control</strong> del acceso actual.</span></div>
       </div>
     </section>
 
@@ -236,23 +227,23 @@
       <div class="slide-body">
         <div class="compare">
           <div class="compare-col pro">
-            <div class="compare-head"><span class="ico">✓</span> Lo que sí tenemos</div>
+            <div class="compare-head"><span class="ico">✓</span> Se está mejorando</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Token SUMA post-login emitido por <strong>b-sso</strong>, JWT HS512.</span></li>
-              <li><span class="bullet"></span><span>Duración explícita (~120 min) + extensión vía Redis.</span></li>
-              <li><span class="bullet"></span><span>Camino híbrido documentado: KC identidad + SUMA operaciones.</span></li>
+              <li><span class="bullet"></span><span>Incorporación de Keycloak para identidad institucional.</span></li>
+              <li><span class="bullet"></span><span>Mayor seguridad y trazabilidad del ingreso.</span></li>
+              <li><span class="bullet"></span><span>Continuidad de la operación SUMA con mejor control.</span></li>
             </ul>
           </div>
           <div class="compare-col con">
-            <div class="compare-head"><span class="ico">!</span> Lo que hay que vigilar</div>
+            <div class="compare-head"><span class="ico">!</span> Lo que se deja atrás</div>
             <ul class="compare-list">
-              <li><span class="bullet"></span><span>Puente KC → emisión SUMA sin huecos.</span></li>
-              <li><span class="bullet"></span><span>Logout y rotación de secretos.</span></li>
-              <li><span class="bullet"></span><span>Monitoreo de sesiones huérfanas en Redis.</span></li>
+              <li><span class="bullet"></span><span>Dependencia de accesos aislados por sistema.</span></li>
+              <li><span class="bullet"></span><span>Poca unificación de políticas MFA / contraseña.</span></li>
+              <li><span class="bullet"></span><span>Menor evidencia consolidada para revisiones de seguridad.</span></li>
             </ul>
           </div>
         </div>
-        <div class="tip"><span class="bulb">💡</span><span>Preguntas: ← → o clic en botones · Esc para ir al inicio.</span></div>
+        <div class="tip"><span class="bulb">💡</span><span>← → navegar · F pantalla completa · Esc al inicio.</span></div>
       </div>
     </section>
 

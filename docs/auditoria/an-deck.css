@@ -369,6 +369,71 @@ html, body {
 
 .tip strong { color: #fff; }
 
+/* Glosario breve */
+.glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.55rem 1rem;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+
+.glossary-item {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.55rem;
+  align-items: start;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: var(--an-cream-2);
+  border: 1px solid rgba(0, 40, 85, 0.1);
+  box-shadow: 0 4px 14px rgba(0, 40, 85, 0.06);
+  animation: rise 0.45s both;
+}
+
+.glossary-item:nth-child(1) { animation-delay: 0.08s; }
+.glossary-item:nth-child(2) { animation-delay: 0.14s; }
+.glossary-item:nth-child(3) { animation-delay: 0.2s; }
+.glossary-item:nth-child(4) { animation-delay: 0.26s; }
+.glossary-item:nth-child(5) { animation-delay: 0.32s; }
+.glossary-item:nth-child(6) { animation-delay: 0.38s; }
+.glossary-item:nth-child(7) { animation-delay: 0.44s; }
+.glossary-item:nth-child(8) { animation-delay: 0.5s; }
+.glossary-item:nth-child(9) { animation-delay: 0.56s; }
+.glossary-item:nth-child(10) { animation-delay: 0.62s; }
+
+.glossary-item dt {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--an-navy);
+}
+
+table.glossary-table {
+  font-size: clamp(0.78rem, 1.05vw, 0.9rem);
+}
+
+table.glossary-table td:first-child {
+  white-space: nowrap;
+  width: 9.5rem;
+  color: var(--an-navy);
+}
+
+table.glossary-table td,
+table.glossary-table th {
+  padding: 0.42rem 0.75rem;
+}
+
+.glossary-item dd {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+  color: var(--an-muted);
+}
+
 /* Cards grid */
 .cards {
   display: grid;
@@ -404,6 +469,22 @@ html, body {
   font-size: 0.88rem;
   color: var(--an-muted);
   line-height: 1.4;
+}
+
+.card p.abbr {
+  margin: 0 0 0.45rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  background: rgba(0, 40, 85, 0.06);
+  border-left: 3px solid var(--an-orange);
+  font-size: 0.8rem;
+  color: var(--an-navy);
+  line-height: 1.35;
+}
+
+.card p.abbr strong {
+  color: var(--an-navy);
+  font-weight: 800;
 }
 
 .card ul {
