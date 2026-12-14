@@ -39,6 +39,7 @@
               "src/assets/css/login-auth.css",
               "src/assets/css/material-fields.scss",
               "src/assets/css/portal-shell.css",
+              "src/assets/css/menu-admin.scss",
               "src/assets/css/btn-shine.css",
               "src/assets/vendor/banner-hero.css",
               "src/styles.scss"
