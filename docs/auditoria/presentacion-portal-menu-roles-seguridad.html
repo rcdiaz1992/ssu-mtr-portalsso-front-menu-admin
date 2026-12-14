@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auditoría · Portal SSO, menú y roles</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #152033; --line: #2a3b55; --text: #e8eef8;
+      --muted: #9aabbf; --v2: #5aa7ff; --v1: #f0a35a; --ok: #3dcf9a; --sys: #a78bfa; --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; color: var(--text);
+      background: radial-gradient(1000px 480px at 88% -10%, #1a3d3a 0%, transparent 50%),
+                  radial-gradient(900px 420px at 8% -8%, #1a3358 0%, transparent 55%), var(--bg); }
+    .deck { height: 100%; overflow: hidden; }
+    .slide { display: none; height: 100%; padding: 18px 22px 58px; overflow: auto; }
+    .slide.active { display: block; }
+    .kicker { color: var(--ok); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    h3 { margin: 0 0 6px; font-size: .95rem; color: var(--ok); }
+    .lead { color: var(--muted); margin: 0 0 12px; line-height: 1.45; max-width: 980px; }
+    .grid { display: grid; gap: 10px; }
+    .grid.2 { grid-template-columns: 1fr 1fr; }
+    .grid.3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid.4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px) {
+      .grid.3, .grid.4 { grid-template-columns: 1fr 1fr; }
+      .grid.2 { grid-template-columns: 1fr; }
+    }
+    .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .card.ok { border-color: rgba(61,207,154,.4); }
+    .card p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; margin-right: 5px; }
+    .badge.v1 { background: rgba(240,163,90,.14); color: var(--v1); border: 1px solid rgba(240,163,90,.35); }
+    .badge.v2 { background: rgba(90,167,255,.15); color: var(--v2); border: 1px solid rgba(90,167,255,.35); }
+    .badge.ok { background: rgba(61,207,154,.12); color: var(--ok); border: 1px solid rgba(61,207,154,.35); }
+    .badge.sys { background: rgba(167,139,250,.14); color: var(--sys); border: 1px solid rgba(167,139,250,.35); }
+    .badge.warn { background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+    code { color: #cfe3ff; font-size: .84em; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: rgba(30,41,59,.8); color: var(--text); }
+    td { color: var(--muted); }
+    .title-slide { min-height: calc(100% - 20px); display: flex; flex-direction: column; justify-content: center; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
+    .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 650; }
+    .progress { color: var(--muted); }
+    b { color: var(--text); }
+    ul.tight { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    ul.tight li { margin: .2rem 0; }
+    .src { font-size: .75rem; color: #64748b; margin-top: 10px; }
+    .before { opacity: .85; }
+  </style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide active">
+    <div class="title-slide">
+      <div class="kicker">Auditoría · Mejora de seguridad y administración</div>
+      <h1>Nuevo frontend SSO, menú y roles</h1>
+      <p class="lead">Presentación general: qué mejora el portal Angular unificado frente al SSO legado, cómo se administran opciones con <b>roles</b>, y por qué conviven menú <span class="badge v1">V1</span> y <span class="badge v2">V2</span>.</p>
+      <div class="grid 3" style="max-width:920px;margin-top:18px">
+        <div class="card ok"><span class="badge ok">Seguridad</span><p style="margin-top:8px">Quién ve qué, con trazabilidad en BD</p></div>
+        <div class="card"><span class="badge sys">Operación</span><p style="margin-top:8px">Gestor menu-admin sin SQL por cada alta</p></div>
+        <div class="card"><span class="badge v2">Continuidad</span><p style="margin-top:8px">Módulos legacy siguen vía menú V1</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">1 · Antes vs ahora</div>
+    <h2>Portal de entrada SUMA</h2>
+    <div class="grid 2">
+      <div class="card before">
+        <h3>Antes (fragmentado)</h3>
+        <ul class="tight">
+          <li>Pantallas SSO clásicas (<code>indexLogin</code> / <code>indexOce</code>)</li>
+          <li>Menú solo legacy (tablas <code>menus</code> / <code>modulo_role_menu</code>)</li>
+          <li>Altas de opción a menudo por <b>SQL manual</b></li>
+          <li>Difícil ver “dónde sale” una opción y para qué rol</li>
+          <li>Identidad y menú acoplados al mismo stack antiguo</li>
+        </ul>
+      </div>
+      <div class="card ok">
+        <h3>Ahora (portal unificado)</h3>
+        <ul class="tight">
+          <li>Shell Angular: <code>/login</code>, <code>/portal</code>, <code>/portal/menu-admin</code></li>
+          <li>Menú V2 (cubos/grupos/opciones) + puente a V1</li>
+          <li>Administración visual con confirmación y dual-write</li>
+          <li>Roles de <b>opción</b> vs roles de <b>usuario</b> explícitos en UI</li>
+          <li>Listo para Keycloak + token SUMA (auth híbrido)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">2 · Seguridad de acceso al menú</div>
+    <h2>Modelo de autorización (sin excepción de roles)</h2>
+    <p class="lead">El menú que ve un usuario es la <b>unión</b> de todos sus roles en <code>usuario_role</code>. No basta con asignar un rol a la opción: el login V1 exige carpeta raíz + hoja con módulo.</p>
+    <div class="grid 3">
+      <div class="card">
+        <span class="badge v2">V2</span>
+        <p style="margin-top:8px"><code>role_menu_item</code> → qué roles ven la opción en portal nuevo.</p>
+      </div>
+      <div class="card">
+        <span class="badge v1">V1</span>
+        <p style="margin-top:8px"><code>modulo_role_menu</code>: hoja con <code>modulo_id</code>; carpetas con <code>modulo_id NULL</code>.</p>
+      </div>
+      <div class="card ok">
+        <span class="badge ok">Control</span>
+        <p style="margin-top:8px">Sin rol en la opción → nadie la ve. Baja → <code>disabled</code> (login V1 no lista).</p>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Concepto</th><th>Qué es</th><th>Dónde se administra</th></tr></thead>
+      <tbody>
+        <tr><td>Roles del <b>usuario</b></td><td>PKI_ADUANA, RRHH, … del login</td><td>Gestión usuarios SSO (no menu-admin)</td></tr>
+        <tr><td>Roles de la <b>opción</b></td><td>Quién puede ver esa entrada</td><td>menu-admin → «Roles de esta opción»</td></tr>
+        <tr><td>Ubicación V2</td><td>Cubo › grupo › opción</td><td>Drag/mover grupo en menu-admin</td></tr>
+        <tr><td>Ubicación V1</td><td>Carpeta lateral › opción</td><td>«Carpeta padre en V1» (independiente del cubo)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">3 · Administración de opciones</div>
+    <h2>menu-admin: una operación, dos ediciones</h2>
+    <div class="grid 4">
+      <div class="card ok"><b>Alta cubo/grupo</b><p style="margin-top:6px">También crea nodos V1 sintéticos <code>v2f:</code> / <code>v2g:</code>.</p></div>
+      <div class="card ok"><b>Enlace + módulo/path</b><p style="margin-top:6px">Puente <code>legacy_menu_id</code> dedicado (sin reusar menús críticos).</p></div>
+      <div class="card ok"><b>Roles</b><p style="margin-top:6px">Escribe V2 y replica a V1 (hoja + raíces).</p></div>
+      <div class="card ok"><b>Baja</b><p style="margin-top:6px">Cascada enabled ↔ disabled en legado.</p></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Beneficio de auditoría</b>
+      <p style="margin-top:6px">Menos cambios “a ciegas” en SQL; cambios con usuario de sesión, confirmación en UI y tablas versionadas/históricas en <code>sga_auth</code>. Se puede contrastar V2 (<code>menu_*</code>) con V1 (<code>menus</code>, <code>menu_opciones</code>, <code>modulo_role_menu</code>).</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">4 · Mejoras de seguridad (checklist)</div>
+    <h2>Qué puede verificar la auditoría</h2>
+    <div class="grid 2">
+      <div class="card ok">
+        <h3>Controles positivos</h3>
+        <ul class="tight">
+          <li>Separación identidad (Keycloak) / autorización menú (sga_auth)</li>
+          <li>Sesión SUMA con TTL 2 h y watch en portal</li>
+          <li>Invalidación de sesiones previas al nuevo login</li>
+          <li>Menú por rol; opción sin rol = invisible</li>
+          <li>Dual-write evita “solo V2” o “solo SQL V1” desalineados</li>
+          <li>UI distingue roles de usuario vs roles de opción (menos error humano)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Pendientes / vigilancia</h3>
+        <ul class="tight">
+          <li>Cerrar caminos de login sin MFA cuando Keycloak sea obligatorio</li>
+          <li>Redeploy WAR para que dual-write e iconos lleguen a suma-dev/prod</li>
+          <li>Token en URL/cookie: superficie residual hasta migrar APIs a Bearer</li>
+          <li>Permisos de quién puede abrir <code>/portal/menu-admin</code> (rol/módulo)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">5 · Beneficio del nuevo frontend</div>
+    <h2>Valor para negocio y control interno</h2>
+    <div class="grid 3">
+      <div class="card ok"><b>Una puerta</b><p style="margin-top:6px"><code>/login</code> unifica operadores y técnicos; registro en rutas propias.</p></div>
+      <div class="card ok"><b>UX + gobierno</b><p style="margin-top:6px">Cubos por perfil; menú editable sin redeploy de cada módulo.</p></div>
+      <div class="card ok"><b>Menos riesgo operativo</b><p style="margin-top:6px">Menos scripts ad-hoc; menos opciones “fantasma” o mal colgadas.</p></div>
+      <div class="card ok"><b>Trazabilidad</b><p style="margin-top:6px">Quién ve la opción (roles) y dónde (V1/V2) visible en el gestor.</p></div>
+      <div class="card ok"><b>Compatibilidad</b><p style="margin-top:6px">Módulos ingreso/salida/aforo siguen abriéndose por menú/listener.</p></div>
+      <div class="card ok"><b>Camino a IAM</b><p style="margin-top:6px">Misma base para Keycloak sin reescribir el catálogo de menú.</p></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="kicker">6 · Mensaje ejecutivo</div>
+    <h2>Resumen para el acta de auditoría</h2>
+    <div class="card ok">
+      <ul class="tight">
+        <li>El <b>nuevo frontend SSO</b> centraliza el ingreso y la administración del menú con roles explícitos.</li>
+        <li>La <b>seguridad</b> mejora al separar “quién soy” (Keycloak / sesión) de “qué puedo abrir” (roles de opción + V1/V2).</li>
+        <li>La <b>operación</b> deja de depender de SQL suelto: menu-admin escribe ambas ediciones (dual-write).</li>
+        <li>La <b>continuidad</b> del sistema SUMA se preserva: el token de sesión legacy sigue alimentando módulos hasta su migración.</li>
+        <li>Queda un plan claro de endurecimiento: MFA obligatorio, canje Keycloak→SUMA, y retiro progresivo de Auth-Token en URL.</li>
+      </ul>
+    </div>
+    <p class="src">Complemento: <code>presentacion-auth-hibrido-keycloak-suma.html</code> · <code>docs/AUTH-HIBRIDO.md</code> · <code>docs/menu-v2/</code> · <code>docs/PORTAL-UNIFICADO.md</code></p>
+  </section>
+
+</div>
+<nav class="nav">
+  <button type="button" id="prev">← Anterior</button>
+  <span class="progress" id="prog"></span>
+  <button type="button" id="next">Siguiente →</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const prog = document.getElementById('prog');
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    prog.textContent = (i + 1) + ' / ' + slides.length;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>

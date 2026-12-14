@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Auditoría · Auth híbrido Keycloak + token SUMA</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #152033; --line: #2a3b55; --text: #e8eef8;
+      --muted: #9aabbf; --kc: #5aa7ff; --suma: #f0a35a; --ok: #3dcf9a; --warn: #fbbf24; --sys: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; color: var(--text);
+      background: radial-gradient(1000px 480px at 12% -12%, #1a3358 0%, transparent 55%), var(--bg); }
+    .deck { height: 100%; overflow: hidden; }
+    .slide { display: none; height: 100%; padding: 18px 22px 58px; overflow: auto; }
+    .slide.active { display: block; }
+    .kicker { color: var(--kc); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.5vw, 1.75rem); }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    h3 { margin: 0 0 6px; font-size: .95rem; color: var(--ok); }
+    .lead { color: var(--muted); margin: 0 0 12px; line-height: 1.45; max-width: 980px; }
+    .grid { display: grid; gap: 10px; }
+    .grid.2 { grid-template-columns: 1fr 1fr; }
+    .grid.3 { grid-template-columns: 1fr 1fr 1fr; }
+    .grid.4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 900px) {
+      .grid.3, .grid.4 { grid-template-columns: 1fr 1fr; }
+      .grid.2 { grid-template-columns: 1fr; }
+    }
+    .card { background: linear-gradient(180deg, rgba(21,32,51,.98), rgba(11,18,32,.92)); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .card.ok { border-color: rgba(61,207,154,.4); }
+    .card.kc { border-color: rgba(90,167,255,.4); }
+    .card.suma { border-color: rgba(240,163,90,.4); }
+    .card p, .card li { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem; font-weight: 700; margin-right: 5px; }
+    .badge.kc { background: rgba(90,167,255,.15); color: var(--kc); border: 1px solid rgba(90,167,255,.35); }
+    .badge.suma { background: rgba(240,163,90,.14); color: var(--suma); border: 1px solid rgba(240,163,90,.35); }
+    .badge.ok { background: rgba(61,207,154,.12); color: var(--ok); border: 1px solid rgba(61,207,154,.35); }
+    .badge.warn { background: rgba(251,191,36,.12); color: var(--warn); border: 1px solid rgba(251,191,36,.35); }
+    .badge.sys { background: rgba(167,139,250,.14); color: var(--sys); border: 1px solid rgba(167,139,250,.35); }
+    code { color: #cfe3ff; font-size: .84em; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: rgba(30,41,59,.8); color: var(--text); }
+    td { color: var(--muted); }
+    .title-slide { min-height: calc(100% - 20px); display: flex; flex-direction: column; justify-content: center; }
+    .nav { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: rgba(2,6,23,.92); border-top: 1px solid var(--line); z-index: 5; }
+    .nav button { background: #1e293b; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-weight: 650; }
+    .progress { color: var(--muted); }
+    b { color: var(--text); }
+    ul.tight { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    ul.tight li { margin: .2rem 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+    .flow .step { background: #1e293b; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .82rem; }
+    .flow .arrow { color: var(--muted); font-weight: 700; }
+    .src { font-size: .75rem; color: #64748b; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- 0 -->
+  <section class="slide active">
+    <div class="title-slide">
+      <div class="kicker">Auditoría · Seguridad de acceso · Portal SUMA</div>
+      <h1>Auth híbrido: Keycloak + token SUMA (b-sso)</h1>
+      <p class="lead">Comparativa del token que genera SUMA hoy tras el login, con el modelo Keycloak, y cómo conviven <b>sin romper</b> módulos legacy.</p>
+      <div class="grid 3" style="max-width:920px;margin-top:18px">
+        <div class="card suma"><span class="badge suma">Hoy</span><p style="margin-top:8px">Token de sesión SUMA propio (UUID + JWT opcional)</p></div>
+        <div class="card kc"><span class="badge kc">Destino</span><p style="margin-top:8px">Keycloak = identidad; token SUMA = puente a módulos</p></div>
+        <div class="card ok"><span class="badge ok">Principio</span><p style="margin-top:8px">Mejorar seguridad <b>sin corte</b> de funcionalidad</p></div>
+      </div>
+      <p class="src">Fuentes de código: <code>b-sso</code> (SesionServiceImpl, TokenUtil, JwtUtils) · portal Angular (<code>docs/AUTH-HIBRIDO.md</code>)</p>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="slide">
+    <div class="kicker">1 · Token SUMA actual</div>
+    <h2>¿Qué se genera después de loguearse?</h2>
+    <p class="lead">El login clásico llama a <code>POST …/b-sso/rest/autenticar-captcha/portal</code>. La respuesta incluye <code>{ token, url, jwt? }</code>.</p>
+    <div class="grid 2">
+      <div class="card suma">
+        <h3><span class="badge suma">Token de sesión (principal)</span></h3>
+        <ul class="tight">
+          <li><b>Tipo:</b> UUID v4 en texto (<code>java.util.UUID.randomUUID()</code>)</li>
+          <li><b>Origen:</b> <b>propio</b> de SUMA — <code>TokenUtil.getToken()</code> en b-sso (no es plugin Keycloak ni OAuth)</li>
+          <li><b>Dónde:</b> se guarda en tabla <code>sga_auth.sessiones</code> + caché Redis (TTL 2 h)</li>
+          <li><b>Uso:</b> path <code>…/{token}</code>, header <code>Auth-Token</code>, cookie <code>token</code>, menús, listener de módulos</li>
+        </ul>
+      </div>
+      <div class="card kc">
+        <h3><span class="badge kc">JWT SUMA (opcional / paralelo)</span></h3>
+        <ul class="tight">
+          <li><b>Tipo:</b> JWT firmado HS512 (<code>io.jsonwebtoken</code> / Jjwt)</li>
+          <li><b>Origen:</b> <code>JwtUtils.getJWTToken(usuario, uuid)</code> — también <b>propio</b></li>
+          <li><b>Claims:</b> subject=usuario, id=UUID sesión, authorities=SUMA, origen/sistema=SUMA</li>
+          <li><b>Duración JWT:</b> <b>120 minutos</b> fijos desde emisión</li>
+          <li><b>Firma:</b> secreto en servidor (<code>/u02/jboss/data/auth/config/secretKey.txt</code>)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="flow">
+      <span class="step">Login + captcha</span><span class="arrow">→</span>
+      <span class="step">Valida usuario en sga_auth</span><span class="arrow">→</span>
+      <span class="step">Cierra sesiones previas</span><span class="arrow">→</span>
+      <span class="step">UUID → sessiones + Redis</span><span class="arrow">→</span>
+      <span class="step">TokenBean + JWT</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">2 · Tiempo de vida</div>
+    <h2>Duración y renovación del token SUMA</h2>
+    <div class="grid 2">
+      <div class="card">
+        <h3>Sesión UUID (la que usan los módulos)</h3>
+        <ul class="tight">
+          <li><b>Ventana:</b> 2 horas desde <code>ultima_solicitud</code> (sliding)</li>
+          <li>Si hay actividad (verify / APIs que actualizan last request), se <b>renueva</b> la ventana</li>
+          <li>Redis: <code>set(token, dto, 2, HOURS)</code></li>
+          <li>Consultas menú: <code>ultima_solicitud + INTERVAL '2 hour' >= now()</code></li>
+          <li>Si pasan 2 h sin uso → sesión inválida / logout forzado</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>¿Se puede ampliar?</h3>
+        <ul class="tight">
+          <li><b>Sí</b>, cambiando la constante/TTL en b-sso (hoy hardcodeado a 2 h en varios puntos) y el JWT (<code>DURACION_MINUTOS_POR_DEFECTO = 120</code>)</li>
+          <li>El portal Angular también siembra cookies de módulo a <b>8 h</b> para no cortar embeds antes que la sesión</li>
+          <li><span class="badge warn">Auditoría</span> Ampliar TTL aumenta superficie de robo de token: mejor MFA + Keycloak + TTL corto + refresh</li>
+        </ul>
+      </div>
+    </div>
+    <table style="margin-top:12px">
+      <thead><tr><th>Artefacto</th><th>Duración hoy</th><th>Renovación</th></tr></thead>
+      <tbody>
+        <tr><td>UUID en <code>sessiones</code></td><td>2 h idle</td><td>Sliding con actividad</td></tr>
+        <tr><td>Redis sesión</td><td>2 h</td><td>Al recrear/tocar según uso</td></tr>
+        <tr><td>JWT SUMA</td><td>120 min fijos</td><td>No sliding; re-login / nuevo JWT</td></tr>
+        <tr><td>Cookies portal (módulos)</td><td>hasta 8 h</td><td>Al establecer sesión</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">3 · Comparativa</div>
+    <h2>Token SUMA (hoy) vs Keycloak (identidad)</h2>
+    <table>
+      <thead>
+        <tr><th>Aspecto</th><th>Token SUMA (b-sso)</th><th>Keycloak</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Naturaleza</td><td>Propietario SUMA (UUID + JWT HS512 opcional)</td><td>Estándar OIDC/OAuth2 (access + refresh + ID token)</td></tr>
+        <tr><td>Quién emite</td><td>Aplicación b-sso</td><td>Servidor IAM Keycloak (realm institucional)</td></tr>
+        <tr><td>Validación</td><td>BD/Redis + filtro Auth-Token</td><td>Firma JWT / introspección / JWKS</td></tr>
+        <tr><td>MFA / OTP</td><td>Parcial (captcha, flujos RRHH/2FA legacy)</td><td>Políticas centralizadas (OTP correo, TOTP, etc.)</td></tr>
+        <tr><td>SSO entre apps</td><td>Limitado al ecosistema SUMA</td><td>SSO entre clientes del realm</td></tr>
+        <tr><td>Revocación</td><td>Borrar fila sessiones / logout</td><td>Logout SSO, revoke refresh, session KC</td></tr>
+        <tr><td>Integración módulos SUMA</td><td><b>Nativa</b> (path token, listener)</td><td>No habla el contrato legacy → requiere puente</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">4 · Modelo híbrido</div>
+    <h2>Keycloak + token antiguo: no romper SUMA</h2>
+    <p class="lead">Keycloak autentica a la persona; b-sso sigue emitiendo el <b>mismo token SUMA</b> que entienden ingreso, aforo, OCE, etc.</p>
+    <div class="flow">
+      <span class="step">Usuario</span><span class="arrow">→</span>
+      <span class="step badge kc" style="display:inline-block">Keycloak (identidad)</span><span class="arrow">→</span>
+      <span class="step">Canje / formulario → b-sso</span><span class="arrow">→</span>
+      <span class="step badge suma" style="display:inline-block">Token SUMA UUID</span><span class="arrow">→</span>
+      <span class="step">Menú + módulos legacy</span>
+    </div>
+    <div class="grid 2">
+      <div class="card kc">
+        <h3>Keycloak aporta</h3>
+        <ul class="tight">
+          <li>Identidad única, políticas de acceso, MFA</li>
+          <li>Bearer para APIs nuevas</li>
+          <li>Claims <code>suma_*</code> (usuario, tipo, gerencia…)</li>
+          <li>Cierre de sesión corporativo</li>
+        </ul>
+      </div>
+      <div class="card suma">
+        <h3>Token SUMA sigue siendo</h3>
+        <ul class="tight">
+          <li>Llave de <code>credentialPortal</code> y menú por roles</li>
+          <li>Auth-Token / cookie para microfrontends</li>
+          <li>Contrato de URLs <code>%ip…/token/rol</code> del listener</li>
+          <li>Compatible con WAR/módulos sin reescribirlos</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card ok" style="margin-top:10px">
+      <b>Modos en el portal Angular</b>
+      <p style="margin-top:6px"><code>formulario</code> (KC + OTP + misma API autenticar-captcha) · <code>canje</code> (access token KC → sesión SUMA en b-sso) · <code>ninguna</code> (solo identidad KC, sin menú hasta habilitar puente).</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">5 · Beneficios para auditoría</div>
+    <h2>¿Por qué Keycloak + puente SUMA?</h2>
+    <div class="grid 3">
+      <div class="card ok"><b>Seguridad</b><p style="margin-top:6px">MFA, políticas de contraseña, rotación, auditoría de login centralizada en IAM.</p></div>
+      <div class="card ok"><b>Continuidad</b><p style="margin-top:6px">Cientos de pantallas SUMA siguen con el token que ya conocen; sin big-bang.</p></div>
+      <div class="card ok"><b>Migración gradual</b><p style="margin-top:6px">APIs nuevas → Bearer KC; legacy → token SUMA hasta retirar Auth-Token.</p></div>
+      <div class="card ok"><b>Menos secretos en cliente</b><p style="margin-top:6px">PKCE, clientes públicos acotados, audiencia <code>b-sso</code> en access token.</p></div>
+      <div class="card ok"><b>Separación de responsabilidades</b><p style="margin-top:6px">IAM ≠ autorización de menú SUMA (roles en sga_auth / menu-admin).</p></div>
+      <div class="card ok"><b>Cierre de sesión unificado</b><p style="margin-top:6px">Logout invalida SUMA en b-sso y sesión Keycloak.</p></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">6 · Riesgos residuales</div>
+    <h2>Qué sigue vigilando auditoría</h2>
+    <div class="grid 2">
+      <div class="card">
+        <ul class="tight">
+          <li>Mientras exista <code>autenticar-captcha</code> solo con usuario/clave, el 2FA Keycloak no cubre quien llame la API directa → cerrar/restringir ese camino en b-sso</li>
+          <li>Token UUID en URL/cookie es sensible: HTTPS, SameSite, no logs</li>
+          <li>JWT SUMA HS512 con secreto de archivo: rotación y acceso al path de JBoss</li>
+        </ul>
+      </div>
+      <div class="card ok">
+        <h3>Controles ya alineados al híbrido</h3>
+        <ul class="tight">
+          <li>Sesión SUMA recién tras OTP Keycloak (modo formulario)</li>
+          <li>Una sesión activa típica: se invalidan sesiones previas al login</li>
+          <li>Watch de sesión en portal ante expiración / otro equipo</li>
+        </ul>
+      </div>
+    </div>
+    <p class="src">Detalle técnico: <code>docs/AUTH-HIBRIDO.md</code> · <code>docs/canje-keycloak/</code> · código <code>SesionServiceImpl</code>, <code>TokenUtil</code>, <code>JwtUtils</code></p>
+  </section>
+
+</div>
+<nav class="nav">
+  <button type="button" id="prev">← Anterior</button>
+  <span class="progress" id="prog"></span>
+  <button type="button" id="next">Siguiente →</button>
+</nav>
+<script>
+  const slides = [...document.querySelectorAll('.slide')];
+  let i = 0;
+  const prog = document.getElementById('prog');
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    prog.textContent = (i + 1) + ' / ' + slides.length;
+  }
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(i + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+  });
+  show(0);
+</script>
+</body>
+</html>
