@@ -41,6 +41,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   nombre = '';
   tipo = '';
   perfil = '';
+  /** Todos los roles SSO de la sesión (menú V1 = unión de todos). */
+  sessionRoles: string[] = [];
   initials = 'SU';
   documento = '';
   correo = '';
@@ -148,6 +150,30 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
   get accentLabel(): string {
     return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
+  }
+
+  /** Roles de sesión en el panel: se omite USER/USUARIO porque se confunde con el usuario. */
+  get visibleSessionRoles(): string[] {
+    return (this.sessionRoles || []).filter((rol) => !this.isGenericUserRole(rol));
+  }
+
+  /** Dependencia real; no se reusa un rol (PKI_ADUANA, USER, etc.). */
+  get visibleDependencia(): string {
+    const raw = (this.dependencia || '').trim();
+    if (!raw || this.isGenericUserRole(raw) || this.isListedSessionRole(raw)) {
+      return '';
+    }
+    return raw;
+  }
+
+  private isGenericUserRole(value: string): boolean {
+    return /^(user|usuario)$/i.test((value || '').trim());
+  }
+
+  private isListedSessionRole(value: string): boolean {
+    const upper = (value || '').trim().toUpperCase();
+    if (!upper) return false;
+    return (this.sessionRoles || []).some((r) => r.trim().toUpperCase() === upper);
   }
 
   get boliviaBannerSvgSrc(): string {
@@ -274,10 +300,16 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
         this.usuario = session.usuario || this.usuario;
         this.nombre = session.nombre;
         this.tipo = session.tipo || this.tipo;
-        this.perfil = session.roles[0] || this.tipo || 'SUMA';
+        this.sessionRoles = [...(session.roles || [])].sort((a, b) =>
+          a.localeCompare(b, 'es')
+        );
+        this.perfil =
+          this.visibleSessionRoles.length > 0
+            ? this.visibleSessionRoles.join(' · ')
+            : session.tipo || 'SUMA';
         this.documento = session.documento;
         this.correo = session.correo;
-        this.dependencia = session.dependencia || this.perfil;
+        this.dependencia = session.dependencia || '';
         this.menus = session.menus;
         this.rebuildMenuV2();
         this.loadMenuV2FromDb(token);
@@ -324,8 +356,12 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     this.nombre = user.nombre;
     this.correo = user.correo;
     this.tipo = user.tipo;
-    this.perfil = user.roles[0] || user.tipo || 'SUMA';
-    this.dependencia = [user.gerencia, user.unidad].filter(Boolean).join(' · ') || this.perfil;
+    this.sessionRoles = [...(user.roles || [])].sort((a, b) => a.localeCompare(b, 'es'));
+    this.perfil =
+      this.visibleSessionRoles.length > 0
+        ? this.visibleSessionRoles.join(' · ')
+        : user.tipo || 'SUMA';
+    this.dependencia = [user.gerencia, user.unidad].filter(Boolean).join(' · ');
     this.initials = this.makeInitials(this.nombre || this.usuario || 'SU');
     this.menus = [];
     this.keycloakNotice = exchangeError

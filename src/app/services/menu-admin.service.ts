@@ -15,6 +15,9 @@ export interface MenuAdminOption {
   sortOrder: number;
   enabled: boolean;
   roleIds?: number[];
+  /** Carpeta padre en menú V1 (menu_opciones). */
+  legacyV1ParentMenuId?: number;
+  legacyV1ParentTitle?: string;
 }
 
 export interface MenuAdminGroup {
@@ -49,6 +52,10 @@ export interface MenuAdminCatalogItem {
   title: string;
   legacyMenuId?: number;
   enabled?: boolean;
+  moduleId?: number;
+  moduleCode?: string;
+  path?: string;
+  openMode?: string;
 }
 
 export interface MenuAdminModule {
@@ -67,6 +74,19 @@ export interface MenuAdminCatalog {
   items: MenuAdminCatalogItem[];
   modules: MenuAdminModule[];
   roles: MenuAdminRole[];
+}
+
+/** Respuesta de rename item (BE nuevo). */
+export interface MenuAdminItemState {
+  id: number;
+  title?: string;
+  enabled?: boolean;
+  moduleId?: number | null;
+  path?: string | null;
+  openMode?: string | null;
+  legacyMenuId?: number | null;
+  targetApplied?: boolean;
+  note?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -109,10 +129,33 @@ export class MenuAdminService {
       .pipe(map((data) => { this.unwrap(data, 'No se pudo renombrar el grupo'); }));
   }
 
-  renameItem(token: string, id: number, body: { title?: string; enabled?: boolean }): Observable<void> {
+  renameItem(
+    token: string,
+    id: number,
+    body: {
+      title?: string;
+      enabled?: boolean;
+      moduleId?: number | null;
+      path?: string;
+      legacyMenuId?: number | null;
+      /** Consulta menus.id permitido por path/título (no inventa id). */
+      autoResolveLegacy?: boolean;
+      /** Carpeta raíz/carpeta V1 donde debe colgar la hoja (p. ej. Gestión de Usuarios). */
+      v1ParentMenuId?: number | null;
+    }
+  ): Observable<MenuAdminItemState | void> {
     return this.http
       .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/item/${id}`, body)
-      .pipe(map((data) => { this.unwrap(data, 'No se pudo renombrar la opción'); }));
+      .pipe(
+        map((data) => {
+          const result = this.unwrap<any>(data, 'No se pudo actualizar la opción');
+          // WAR nuevo → objeto estado; WAR viejo → "OK" string (no aplicó module/path)
+          if (result && typeof result === 'object' && result.id != null) {
+            return result as MenuAdminItemState;
+          }
+          return undefined;
+        })
+      );
   }
 
   reorder(
@@ -139,12 +182,24 @@ export class MenuAdminService {
   ): Observable<void> {
     return this.http
       .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/group`, body)
-      .pipe(map((data) => { this.unwrap(data, 'No se pudo crear el grupo'); }));
+      .pipe(
+        map((data) => {
+          this.unwrap(data, 'No se pudo crear el grupo');
+        })
+      );
   }
 
   linkOption(
     token: string,
-    body: { groupId: number; menuItemId: number; sortOrder?: number; moduleId?: number; path?: string }
+    body: {
+      groupId: number;
+      menuItemId: number;
+      sortOrder?: number;
+      moduleId?: number;
+      path?: string;
+      /** Id permitido de sga_auth.menus; el BE lo valida antes de crear uno nuevo. */
+      legacyMenuId?: number;
+    }
   ): Observable<void> {
     return this.http
       .post<any>(`${this.base(token)}/${encodeURIComponent(token)}/link-option`, body)

@@ -116,10 +116,40 @@ html[data-portal-theme="oscuro"] .mat-auth-field input.mat-mdc-input-element,
 html[data-portal-theme="oscuro"] .mat-auth-field input[matinput],
 html[data-portal-theme="oscuro"] .mat-auth-field textarea.mat-mdc-input-element,
 html[data-portal-theme="oscuro"] .auth-card input,
-html[data-portal-theme="oscuro"] .auth-full__inner input {
+html[data-portal-theme="oscuro"] .auth-full__inner input,
+html[data-portal-theme="oscuro"] .otp-digit,
+html[data-portal-theme="oscuro"] input.otp-digit {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   caret-color: #90caf9 !important;
+}
+
+/* Código OTP Keycloak: en noche las casillas deben ser oscuras con letras claras */
+html[data-portal-theme="oscuro"] .otp-digit,
+html[data-portal-theme="oscuro"] input.otp-digit {
+  background: #121820 !important;
+  border-color: rgba(144, 202, 249, 0.45) !important;
+}
+
+html[data-portal-theme="oscuro"] .otp-digit:-webkit-autofill,
+html[data-portal-theme="oscuro"] .otp-digit:-webkit-autofill:hover,
+html[data-portal-theme="oscuro"] .otp-digit:-webkit-autofill:focus,
+html[data-portal-theme="oscuro"] input.otp-digit:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #90caf9 !important;
+  box-shadow: 0 0 0 1000px #121820 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #121820 inset !important;
+  transition: background-color 99999s ease-out;
+}
+
+html[data-portal-theme="claro"] .otp-digit,
+html[data-portal-theme="claro"] input.otp-digit {
+  background: #ffffff !important;
+  border-color: rgba(19, 87, 166, 0.35) !important;
+  color: #0b2748 !important;
+  -webkit-text-fill-color: #0b2748 !important;
+  caret-color: #1357a6 !important;
 }
 
 html[data-portal-theme="oscuro"] .mat-auth-field input.mat-mdc-input-element:-webkit-autofill,

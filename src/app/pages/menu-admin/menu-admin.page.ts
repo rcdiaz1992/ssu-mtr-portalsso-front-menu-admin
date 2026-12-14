@@ -1,4 +1,14 @@
-import { AfterViewInit, Component, HostListener, OnInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
   CdkDragDrop,
@@ -23,6 +33,7 @@ import {
   MenuAdminCatalogItem,
   MenuAdminFamily,
   MenuAdminGroup,
+  MenuAdminItemState,
   MenuAdminModule,
   MenuAdminOption,
   MenuAdminRole,
@@ -48,7 +59,9 @@ const MENU_ADMIN_ROUTE =
   styleUrls: ['./menu-admin.page.scss'],
   standalone: false,
 })
-export class MenuAdminPage implements OnInit, AfterViewInit {
+export class MenuAdminPage implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('pickFloat') pickFloatRef?: ElementRef<HTMLElement>;
+
   families: MenuAdminFamily[] = [];
   catalogItems: MenuAdminCatalogItem[] = [];
   modules: MenuAdminModule[] = [];
@@ -78,9 +91,22 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
   correo = '';
   dependencia = '';
   tipo = '';
+  /** Roles del usuario logueado (sesión SSO), no los de una opción del menú. */
+  sessionRoles: string[] = [];
   initials = 'SU';
   userPanelOpen = false;
   accentPanelOpen = false;
+  /** Id del selector color/icono abierto (paleta compacta tipo select). */
+  paletteOpen: string | null = null;
+  /** Posición fixed del panel (evita quedar debajo de cubos / overflow). */
+  pickPanelStyle: Record<string, string> = {};
+  private readonly onScrollClosePalette = (ev: Event): void => {
+    if (!this.paletteOpen) return;
+    const t = ev.target as Element | null;
+    // No cerrar al scrollear dentro de la paleta flotante.
+    if (t && typeof t.closest === 'function' && t.closest('.ma-pick-float')) return;
+    this.ngZone.run(() => this.closePicker());
+  };
 
   readonly colorPalette = MENU_CUBE_PALETTE;
   readonly iconPalette = MENU_CUBE_ICON_PALETTE;
@@ -88,14 +114,25 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
   menuTrailV2: string[] = [];
   /** Migas armadas desde el menú V1 del SSO (cubo → … → opción). */
   menuTrailV1: string[] = [];
+  /** Árbol menú V1 de tu sesión (credentialPortal) para previsualizar rutas. */
+  v1SessionMenus: SsoMenuNode[] = [];
+  /** Carpeta padre V1 elegida por opción (menu id raíz/carpeta). */
+  v1ParentDraft: Record<number, number | null> = {};
   newFamily = { code: '', name: '', icon: 'settings', color: '#1f6fb2' };
   newGroup = { code: '', name: '', icon: 'folder' };
+  /** Validación reactiva del formulario «Agregar grupo». */
+  groupFormAttempted = false;
+  groupCodeTouched = false;
+  groupNameTouched = false;
+  groupFormError = '';
   linkForm: {
     menuItemId: number | null;
     moduleId: number | null;
     path: string;
     itemQuery: string;
-  } = { menuItemId: null, moduleId: null, path: '', itemQuery: '' };
+    /** V1 permitido (menus.id). Se consulta en BD; si no existe, el API rechaza. */
+    legacyMenuId: number | null;
+  } = { menuItemId: null, moduleId: null, path: '', itemQuery: '', legacyMenuId: null };
 
   constructor(
     private menuAdmin: MenuAdminService,
@@ -104,7 +141,9 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
     private themeSvc: ThemeService,
     private sso: SsoAuthService,
     private keycloak: KeycloakSessionService,
-    private keycloakDirect: KeycloakDirectLoginService
+    private keycloakDirect: KeycloakDirectLoginService,
+    private ngZone: NgZone,
+    private cdr: ChangeDetectorRef
   ) {}
 
   get theme() {
@@ -125,6 +164,30 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
 
   get accentLabel(): string {
     return this.accentOptions.find((o) => o.id === this.accent)?.label || 'Acento';
+  }
+
+  /** Roles de sesión en el panel: se omite USER/USUARIO porque se confunde con el usuario. */
+  get visibleSessionRoles(): string[] {
+    return (this.sessionRoles || []).filter((rol) => !this.isGenericUserRole(rol));
+  }
+
+  /** Dependencia real; no se reusa un rol (PKI_ADUANA, USER, etc.). */
+  get visibleDependencia(): string {
+    const raw = (this.dependencia || '').trim();
+    if (!raw || this.isGenericUserRole(raw) || this.isListedSessionRole(raw)) {
+      return '';
+    }
+    return raw;
+  }
+
+  private isGenericUserRole(value: string): boolean {
+    return /^(user|usuario)$/i.test((value || '').trim());
+  }
+
+  private isListedSessionRole(value: string): boolean {
+    const upper = (value || '').trim().toUpperCase();
+    if (!upper) return false;
+    return (this.sessionRoles || []).some((r) => r.trim().toUpperCase() === upper);
   }
 
   /** Edición activa del portal (misma preferencia que el home). */
@@ -166,12 +229,173 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
   onDocClick(): void {
     if (this.userPanelOpen) this.userPanelOpen = false;
     if (this.accentPanelOpen) this.accentPanelOpen = false;
+    if (this.paletteOpen) this.paletteOpen = null;
   }
 
   @HostListener('document:keydown.escape')
   onEsc(): void {
     if (this.accentPanelOpen) this.accentPanelOpen = false;
     if (this.userPanelOpen) this.userPanelOpen = false;
+    if (this.paletteOpen) this.paletteOpen = null;
+  }
+
+  isPickerOpen(id: string): boolean {
+    return this.paletteOpen === id;
+  }
+
+  isIconPaletteOpen(): boolean {
+    return !!this.paletteOpen && this.paletteOpen.includes('icon');
+  }
+
+  isFamilyPicking(fam: MenuAdminFamily): boolean {
+    if (!this.paletteOpen) return false;
+    if (this.paletteOpen === `fam-color-${fam.id}` || this.paletteOpen === `fam-icon-${fam.id}`) {
+      return true;
+    }
+    if (this.paletteOpen === 'new-group-icon') return this.isFamilyOpen(fam.id);
+    if (this.paletteOpen.startsWith('group-icon-')) {
+      const gid = Number(this.paletteOpen.slice('group-icon-'.length));
+      return fam.groups.some((g) => g.id === gid);
+    }
+    return false;
+  }
+
+  currentPickColor(): string {
+    const id = this.paletteOpen || '';
+    if (id === 'new-fam-color') return this.newFamily.color;
+    if (id.startsWith('fam-color-')) {
+      const fid = Number(id.slice('fam-color-'.length));
+      return this.families.find((f) => f.id === fid)?.color || '#1f6fb2';
+    }
+    return '#1f6fb2';
+  }
+
+  currentPickIcon(): string {
+    const id = this.paletteOpen || '';
+    if (id === 'new-fam-icon') return this.newFamily.icon;
+    if (id === 'new-group-icon') return this.newGroup.icon || 'folder';
+    if (id.startsWith('fam-icon-')) {
+      const fid = Number(id.slice('fam-icon-'.length));
+      return this.families.find((f) => f.id === fid)?.icon || 'settings';
+    }
+    if (id.startsWith('group-icon-')) {
+      const gid = Number(id.slice('group-icon-'.length));
+      for (const fam of this.families) {
+        const g = fam.groups.find((x) => x.id === gid);
+        if (g) return g.icon || 'folder';
+      }
+    }
+    return 'settings';
+  }
+
+  pickFromFloatColor(hex: string): void {
+    const id = this.paletteOpen || '';
+    if (id === 'new-fam-color') {
+      this.pickNewFamilyColor(hex);
+      return;
+    }
+    if (id.startsWith('fam-color-')) {
+      const fid = Number(id.slice('fam-color-'.length));
+      const fam = this.families.find((f) => f.id === fid);
+      if (fam) this.pickFamilyColor(fam, hex);
+    }
+  }
+
+  pickFromFloatIcon(iconId: string): void {
+    const id = this.paletteOpen || '';
+    if (id === 'new-fam-icon') {
+      this.pickNewFamilyIcon(iconId);
+      return;
+    }
+    if (id === 'new-group-icon') {
+      this.pickNewGroupIcon(iconId);
+      return;
+    }
+    if (id.startsWith('fam-icon-')) {
+      const fid = Number(id.slice('fam-icon-'.length));
+      const fam = this.families.find((f) => f.id === fid);
+      if (fam) this.pickFamilyIcon(fam, iconId);
+      return;
+    }
+    if (id.startsWith('group-icon-')) {
+      const gid = Number(id.slice('group-icon-'.length));
+      for (const fam of this.families) {
+        const g = fam.groups.find((x) => x.id === gid);
+        if (g) {
+          this.pickGroupIcon(g, iconId);
+          return;
+        }
+      }
+    }
+  }
+
+  togglePicker(id: string, ev: Event): void {
+    ev.stopPropagation();
+    if (this.paletteOpen === id) {
+      this.closePicker();
+      return;
+    }
+    this.paletteOpen = id;
+    const btn = ev.currentTarget as HTMLElement | null;
+    this.cdr.detectChanges();
+    this.mountPickFloatOnBody();
+    if (btn) this.placePickPanel(btn);
+  }
+
+  closePicker(): void {
+    this.paletteOpen = null;
+    this.pickPanelStyle = {};
+  }
+
+  private mountPickFloatOnBody(): void {
+    const el = this.pickFloatRef?.nativeElement;
+    if (el && el.parentElement !== document.body) {
+      document.body.appendChild(el);
+    }
+  }
+
+  private placePickPanel(btn: HTMLElement): void {
+    this.mountPickFloatOnBody();
+    const r = btn.getBoundingClientRect();
+    const isIcons = (this.paletteOpen || '').includes('icon');
+    const maxW = Math.min(window.innerWidth - 16, isIcons ? 448 : 280);
+    const minW = Math.max(r.width, isIcons ? 280 : 180);
+    const width = Math.min(Math.max(minW, r.width), maxW);
+    let left = r.left;
+    if (left + width > window.innerWidth - 8) {
+      left = Math.max(8, window.innerWidth - width - 8);
+    }
+    const panelH = isIcons ? 280 : 130;
+    const spaceBelow = window.innerHeight - r.bottom;
+    const openUp = spaceBelow < panelH && r.top > spaceBelow;
+    this.pickPanelStyle = openUp
+      ? {
+          position: 'fixed',
+          left: `${Math.round(left)}px`,
+          bottom: `${Math.round(window.innerHeight - r.top + 6)}px`,
+          top: 'auto',
+          width: `${Math.round(width)}px`,
+          maxWidth: `${maxW}px`,
+          zIndex: '20000',
+        }
+      : {
+          position: 'fixed',
+          left: `${Math.round(left)}px`,
+          top: `${Math.round(r.bottom + 6)}px`,
+          width: `${Math.round(width)}px`,
+          maxWidth: `${maxW}px`,
+          zIndex: '20000',
+        };
+  }
+
+  @HostListener('window:resize')
+  onWinResize(): void {
+    if (this.paletteOpen) this.closePicker();
+  }
+
+  iconEntry(id?: string | null): { id: string; cls: string } {
+    const key = String(id || '').trim().toLowerCase();
+    return this.iconPalette.find((ic) => ic.id.toLowerCase() === key) || this.iconPalette[0];
   }
 
   /** Confirmación antes de cualquier cambio en BD (componente, no alert). */
@@ -219,10 +443,19 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
     this.initials = this.makeInitials(this.usuario || 'SU');
     this.loadUserProfile();
     this.reload();
+    document.addEventListener('scroll', this.onScrollClosePalette, true);
   }
 
   ngAfterViewInit(): void {
     void this.mountPortalParticles();
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('scroll', this.onScrollClosePalette, true);
+    const el = this.pickFloatRef?.nativeElement;
+    if (el?.parentElement === document.body) {
+      el.remove();
+    }
   }
 
   goHome(): void {
@@ -291,10 +524,12 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
         this.nombre = session.nombre || '';
         this.documento = session.documento || '';
         this.correo = session.correo || '';
-        this.dependencia = session.dependencia || session.roles?.[0] || '';
+        this.sessionRoles = [...(session.roles || [])].sort((a, b) => a.localeCompare(b, 'es'));
+        this.dependencia = session.dependencia || '';
         this.tipo = session.tipo || this.tipo;
         this.initials = this.makeInitials(this.nombre || this.usuario || 'SU');
-        this.menuTrailV1 = this.buildTrailFromV1Menus(session.menus || []);
+        this.v1SessionMenus = session.menus || [];
+        this.menuTrailV1 = this.buildTrailFromV1Menus(this.v1SessionMenus);
       },
       error: () => {
         /* barra de usuario sigue con datos de sesión local */
@@ -365,26 +600,33 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
 
   pickNewFamilyColor(hex: string): void {
     this.newFamily.color = hex;
+    this.closePicker();
   }
 
   pickFamilyColor(fam: MenuAdminFamily, hex: string): void {
     fam.color = hex;
+    this.closePicker();
   }
 
   pickNewFamilyIcon(id: string): void {
     this.newFamily.icon = id;
+    this.closePicker();
   }
 
   pickFamilyIcon(fam: MenuAdminFamily, id: string): void {
     fam.icon = id;
+    this.closePicker();
   }
 
   pickNewGroupIcon(id: string): void {
     this.newGroup.icon = id;
+    this.closePicker();
   }
 
   pickGroupIcon(group: MenuAdminGroup, id: string): void {
     group.icon = id;
+    this.closePicker();
+    // Marca visual inmediata; persistir con «Guardar» (ya incluye icon en renameGroup).
   }
 
   /** Mismo fondo de redes que el portal (banner + tablero). */
@@ -416,9 +658,15 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
     }
   }
 
-  reload(): void {
+  reload(opts?: {
+    keepError?: boolean;
+    keepOk?: boolean;
+    expect?: { optionId: number; moduleId: number | null; path: string; legacyChangedFrom?: number | null; requireLegacyChange?: boolean };
+  }): void {
     const token = this.session.token;
     if (!token) return;
+    const prevError = opts?.keepError ? this.error : '';
+    const prevOk = opts?.keepOk ? this.okMsg : '';
     this.loading = true;
     this.busyMsg = 'Cargando menú y catálogo…';
     this.error = '';
@@ -430,15 +678,28 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
       ),
     }).subscribe({
       next: ({ tree, catalog }) => {
-        this.families = tree?.families || [];
+        this.families = this.normalizeTree(tree?.families || []);
+        this.syncV1ParentDraftsFromTree();
         this.refreshTrailFromV2();
         if (catalog) {
-          this.catalogItems = catalog.items || [];
-          this.modules = catalog.modules || [];
+          this.catalogItems = (catalog.items || []).map((it) => ({
+            ...it,
+            moduleId: it.moduleId != null ? Number(it.moduleId) : undefined,
+            legacyMenuId: it.legacyMenuId != null ? Number(it.legacyMenuId) : undefined,
+          }));
+          this.modules = (catalog.modules || []).map((m) => ({
+            ...m,
+            id: Number(m.id),
+          }));
           this.roles = catalog.roles || [];
         }
         this.loading = false;
         if (!this.saving) this.busyMsg = '';
+        this.error = prevError;
+        this.okMsg = prevOk;
+        if (opts?.expect) {
+          this.verifySavedTarget(opts.expect);
+        }
         queueMicrotask(() => void this.mountPortalParticles());
       },
       error: (err) => {
@@ -447,6 +708,53 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
         this.error = String(err?.message || err || 'Error al cargar');
       },
     });
+  }
+
+  private findOption(optionId: number): MenuAdminOption | null {
+    for (const f of this.families || []) {
+      for (const g of f.groups || []) {
+        const hit = (g.options || []).find((o) => o.id === optionId);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  private verifySavedTarget(expect: {
+    optionId: number;
+    moduleId: number | null;
+    path: string;
+    legacyChangedFrom?: number | null;
+    /** Solo exigir otro V1 si el módulo/path de curso cambió de verdad. */
+    requireLegacyChange?: boolean;
+  }): void {
+    const opt = this.findOption(expect.optionId);
+    if (!opt) return;
+    const moduleOk =
+      expect.moduleId == null || Number(opt.moduleId) === Number(expect.moduleId);
+    const pathOk = !expect.path || String(opt.path || '') === expect.path;
+    if (!moduleOk || !pathOk) {
+      this.error =
+        'Tras recargar, módulo/path no quedaron en BD. El b-sso de suma-dev no aplicó el guardado — redeployá el WAR nuevo.';
+      this.okMsg = '';
+      return;
+    }
+    const newLegacy = opt.legacyMenuId != null ? Number(opt.legacyMenuId) : null;
+    const prev = expect.legacyChangedFrom != null ? Number(expect.legacyChangedFrom) : null;
+    if (prev != null && newLegacy != null && prev !== newLegacy) {
+      this.okMsg = `Módulo/path OK. V1 actualizado: #${prev} → #${newLegacy}`;
+      this.error = '';
+      return;
+    }
+    if (expect.requireLegacyChange && prev != null && newLegacy === prev) {
+      this.error =
+        `Módulo/path OK, pero V1 sigue #${prev}. El puente no se realineó al nuevo módulo.`;
+      this.okMsg = '';
+      return;
+    }
+    if (newLegacy != null) {
+      this.okMsg = this.okMsg || `Módulo/path OK. V1 actual: #${newLegacy}`;
+    }
   }
 
   iconOf(fam: MenuAdminFamily): string {
@@ -756,6 +1064,22 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
       .slice(0, 80);
   }
 
+  /** Catálogo con puente V1 ya conocido (valores permitidos sugeridos). */
+  catalogItemsWithV1(): MenuAdminCatalogItem[] {
+    return (this.catalogItems || []).filter((it) => !!it.legacyMenuId);
+  }
+
+  /**
+   * Al elegir opción del catálogo, sugerir V1 + módulo/path permitidos
+   * (mismos datos que traía el alta SQL / target V2).
+   */
+  onLinkCatalogItemChange(): void {
+    const item = this.catalogItems.find((it) => it.id === this.linkForm.menuItemId);
+    this.linkForm.legacyMenuId = item?.legacyMenuId != null ? Number(item.legacyMenuId) : null;
+    this.linkForm.moduleId = item?.moduleId != null ? Number(item.moduleId) : null;
+    this.linkForm.path = (item?.path || '').trim();
+  }
+
   filteredRoles(): MenuAdminRole[] {
     const q = (this.roleFilter || '').trim().toLowerCase();
     const list = !q
@@ -782,6 +1106,27 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
 
   roleName(id: number): string {
     return this.roles.find((r) => r.id === id)?.nombreRole || String(id);
+  }
+
+  /** Roles asignados a la opción en V2 (quién puede verla), no los roles del usuario logueado. */
+  optionRoleSummary(opt: MenuAdminOption): string {
+    const ids = opt.roleIds || [];
+    if (!ids.length) return 'ningún rol (no se ve en portal)';
+    return ids.map((id) => this.roleName(id)).join(', ');
+  }
+
+  /** True si algún rol de la opción coincide con los roles de tu sesión SSO. */
+  currentUserWouldSeeOption(opt: MenuAdminOption): boolean {
+    const assigned = (opt.roleIds || []).map((id) => this.roleName(id));
+    if (!assigned.length || !this.sessionRoles.length) return false;
+    const session = new Set(this.sessionRoles.map((r) => r.toUpperCase()));
+    return assigned.some((name) => session.has(name.toUpperCase()));
+  }
+
+  openUserRolesPanel(ev: Event): void {
+    ev.stopPropagation();
+    this.accentPanelOpen = false;
+    this.userPanelOpen = true;
   }
 
   clearDraftRoles(): void {
@@ -861,7 +1206,7 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
         .subscribe({
           next: () => {
             this.endSave();
-            this.okMsg = `Grupo «${name}» actualizado (V2 + V1 si aplica)`;
+            this.okMsg = `Grupo «${name}» actualizado (icono «${group.icon || 'folder'}»). Redeploy WAR si el portal aún muestra carpeta/archivo.`;
           },
           error: (err) => {
             this.endSave();
@@ -909,6 +1254,317 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
           this.error = String(err?.message || err);
         },
       });
+    });
+  }
+
+  /** Compara ids de módulo en el select (number vs string del API). */
+  sameModuleId(a: number | null, b: number | null): boolean {
+    if (a == null && b == null) return true;
+    if (a == null || b == null) return false;
+    return Number(a) === Number(b);
+  }
+
+  private syncV1ParentDraftsFromTree(): void {
+    for (const fam of this.families || []) {
+      for (const g of fam.groups || []) {
+        for (const o of g.options || []) {
+          if (o.legacyV1ParentMenuId != null) {
+            this.v1ParentDraft[o.id] = Number(o.legacyV1ParentMenuId);
+          }
+        }
+      }
+    }
+  }
+
+  /** Ruta visible en portal V2 (cubos). */
+  v2WherePath(fam: MenuAdminFamily, group: MenuAdminGroup, opt: MenuAdminOption): string {
+    return [fam.name, group.name, opt.title].filter(Boolean).join(' › ');
+  }
+
+  /** Carpetas raíz del menú V1 que ve tu sesión (candidatas para colgar la hoja). */
+  v1RootFolderChoices(): { id: number; titulo: string }[] {
+    return (this.v1SessionMenus || [])
+      .map((m) => ({ id: Number(m.id), titulo: String(m.titulo || m.descripcion || '').trim() }))
+      .filter((m) => m.id > 0 && m.titulo);
+  }
+
+  v1ParentTitleForOption(opt: MenuAdminOption): string {
+    const draftId = this.v1ParentDraft[opt.id];
+    const id =
+      draftId != null
+        ? draftId
+        : opt.legacyV1ParentMenuId != null
+          ? Number(opt.legacyV1ParentMenuId)
+          : null;
+    if (id == null) return '';
+    const fromSession = this.v1RootFolderChoices().find((c) => c.id === id)?.titulo;
+    if (fromSession) return fromSession;
+    return opt.legacyV1ParentTitle || `menú #${id}`;
+  }
+
+  /** Cómo se vería la hoja en el menú lateral V1 (carpeta › opción). */
+  v1WherePath(opt: MenuAdminOption, group: MenuAdminGroup): string {
+    const leaf = (opt.title || '').trim() || 'opción';
+    if (!opt.legacyMenuId) {
+      return `Aún sin puente V1 — tras guardar módulo/path y roles. Por defecto carpeta del grupo «${group.name}».`;
+    }
+    const parent = this.v1ParentTitleForOption(opt);
+    if (!parent) {
+      return `Hoja #${opt.legacyMenuId} — elegí carpeta V1 abajo (ej. Gestión de Usuarios).`;
+    }
+    return `${parent} › ${leaf}`;
+  }
+
+  v1DefaultParentHint(group: MenuAdminGroup): string {
+    return `Si no elegís otra: carpeta del grupo V2 «${group.name}» (url v2g:${group.code}).`;
+  }
+
+  setV1ParentDraft(optionId: number, parentId: number | null): void {
+    this.v1ParentDraft = { ...this.v1ParentDraft, [optionId]: parentId };
+  }
+
+  async saveV1ParentPlacement(opt: MenuAdminOption, fam: MenuAdminFamily, group: MenuAdminGroup): Promise<void> {
+    const parentId = this.v1ParentDraft[opt.id];
+    if (parentId == null) {
+      this.error = 'Elegí una carpeta del menú V1 (ej. Gestión de Usuarios).';
+      return;
+    }
+    if (!opt.legacyMenuId) {
+      this.error = 'Primero guardá módulo/path para crear el puente V1 de la opción.';
+      return;
+    }
+    const folder = this.v1RootFolderChoices().find((c) => c.id === parentId)?.titulo || `#${parentId}`;
+    if (
+      !(await this.confirmModify(
+        `En V1 la opción «${opt.title}» quedará bajo «${folder}». ` +
+          `En V2 sigue en «${fam.name} › ${group.name}».`
+      ))
+    ) {
+      return;
+    }
+    this.withToken((token) => {
+      this.beginSave('Guardando ubicación V1…');
+      this.menuAdmin
+        .renameItem(token, opt.id, {
+          title: (opt.title || '').trim() || undefined,
+          v1ParentMenuId: parentId,
+        })
+        .subscribe({
+          next: () => {
+            this.endSave();
+            opt.legacyV1ParentMenuId = parentId;
+            opt.legacyV1ParentTitle = folder;
+            this.okMsg = `V1: «${folder} › ${opt.title}». V2 sin cambios: ${this.v2WherePath(fam, group, opt)}.`;
+            this.reload({ keepOk: true });
+          },
+          error: (err) => {
+            this.endSave();
+            this.error = String(err?.error?.result || err?.message || err);
+          },
+        });
+    });
+  }
+
+  private normalizeTree(families: MenuAdminFamily[]): MenuAdminFamily[] {
+    return (families || []).map((f) => ({
+      ...f,
+      groups: (f.groups || []).map((g) => ({
+        ...g,
+        options: (g.options || []).map((o) => ({
+          ...o,
+          groupId: o.groupId != null ? Number(o.groupId) : Number(g.id),
+          moduleId: o.moduleId != null ? Number(o.moduleId) : undefined,
+          legacyMenuId: o.legacyMenuId != null ? Number(o.legacyMenuId) : undefined,
+          legacyV1ParentMenuId:
+            (o as MenuAdminOption).legacyV1ParentMenuId != null
+              ? Number((o as MenuAdminOption).legacyV1ParentMenuId)
+              : undefined,
+          legacyV1ParentTitle: (o as MenuAdminOption).legacyV1ParentTitle,
+          roleIds: (o.roleIds || []).map((r) => Number(r)),
+          ...({
+            _lastSavedModuleId: o.moduleId != null ? Number(o.moduleId) : undefined,
+          } as object),
+        })),
+      })),
+    }));
+  }
+
+
+  /**
+   * V1 permitido del catálogo para el par módulo+path (curso legacy).
+   * Si el puente actual no calza, hay que cambiar legacy_menu_id al guardar.
+   */
+  private resolveLegacyForModulePath(
+    moduleId: number | null,
+    path: string,
+    excludeItemId?: number
+  ): number | null {
+    const p = (path || '').trim().toLowerCase();
+    if (!p || moduleId == null) return null;
+    const hits = (this.catalogItems || []).filter((it) => {
+      if (excludeItemId != null && Number(it.id) === Number(excludeItemId)) return false;
+      if (it.legacyMenuId == null) return false;
+      if (Number(it.moduleId) !== Number(moduleId)) return false;
+      return String(it.path || '').trim().toLowerCase() === p;
+    });
+    if (!hits.length) return null;
+    // Preferir el legacy más bajo (opción histórica / SQL)
+    hits.sort((a, b) => Number(a.legacyMenuId) - Number(b.legacyMenuId));
+    return Number(hits[0].legacyMenuId);
+  }
+
+  private applyItemState(opt: MenuAdminOption, state: MenuAdminItemState | void | undefined): void {
+    if (!state) return;
+    if (state.moduleId !== undefined) {
+      opt.moduleId = state.moduleId != null ? Number(state.moduleId) : undefined;
+    }
+    if (state.path !== undefined) {
+      opt.path = state.path || '';
+    }
+    if (state.legacyMenuId !== undefined) {
+      opt.legacyMenuId = state.legacyMenuId != null ? Number(state.legacyMenuId) : undefined;
+    }
+    if (state.enabled != null) {
+      opt.enabled = !!state.enabled;
+    }
+    if (state.title) {
+      opt.title = state.title;
+    }
+    const mod = this.modules.find((m) => Number(m.id) === Number(opt.moduleId));
+    opt.moduleCode = mod?.codigo;
+    (opt as MenuAdminOption & { _lastSavedModuleId?: number })._lastSavedModuleId =
+      opt.moduleId != null ? Number(opt.moduleId) : undefined;
+  }
+
+  /**
+   * Guardar módulo/path:
+   * 1) renameItem (módulo/path + autoResolve V1) — WAR nuevo
+   * 2) link-option de refuerzo por si el target no aplicó
+   */
+  async saveOptionTarget(opt: MenuAdminOption): Promise<void> {
+    const path = (opt.path || '').trim();
+    const wantedModuleId = opt.moduleId != null ? Number(opt.moduleId) : null;
+    const prevLegacy = opt.legacyMenuId != null ? Number(opt.legacyMenuId) : null;
+    const prevModuleId =
+      (opt as MenuAdminOption & { _lastSavedModuleId?: number })._lastSavedModuleId ?? null;
+    const moduleCourseChanged =
+      prevModuleId != null && wantedModuleId != null && Number(prevModuleId) !== Number(wantedModuleId);
+    const resolvedLegacy = this.resolveLegacyForModulePath(wantedModuleId, path, opt.id);
+    const wantedLegacy =
+      resolvedLegacy != null && resolvedLegacy !== prevLegacy ? resolvedLegacy : null;
+    const mod = this.modules.find((m) => Number(m.id) === wantedModuleId);
+    const modLabel = mod?.codigo || (wantedModuleId != null ? String(wantedModuleId) : 'sin módulo');
+    const groupId = opt.groupId != null ? Number(opt.groupId) : null;
+    if (!groupId) {
+      this.error = 'No se pudo guardar: falta groupId de la opción. Recargá la página.';
+      return;
+    }
+    const v1Hint =
+      wantedLegacy != null
+        ? `V1 pasará de #${prevLegacy ?? '—'} a #${wantedLegacy}`
+        : `V1 se realineará (hoy #${prevLegacy ?? 'sin puente'}; no se conserva un puente ajeno)` ;
+    if (
+      !(await this.confirmModify(
+        `Se guardará módulo «${modLabel}» / path «${path || '—'}» de «${opt.title}». ${v1Hint}.`
+      ))
+    ) {
+      return;
+    }
+    this.withToken((token) => {
+      this.beginSave('Guardando módulo / path (V1 automático)…');
+      const finish = (state: MenuAdminItemState | void | undefined, note?: string) => {
+        this.endSave();
+        if (state) {
+          this.applyItemState(opt, state);
+          this.okMsg = state.note || note ||
+            `Módulo/path guardados; V1 ${opt.legacyMenuId ? '#' + opt.legacyMenuId : 'sin puente'} para «${opt.title}»`;
+        } else {
+          this.okMsg = note || 'Módulo/path enviados.';
+        }
+        this.reload({
+          keepOk: true,
+          keepError: true,
+          expect: {
+            optionId: opt.id,
+            moduleId: wantedModuleId,
+            path,
+            legacyChangedFrom: prevLegacy,
+            requireLegacyChange: moduleCourseChanged,
+          },
+        });
+      };
+      // Primero renameItem: realinea V1 aunque el módulo en BD ya sea el mismo
+      this.menuAdmin
+        .renameItem(token, opt.id, {
+          title: (opt.title || '').trim() || undefined,
+          enabled: opt.enabled,
+          path,
+          moduleId: wantedModuleId,
+          legacyMenuId: wantedLegacy ?? undefined,
+          autoResolveLegacy: true,
+        })
+        .subscribe({
+          next: (state) => {
+            const moduleOk =
+              !state ||
+              wantedModuleId == null ||
+              Number(state.moduleId) === wantedModuleId;
+            if (moduleOk) {
+              finish(state);
+              return;
+            }
+            // Refuerzo target si el WAR no aplicó moduleId en rename
+            const linkBody: {
+              groupId: number;
+              menuItemId: number;
+              sortOrder?: number;
+              moduleId?: number;
+              path?: string;
+              legacyMenuId?: number;
+            } = {
+              groupId,
+              menuItemId: opt.id,
+              sortOrder: opt.sortOrder,
+            };
+            if (wantedModuleId != null) linkBody.moduleId = wantedModuleId;
+            if (path) linkBody.path = path;
+            if (wantedLegacy != null) linkBody.legacyMenuId = wantedLegacy;
+            else if (state?.legacyMenuId != null) linkBody.legacyMenuId = Number(state.legacyMenuId);
+            this.menuAdmin.linkOption(token, linkBody).subscribe({
+              next: () => finish(state, 'V1 alineado; módulo reforzado con link-option'),
+              error: () => finish(state),
+            });
+          },
+          error: (err) => {
+            // Fallback: al menos persistir target
+            const linkBody: {
+              groupId: number;
+              menuItemId: number;
+              sortOrder?: number;
+              moduleId?: number;
+              path?: string;
+              legacyMenuId?: number;
+            } = {
+              groupId,
+              menuItemId: opt.id,
+              sortOrder: opt.sortOrder,
+            };
+            if (wantedModuleId != null) linkBody.moduleId = wantedModuleId;
+            if (path) linkBody.path = path;
+            if (wantedLegacy != null) linkBody.legacyMenuId = wantedLegacy;
+            this.menuAdmin.linkOption(token, linkBody).subscribe({
+              next: () =>
+                finish(
+                  undefined,
+                  `Target guardado vía link-option. Align V1 falló: ${err?.message || err}`
+                ),
+              error: (err2) => {
+                this.endSave();
+                this.error = String(err2?.message || err?.message || err);
+              },
+            });
+          },
+        });
     });
   }
 
@@ -1041,14 +1697,103 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
     });
   }
 
+  get groupCodeTrimmed(): string {
+    return (this.newGroup.code || '').trim();
+  }
+
+  get groupNameTrimmed(): string {
+    return (this.newGroup.name || '').trim();
+  }
+
+  get groupCodeError(): string | null {
+    const c = this.groupCodeTrimmed;
+    const showEmpty = this.groupFormAttempted || this.groupCodeTouched;
+    if (!c) {
+      return showEmpty ? 'El código es obligatorio' : null;
+    }
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]{1,79}$/.test(c)) {
+      return 'Usá letras, números o guión (ej. gestor-prueba)';
+    }
+    if (c.toLowerCase() === 'menu-admin') {
+      return '«menu-admin» es un path de opción, no código de grupo. Usá p.ej. gestor-prueba';
+    }
+    return null;
+  }
+
+  get groupNameError(): string | null {
+    const n = this.groupNameTrimmed;
+    const showEmpty = this.groupFormAttempted || this.groupNameTouched;
+    if (!n) {
+      return showEmpty ? 'El nombre es obligatorio' : null;
+    }
+    if (n.length < 2) {
+      return 'El nombre debe tener al menos 2 caracteres';
+    }
+    return null;
+  }
+
+  get canCreateGroup(): boolean {
+    return !this.groupCodeError && !this.groupNameError && !!this.groupCodeTrimmed && !!this.groupNameTrimmed;
+  }
+
+  onGroupCodeInput(): void {
+    this.groupFormError = '';
+    const raw = this.newGroup.code || '';
+    const normalized = raw.replace(/\s+/g, '-');
+    if (normalized !== raw) {
+      this.newGroup.code = normalized;
+    }
+  }
+
+  onGroupNameInput(): void {
+    this.groupFormError = '';
+  }
+
+  onGroupCodeBlur(): void {
+    this.groupCodeTouched = true;
+  }
+
+  onGroupNameBlur(): void {
+    this.groupNameTouched = true;
+  }
+
+  private resetGroupForm(): void {
+    this.newGroup = { code: '', name: '', icon: 'folder' };
+    this.groupFormAttempted = false;
+    this.groupCodeTouched = false;
+    this.groupNameTouched = false;
+    this.groupFormError = '';
+  }
+
+  private groupApiError(err: unknown): string {
+    const e = err as { error?: { result?: unknown }; message?: unknown };
+    if (typeof e?.error?.result === 'string' && e.error.result.trim()) {
+      return e.error.result;
+    }
+    if (typeof e?.message === 'string' && e.message.trim()) {
+      return e.message;
+    }
+    return String(err || 'No se pudo crear el grupo');
+  }
+
   async createGroup(fam: MenuAdminFamily): Promise<void> {
-    const code = this.newGroup.code.trim();
-    const name = this.newGroup.name.trim();
-    if (!code || !name) {
-      this.error = 'Código y nombre del grupo son obligatorios';
+    this.groupFormAttempted = true;
+    this.groupCodeTouched = true;
+    this.groupNameTouched = true;
+    this.groupFormError = '';
+    this.error = '';
+    if (!this.canCreateGroup) {
+      this.groupFormError = 'Completá los campos obligatorios (código y nombre).';
       return;
     }
-    if (!(await this.confirmModify(`Se agregará el grupo «${name}» en «${fam.name}».`))) return;
+    const code = this.groupCodeTrimmed;
+    const name = this.groupNameTrimmed;
+    const dupLocal = (fam.groups || []).some((g) => (g.code || '').toLowerCase() === code.toLowerCase());
+    if (dupLocal) {
+      this.groupFormError = `Ya hay un grupo «${code}» en este cubo. Usá otro código.`;
+      return;
+    }
+    if (!(await this.confirmModify(`Se agregará el grupo «${name}» (${code}) en «${fam.name}».`))) return;
     this.withToken((token) => {
       this.beginSave('Creando grupo…');
       this.menuAdmin
@@ -1062,13 +1807,16 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
         .subscribe({
           next: () => {
             this.endSave();
-            this.newGroup = { code: '', name: '', icon: 'folder' };
-            this.okMsg = 'Grupo creado';
-            this.reload();
+            this.resetGroupForm();
+            this.okMsg = `Grupo «${name}» creado`;
+            this.openFamilyIds = new Set([...this.openFamilyIds, fam.id]);
+            this.reload({ keepOk: true });
           },
           error: (err) => {
             this.endSave();
-            this.error = String(err?.message || err);
+            const msg = this.groupApiError(err);
+            this.groupFormError = msg;
+            this.error = msg;
           },
         });
     });
@@ -1090,19 +1838,33 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
         sortOrder: number;
         moduleId?: number;
         path?: string;
+        legacyMenuId?: number;
       } = {
         groupId: group.id,
         menuItemId: this.linkForm.menuItemId!,
         sortOrder: (group.options.length + 1) * 10,
       };
+      const path = (this.linkForm.path || '').trim();
       if (this.linkForm.moduleId) {
         body.moduleId = this.linkForm.moduleId;
-        body.path = (this.linkForm.path || '').trim();
+        body.path = path;
+      } else if (path) {
+        // Portal nativo (ej. menu-admin) o path conocido: el BE completa módulo desde V1
+        body.path = path;
+      }
+      if (this.linkForm.legacyMenuId) {
+        body.legacyMenuId = this.linkForm.legacyMenuId;
       }
       this.menuAdmin.linkOption(token, body).subscribe({
         next: () => {
           this.endSave();
-          this.linkForm = { menuItemId: null, moduleId: null, path: '', itemQuery: '' };
+          this.linkForm = {
+            menuItemId: null,
+            moduleId: null,
+            path: '',
+            itemQuery: '',
+            legacyMenuId: null,
+          };
           this.okMsg = 'Opción enlazada al grupo';
           this.reload();
         },
@@ -1149,22 +1911,31 @@ export class MenuAdminPage implements OnInit, AfterViewInit {
   async saveRoles(opt: MenuAdminOption): Promise<void> {
     if (
       !(await this.confirmModify(
-        `Se actualizarán los roles de «${opt.title}» (${this.draftRoleIds.length} seleccionado(s)).`
+        `Se actualizarán los roles de «${opt.title}» (${this.draftRoleIds.length} seleccionado(s)). ` +
+          `También se completa el puente V1 (carpeta del grupo + permiso del rol).`
       ))
     ) {
       return;
     }
     this.withToken((token) => {
-      this.beginSave('Guardando roles…');
+      this.beginSave('Guardando roles y puente V1…');
       this.menuAdmin.setOptionRoles(token, { menuItemId: opt.id, roleIds: this.draftRoleIds }).subscribe({
         next: () => {
           this.endSave();
           opt.roleIds = [...this.draftRoleIds];
-          this.okMsg = `Roles de «${opt.title}» guardados (${this.draftRoleIds.length})`;
+          const groupName =
+            this.families
+              .flatMap((f) => f.groups || [])
+              .find((g) => g.id === opt.groupId)?.name || 'su grupo';
+          this.okMsg =
+            `Roles de «${opt.title}» guardados (${this.draftRoleIds.length}). ` +
+            `En V1 debe verse bajo la carpeta «${groupName}» tras re-login` +
+            (opt.legacyMenuId ? ` (hoy puente #${opt.legacyMenuId})` : '');
+          this.reload({ keepOk: true });
         },
         error: (err) => {
           this.endSave();
-          this.error = String(err?.message || err);
+          this.error = String(err?.error?.result || err?.message || err);
         },
       });
     });

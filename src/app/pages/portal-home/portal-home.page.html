@@ -359,6 +359,21 @@
                 </button>
               </div>
               <ul class="user-panel-list">
+                @if (visibleSessionRoles.length) {
+                  <li class="user-panel-roles">
+                    <span class="user-panel-ico" aria-hidden="true">👤</span>
+                    <span class="user-panel-roles-body">
+                      <span class="user-panel-roles-title">
+                        Roles de sesión — {{ visibleSessionRoles.length }}
+                      </span>
+                      <span class="user-panel-roles-chips">
+                        @for (rol of visibleSessionRoles; track rol) {
+                          <span class="user-panel-role-chip">{{ rol }}</span>
+                        }
+                      </span>
+                    </span>
+                  </li>
+                }
                 <li>
                   <span class="user-panel-ico" aria-hidden="true">🪪</span>
                   <span>{{ documento || usuario || '—' }}</span>
@@ -367,10 +382,12 @@
                   <span class="user-panel-ico" aria-hidden="true">✉</span>
                   <span>{{ correo || 'Sin correo en sesión' }}</span>
                 </li>
-                <li>
-                  <span class="user-panel-ico" aria-hidden="true">🏛</span>
-                  <span>{{ dependencia || perfil || tipo || '—' }}</span>
-                </li>
+                @if (visibleDependencia) {
+                  <li>
+                    <span class="user-panel-ico" aria-hidden="true">🏛</span>
+                    <span>{{ visibleDependencia }}</span>
+                  </li>
+                }
               </ul>
               <a class="user-panel-profile" routerLink="/portal/menu-admin" (click)="userPanelOpen = false"
                 >Gestor de contenido y ubicación de cubos</a
