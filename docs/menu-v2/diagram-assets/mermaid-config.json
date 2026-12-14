@@ -1,0 +1,5 @@
+{
+  "theme": "dark",
+  "flowchart": { "curve": "basis", "htmlLabels": true },
+  "er": { "layoutDirection": "TB" }
+}

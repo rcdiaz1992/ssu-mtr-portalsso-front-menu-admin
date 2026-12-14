@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ER · Asignación de roles (gestionRoles)</title>
+  <style>
+    :root { --bg:#0b1220; --line:#334155; --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; --ok:#34d399; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; overflow:hidden; }
+    body { font-family:"Segoe UI","IBM Plex Sans",system-ui,sans-serif; color:var(--text);
+      background: radial-gradient(900px 420px at 0% 0%, #1e3a5f 0%, transparent 55%), var(--bg); }
+    header { padding:14px 18px; border-bottom:1px solid var(--line); background:rgba(2,6,23,.9); }
+    .kicker { color:var(--accent); font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin:0 0 4px; }
+    h1 { margin:0; font-size:1.2rem; }
+    .lead { margin:6px 0 0; color:var(--muted); font-size:.92rem; max-width:920px; }
+    .wrap { height:calc(100% - 92px); display:flex; flex-direction:column; padding:10px 14px; }
+    .notes { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:8px; }
+    .card { background:rgba(15,23,42,.9); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:.86rem; }
+    .card h3 { margin:0 0 6px; color:var(--accent); font-size:.78rem; text-transform:uppercase; }
+    .card p, .card li { margin:0; color:#cbd5e1; line-height:1.4; }
+    .ok { color:var(--ok); }
+    .zoom-viewer { flex:1; min-height:0; display:flex; flex-direction:column; background:#020617; border:1px solid #1e293b; border-radius:12px; overflow:hidden; }
+    .zoom-toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 10px; border-bottom:1px solid #1e293b; }
+    .zoom-toolbar button { background:#1e293b; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:5px 10px; cursor:pointer; font-weight:700; }
+    .zoom-label,.zoom-hint { color:var(--muted); font-size:.84rem; }
+    .zoom-hint { margin-left:auto; }
+    .zoom-stage { flex:1; min-height:0; overflow:auto; cursor:grab; }
+    .zoom-canvas { display:inline-block; transform-origin:0 0; }
+    .zoom-stage img { display:block; max-width:none; height:auto; pointer-events:none; user-select:none; }
+    @media (max-width:900px){ .notes{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="kicker">sga_auth · SSO Admin · gestionRoles</div>
+    <h1>Diagrama entidad-relación · asignación de roles</h1>
+    <p class="lead">Cómo se relacionan usuario, rol, detalle de trámite y la visibilidad del menú del portal.</p>
+  </header>
+  <div class="wrap">
+    <div class="notes">
+      <div class="card">
+        <h3>Vigente</h3>
+        <p class="ok"><code>usuario_role</code></p>
+        <p>Juan tiene el perfil OCE_SOPORTE. Lo usa la sesión.</p>
+      </div>
+      <div class="card">
+        <h3>Trámite</h3>
+        <p class="ok"><code>usuario_role_det</code></p>
+        <p>Solicitud, tipo documento y adjunto de la asignación.</p>
+      </div>
+      <div class="card">
+        <h3>Menú portal</h3>
+        <p class="ok"><code>role_menu_item</code></p>
+        <p>Qué opciones puede ver ese rol (capa separada).</p>
+      </div>
+    </div>
+    <div class="zoom-viewer" data-zoom-default="1">
+      <div class="zoom-toolbar">
+        <button type="button" data-zoom-out>−</button>
+        <button type="button" data-zoom-in>+</button>
+        <button type="button" data-zoom-reset>100%</button>
+        <button type="button" data-zoom-fit>Ajustar</button>
+        <span class="zoom-label" data-zoom-label>100%</span>
+        <span class="zoom-hint">rueda / arrastrar</span>
+      </div>
+      <div class="zoom-stage"><div class="zoom-canvas">
+        <img src="https://raw.githubusercontent.com/rcdiaz1992/ssu-mtr-portalsso-front-menu-admin/portalsso-backend/docs/menu-v2/diagram-assets/10-er-asignacion-roles.svg" alt="ER asignación de roles" onerror="this.onerror=null;this.src='diagram-assets/10-er-asignacion-roles.svg'" />
+      </div></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var root = document.querySelector('.zoom-viewer');
+      var stage = root.querySelector('.zoom-stage');
+      var canvas = root.querySelector('.zoom-canvas');
+      var img = root.querySelector('img');
+      var label = root.querySelector('[data-zoom-label]');
+      var MIN=0.1, MAX=3, STEP=0.1;
+      function getScale(){ var s=parseFloat(root.getAttribute('data-zoom-scale')||'1'); return isFinite(s)?s:1; }
+      function apply(){
+        var scale=getScale(), w=img.naturalWidth||1200, h=img.naturalHeight||800;
+        canvas.style.transformOrigin='0 0';
+        canvas.style.transform='scale('+scale+')';
+        canvas.style.width=w+'px'; canvas.style.height=h+'px';
+        canvas.style.marginRight=Math.max(0,w*scale-w)+'px';
+        canvas.style.marginBottom=Math.max(0,h*scale-h)+'px';
+        label.textContent=Math.round(scale*100)+'%';
+      }
+      function setZoom(n){ root.setAttribute('data-zoom-scale', String(Math.min(MAX, Math.max(MIN, n)))); apply(); }
+      function fit(){ var w=img.naturalWidth||1200, h=img.naturalHeight||800; setZoom(Math.min(1, Math.max(MIN, Math.min((stage.clientWidth-24)/w,(stage.clientHeight-24)/h)))); }
+      root.querySelector('[data-zoom-in]').onclick=function(){ setZoom(getScale()+STEP); };
+      root.querySelector('[data-zoom-out]').onclick=function(){ setZoom(getScale()-STEP); };
+      root.querySelector('[data-zoom-reset]').onclick=function(){ setZoom(1); };
+      root.querySelector('[data-zoom-fit]').onclick=fit;
+      stage.addEventListener('wheel', function(e){ e.preventDefault(); setZoom(getScale()+(e.deltaY<0?STEP:-STEP)); }, {passive:false});
+      var dragging=false,sx=0,sy=0,left=0,top=0;
+      stage.addEventListener('pointerdown', function(e){ dragging=true; sx=e.clientX; sy=e.clientY; left=stage.scrollLeft; top=stage.scrollTop; try{stage.setPointerCapture(e.pointerId);}catch(err){} });
+      stage.addEventListener('pointermove', function(e){ if(!dragging) return; stage.scrollLeft=left-(e.clientX-sx); stage.scrollTop=top-(e.clientY-sy); });
+      stage.addEventListener('pointerup', function(){ dragging=false; });
+      function boot(){ setZoom(1); }
+      if (img.complete && img.naturalWidth) boot(); else img.addEventListener('load', boot);
+    })();
+  </script>
+</body>
+</html>

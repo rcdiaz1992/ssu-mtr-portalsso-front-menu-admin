@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flujo admin · Dual-write V1+V2</title>
+  <style>
+    :root { --bg:#0b1220; --line:#2a3b55; --text:#e8eef8; --muted:#9aabbf; --v2:#5aa7ff; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; color: var(--text);
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(900px 420px at 8% -10%, #1a3358 0%, transparent 55%), var(--bg);
+    }
+    body { display: flex; flex-direction: column; padding: 16px 16px 12px; }
+    .kicker { color: var(--v2); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+    h1 { margin: 0 0 4px; font-size: 1.35rem; }
+    .lead { color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+    .links a { color: #7dd3fc; font-weight: 600; text-decoration: none; margin-right: 14px; font-size: .9rem; }
+    .frame { flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #020617; }
+    iframe { width: 100%; height: 100%; border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="kicker">Menu-admin · Archify</div>
+  <h1>Dual-write: un alta, V1 + V2</h1>
+  <p class="lead">Diagrama Archify con zoom. Misma opción en Portal V2 y menú V1 vía <code>legacy_menu_id</code>.</p>
+  <div class="links">
+    <a href="dual-write-sistema.html" target="_blank" rel="noopener">Sistema</a>
+    <a href="dual-write-sql.html" target="_blank" rel="noopener">SQL / tablas</a>
+    <a href="presentacion-flujo-sistema-sql.html" target="_blank" rel="noopener">Presentación 2 pantallas</a>
+  </div>
+  <div class="frame">
+    <iframe src="dual-write-sistema.html" title="Archify dual-write sistema"></iframe>
+  </div>
+</body>
+</html>

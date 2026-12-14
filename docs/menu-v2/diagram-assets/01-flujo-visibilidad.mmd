@@ -1,0 +1,23 @@
+flowchart LR
+  A([La persona entra<br/>al portal]) --> B{¿Tiene sesión<br/>iniciada?}
+  B -->|No| X1([Pedir inicio<br/>de sesión])
+  B -->|Sí| C[Revisar qué permisos<br/>tiene asignados]
+  C --> D[Preparar el menú<br/>que puede ver]
+  D --> E{¿Tiene permiso<br/>para alguna opción?}
+  E -->|No| X2([Entra, pero no ve<br/>opciones / cubos])
+  E -->|Sí| F[Mostrar cubos<br/>y submenús]
+  F --> G{¿La opción está<br/>colocada en un cubo?}
+  G -->|No| H([Tiene permiso, pero<br/>no aparece en pantalla])
+  G -->|Sí| I[Se muestra la opción]
+  I --> J{La persona<br/>hace clic}
+  J --> K{¿A dónde debe ir?}
+  K -->|Sistema anterior| L([Abrir pantalla<br/>del sistema clásico])
+  K -->|Portal nuevo| M([Abrir pantalla<br/>del portal])
+  K -->|Sin destino| X3([No puede abrir:<br/>falta configuración])
+
+  style A fill:#0ea5e9,stroke:#0369a1,color:#04111f
+  style L fill:#34d399,stroke:#059669,color:#052e1b
+  style M fill:#34d399,stroke:#059669,color:#052e1b
+  style X1 fill:#f87171,stroke:#b91c1c,color:#1f0a0a
+  style X2 fill:#fbbf24,stroke:#b45309,color:#1f1405
+  style X3 fill:#f87171,stroke:#b91c1c,color:#1f0a0a

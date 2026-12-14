@@ -130,7 +130,7 @@
           @for (card of v2SideMenus(); track card.id) {
             <details class="nav-group" open>
               <summary [attr.title]="card.name">
-                <span class="icon-dot icon-dot--ti"><i class="ti ti-folder"></i></span>
+                <span class="icon-dot icon-dot--ti"><i [class]="v2MenuIconOf(card)"></i></span>
                 <span class="nav-label">{{ card.name }}</span>
               </summary>
               <div class="nav-children">
@@ -359,6 +359,21 @@
                 </button>
               </div>
               <ul class="user-panel-list">
+                @if (visibleSessionRoles.length) {
+                  <li class="user-panel-roles">
+                    <span class="user-panel-ico" aria-hidden="true">👤</span>
+                    <span class="user-panel-roles-body">
+                      <span class="user-panel-roles-title">
+                        Roles de sesión — {{ visibleSessionRoles.length }}
+                      </span>
+                      <span class="user-panel-roles-chips">
+                        @for (rol of visibleSessionRoles; track rol) {
+                          <span class="user-panel-role-chip">{{ rol }}</span>
+                        }
+                      </span>
+                    </span>
+                  </li>
+                }
                 <li>
                   <span class="user-panel-ico" aria-hidden="true">🪪</span>
                   <span>{{ documento || usuario || '—' }}</span>
@@ -367,10 +382,12 @@
                   <span class="user-panel-ico" aria-hidden="true">✉</span>
                   <span>{{ correo || 'Sin correo en sesión' }}</span>
                 </li>
-                <li>
-                  <span class="user-panel-ico" aria-hidden="true">🏛</span>
-                  <span>{{ dependencia || perfil || tipo || '—' }}</span>
-                </li>
+                @if (visibleDependencia) {
+                  <li>
+                    <span class="user-panel-ico" aria-hidden="true">🏛</span>
+                    <span>{{ visibleDependencia }}</span>
+                  </li>
+                }
               </ul>
               <a class="user-panel-profile" routerLink="/portal/menu-admin" (click)="userPanelOpen = false"
                 >Gestor de contenido y ubicación de cubos</a
@@ -753,7 +770,7 @@
                               (click)="toggleV2Menu(card, $event)"
                               >
                               <span class="v2-dd-mi" aria-hidden="true"
-                                ><i class="ti ti-folder"></i
+                                ><i [class]="v2MenuIconOf(card)"></i
                               ></span>
                               <span class="v2-dd-t">{{ card.name }}</span>
                               <span class="v2-dd-cnt">{{ card.available }}</span>

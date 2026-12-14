@@ -1,0 +1,28 @@
+flowchart TB
+  subgraph PERSONAS["Personas y permisos"]
+    U[Persona usuaria]
+    R[Perfil / rol]
+    UR[Asignación<br/>persona ↔ perfil]
+    U --- UR
+    R --- UR
+  end
+
+  subgraph MENU["Menú del portal"]
+    C[Cubo<br/>ej. Importación]
+    S[Submenú<br/>ej. Principal]
+    O[Opción<br/>ej. Gestión de roles]
+    C --> S
+    S --> O
+  end
+
+  subgraph DESTINO["Al hacer clic"]
+    D[Pantalla de destino<br/>sistema anterior o portal nuevo]
+    O --> D
+  end
+
+  R -->|define qué opciones ve| O
+
+  style U fill:#60a5fa,stroke:#2563eb,color:#04111f
+  style C fill:#34d399,stroke:#059669,color:#052e1b
+  style O fill:#fbbf24,stroke:#b45309,color:#1f1405
+  style D fill:#c4b5fd,stroke:#7c3aed,color:#1f0a2e

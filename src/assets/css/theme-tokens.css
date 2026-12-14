@@ -192,12 +192,7 @@ html[data-portal-theme="claro"] {
   );
   --theme-panel: linear-gradient(180deg, #ffffff 0%, var(--theme-bg-1) 100%);
   --theme-topbar: linear-gradient(180deg, #ffffff 0%, var(--theme-bg-1) 100%);
-  --theme-card: linear-gradient(
-    155deg,
-    #ffffff 0%,
-    var(--theme-bg-4) 55%,
-    var(--theme-bg-1) 100%
-  );
+  --theme-card: #ffffff;
   --theme-page: radial-gradient(
       1000px 580px at 50% 12%,
       color-mix(in srgb, var(--theme-accent) 14%, transparent),
@@ -209,22 +204,7 @@ html[data-portal-theme="claro"] {
       color-mix(in srgb, var(--theme-accent) 12%, #e8f0f7) 48%,
       color-mix(in srgb, var(--theme-accent) 16%, #dce7f2) 100%
     );
-  --theme-board: radial-gradient(
-      820px 480px at 12% 8%,
-      color-mix(in srgb, var(--theme-accent) 12%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      560px 380px at 92% 82%,
-      color-mix(in srgb, var(--theme-accent) 8%, transparent),
-      transparent 55%
-    ),
-    linear-gradient(
-      165deg,
-      color-mix(in srgb, var(--theme-accent) 5%, #fbfcfe) 0%,
-      color-mix(in srgb, var(--theme-accent) 9%, #f0f5fa) 48%,
-      color-mix(in srgb, var(--theme-accent) 12%, #e5eef6) 100%
-    );
+  --theme-board: #f7fafc;
   /* Banner claro: navy del menú lateral */
   --theme-banner: linear-gradient(
     115deg,
@@ -354,87 +334,19 @@ html[data-portal-accent="neutro"]:not([data-portal-theme]) {
   --ux-card: var(--theme-card);
 }
 
-/* —— Claro · paletas pastel por acento (fondos que combinan) —— */
-html[data-portal-theme="claro"][data-portal-accent="neutro"] {
-  --theme-page: radial-gradient(900px 520px at 48% 16%, rgba(148, 163, 184, 0.1), transparent 62%),
-    linear-gradient(165deg, #f8fafc 0%, #eef2f6 45%, #e2e8f0 100%);
-  --theme-board: linear-gradient(165deg, #fcfdfe 0%, #f4f6f9 50%, #ebeef3 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="oro"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(212, 175, 55, 0.14), transparent 64%),
-    linear-gradient(165deg, #fffdf7 0%, #faf3e0 48%, #f3e6c8 100%);
-  --theme-board: linear-gradient(165deg, #fffefb 0%, #fbf6ea 50%, #f5ecd6 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="azul"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(19, 87, 166, 0.12), transparent 64%),
-    linear-gradient(165deg, #f5f9fd 0%, #e4eef8 48%, #d0e0f0 100%);
-  --theme-board: linear-gradient(165deg, #fafcfe 0%, #eef5fb 50%, #e0ebf5 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="teal"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(15, 157, 138, 0.12), transparent 64%),
-    linear-gradient(165deg, #f3fbf9 0%, #dff3ee 48%, #c8e8e0 100%);
-  --theme-board: linear-gradient(165deg, #f9fdfc 0%, #eaf7f3 50%, #d8efe8 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="cielo"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(31, 122, 212, 0.13), transparent 64%),
-    linear-gradient(165deg, #f3f9ff 0%, #ddeefc 48%, #c5e0f8 100%);
-  --theme-board: linear-gradient(165deg, #f8fbff 0%, #eaf4fc 50%, #d9ebf8 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="coral"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(224, 122, 95, 0.14), transparent 64%),
-    linear-gradient(165deg, #fff8f5 0%, #fce8e0 48%, #f5d5c8 100%);
-  --theme-board: linear-gradient(165deg, #fffcfa 0%, #faf0eb 50%, #f3e0d7 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="verde"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(47, 158, 106, 0.12), transparent 64%),
-    linear-gradient(165deg, #f4fbf6 0%, #e0f3e8 48%, #c9e8d5 100%);
-  --theme-board: linear-gradient(165deg, #f9fdfb 0%, #ebf7f0 50%, #d9eee3 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="indigo"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(79, 70, 229, 0.12), transparent 64%),
-    linear-gradient(165deg, #f6f6ff 0%, #e4e5fb 48%, #d0d2f5 100%);
-  --theme-board: linear-gradient(165deg, #fafaff 0%, #eeeffc 50%, #e0e2f7 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="violeta"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(139, 92, 246, 0.13), transparent 64%),
-    linear-gradient(165deg, #faf7ff 0%, #eee4fc 48%, #e0d0f8 100%);
-  --theme-board: linear-gradient(165deg, #fcfaff 0%, #f4eefc 50%, #ebe0f8 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="ambar"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(217, 119, 6, 0.12), transparent 64%),
-    linear-gradient(165deg, #fffbf3 0%, #fceed6 48%, #f5dfb5 100%);
-  --theme-board: linear-gradient(165deg, #fffdf8 0%, #faf4e6 50%, #f3e8cf 100%);
-  --form-page-bg: var(--theme-page);
-}
-
-html[data-portal-theme="claro"][data-portal-accent="vino"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(159, 18, 57, 0.1), transparent 64%),
-    linear-gradient(165deg, #fff7f9 0%, #f8e4ea 48%, #efcfd9 100%);
-  --theme-board: linear-gradient(165deg, #fffbfc 0%, #f9eef2 50%, #f1dee6 100%);
-  --form-page-bg: var(--theme-page);
-}
-
+/* Claro: tablero sin tinte/sombreado pastel (V1, V2 y menú admin). */
+html[data-portal-theme="claro"][data-portal-accent="neutro"],
+html[data-portal-theme="claro"][data-portal-accent="oro"],
+html[data-portal-theme="claro"][data-portal-accent="azul"],
+html[data-portal-theme="claro"][data-portal-accent="teal"],
+html[data-portal-theme="claro"][data-portal-accent="cielo"],
+html[data-portal-theme="claro"][data-portal-accent="coral"],
+html[data-portal-theme="claro"][data-portal-accent="verde"],
+html[data-portal-theme="claro"][data-portal-accent="indigo"],
+html[data-portal-theme="claro"][data-portal-accent="violeta"],
+html[data-portal-theme="claro"][data-portal-accent="ambar"],
+html[data-portal-theme="claro"][data-portal-accent="vino"],
 html[data-portal-theme="claro"][data-portal-accent="menta"] {
-  --theme-page: radial-gradient(960px 540px at 50% 14%, rgba(20, 184, 166, 0.12), transparent 64%),
-    linear-gradient(165deg, #f2fdfa 0%, #d9f5ef 48%, #bfeae1 100%);
-  --theme-board: linear-gradient(165deg, #f8fefc 0%, #e8f8f4 50%, #d5f0e9 100%);
-  --form-page-bg: var(--theme-page);
+  --theme-board: #f7fafc;
+  --theme-card: #ffffff;
 }

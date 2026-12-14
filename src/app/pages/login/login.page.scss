@@ -65,14 +65,20 @@
   height: 2.85rem;
   border: 1.5px solid color-mix(in srgb, var(--an-primary, #0b5cab) 35%, #c5d0db);
   border-radius: 0.45rem;
-  background: color-mix(in srgb, #fff 92%, var(--an-primary, #0b5cab) 8%);
-  color: var(--an-ink, #1a2430);
+  background: #ffffff;
+  color: #0b2748;
+  -webkit-text-fill-color: #0b2748;
+  caret-color: #1357a6;
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .otp-digit:focus {
@@ -80,12 +86,66 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--an-primary, #0b5cab) 22%, transparent);
 }
 
-html[data-portal-theme='oscuro'] .otp-digit {
-  background: color-mix(in srgb, #0f1720 88%, var(--an-primary, #4ea1ff) 12%);
-  border-color: color-mix(in srgb, var(--an-primary, #4ea1ff) 40%, #334155);
-  color: #f1f5f9;
+.otp-digit:active {
+  transform: scale(0.98);
 }
 
+/* Día: casillas claras, texto navy */
+:host-context(html[data-portal-theme='claro']) .otp-digit,
+html[data-portal-theme='claro'] .otp-digit {
+  background: #ffffff !important;
+  border-color: rgba(19, 87, 166, 0.35) !important;
+  color: #0b2748 !important;
+  -webkit-text-fill-color: #0b2748 !important;
+  caret-color: #1357a6 !important;
+}
+
+:host-context(html[data-portal-theme='claro']) .otp-field__label,
+html[data-portal-theme='claro'] .otp-field__label {
+  color: #5b6b7f;
+}
+
+/* Noche: casillas oscuras, texto blanco (evita letras invisibles) */
+:host-context(html[data-portal-theme='oscuro']) .otp-digit,
+html[data-portal-theme='oscuro'] .otp-digit {
+  background: #121820 !important;
+  border-color: rgba(144, 202, 249, 0.45) !important;
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #90caf9 !important;
+}
+
+:host-context(html[data-portal-theme='oscuro']) .otp-digit:focus,
+html[data-portal-theme='oscuro'] .otp-digit:focus {
+  border-color: #90caf9 !important;
+  box-shadow: 0 0 0 3px rgba(144, 202, 249, 0.28) !important;
+}
+
+:host-context(html[data-portal-theme='oscuro']) .otp-field__label,
 html[data-portal-theme='oscuro'] .otp-field__label {
-  color: #94a3b8;
+  color: #cbd5e1;
+}
+
+:host-context(html[data-portal-theme='oscuro']) .otp-digit:-webkit-autofill,
+:host-context(html[data-portal-theme='oscuro']) .otp-digit:-webkit-autofill:hover,
+:host-context(html[data-portal-theme='oscuro']) .otp-digit:-webkit-autofill:focus,
+html[data-portal-theme='oscuro'] .otp-digit:-webkit-autofill,
+html[data-portal-theme='oscuro'] .otp-digit:-webkit-autofill:hover,
+html[data-portal-theme='oscuro'] .otp-digit:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f8fafc !important;
+  color: #f8fafc !important;
+  caret-color: #90caf9 !important;
+  box-shadow: 0 0 0 1000px #121820 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #121820 inset !important;
+  transition: background-color 99999s ease-out;
+}
+
+:host-context(html[data-portal-theme='oscuro']) .trust-device,
+html[data-portal-theme='oscuro'] .trust-device {
+  color: rgba(243, 247, 255, 0.85);
+}
+
+:host-context(html[data-portal-theme='oscuro']) .kc-entry__hint,
+html[data-portal-theme='oscuro'] .kc-entry__hint {
+  color: rgba(203, 213, 225, 0.9);
 }

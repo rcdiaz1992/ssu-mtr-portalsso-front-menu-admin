@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portal, menú y roles — Auditoría de seguridad</title>
+  <link rel="stylesheet" href="an-deck.css" />
+</head>
+<body>
+  <div class="deck" id="deck">
+    <div class="rgb-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <!-- 1 -->
+    <section class="slide active" data-slide="0">
+      <div class="slide-top">
+        <div class="brand-mark">
+          <img src="assets/logo-an-brand.png" alt="Aduana Nacional" />
+          <div class="org">Aduana Nacional<small>Portal unificado · Menú y roles</small></div>
+        </div>
+      </div>
+      <div class="hero">
+        <p class="slide-kicker">Auditoría · seguridad de la información</p>
+        <h1>Portal, menú y roles:<br />mejor control de acceso</h1>
+        <p>Qué se gana al administrar el menú por pantalla, con roles claros y sin depender de cambios SQL directos.</p>
+        <div class="meta">
+          <span class="chip">Menú administrable</span>
+          <span class="chip">Roles por opción</span>
+          <span class="chip">Trazabilidad</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="slide" data-slide="1">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Vocabulario</p>
+          <h2 class="slide-title">Abreviaturas en breve</h2>
+          <p class="slide-sub">Para seguir la presentación sin jerga.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <table class="data glossary-table">
+          <thead>
+            <tr><th>Abreviatura</th><th>Explicación breve</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>UX</strong></td><td>Experiencia de usuario: pantallas e interacción del portal</td></tr>
+            <tr><td><strong>SSO</strong></td><td>Inicio de sesión único para varios sistemas</td></tr>
+            <tr><td><strong>b-sso</strong></td><td>Backend SSO de SUMA: sesión operativa y menú por roles</td></tr>
+            <tr><td><strong>OCE</strong></td><td>Operador de Comercio Exterior (no administra el menú global)</td></tr>
+            <tr><td><strong>Módulos</strong></td><td>Apps de negocio (ingreso, salida, aforo…) abiertas desde el portal</td></tr>
+            <tr><td><strong>Legacy</strong></td><td>Sistemas ya existentes que siguen en uso</td></tr>
+            <tr><td><strong>Menú V1 / V2</strong></td><td>Histórico vs menú nuevo administrable por pantalla</td></tr>
+            <tr><td><strong>MFA</strong></td><td>Segundo factor (p. ej. código al correo)</td></tr>
+            <tr><td><strong>IdP</strong></td><td>Proveedor de identidad (Keycloak)</td></tr>
+            <tr><td><strong>JWT</strong></td><td>Credencial digital de sesión</td></tr>
+            <tr><td><strong>SQL</strong></td><td>Consultas directas a BD (se busca evitarlas para el menú)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="slide" data-slide="2">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Arquitectura</p>
+          <h2 class="slide-title">Qué es (y qué no es) cada pieza</h2>
+          <p class="slide-sub">Separar portal, SSO y OCE evita asumir permisos donde no existen.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="cards">
+          <article class="card">
+            <span class="tag">Portal · UX</span>
+            <h3>Pantalla del usuario</h3>
+            <p>Login, hub y menú visible. Presenta opciones; no es el dueño único de los permisos.</p>
+          </article>
+          <article class="card">
+            <span class="tag">SSO · b-sso</span>
+            <h3>Puerta de acceso</h3>
+            <p>Sesión operativa y menú según roles. Fuente de verdad de qué puede ver cada perfil.</p>
+          </article>
+          <article class="card">
+            <span class="tag">OCE</span>
+            <h3>Operadores</h3>
+            <p>Registro y gestión de operadores. No administra el menú global del portal.</p>
+          </article>
+          <article class="card">
+            <span class="tag">Módulos</span>
+            <h3>Apps de negocio</h3>
+            <p>Ingreso, salida, aforo… Se abren desde el menú con sesión válida (sistemas legacy).</p>
+          </article>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span><strong>Implicación:</strong> auditar el menú es auditar <strong>acceso + roles</strong>, no solo la pantalla.</span></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="slide" data-slide="3">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Gestión del menú</p>
+          <h2 class="slide-title">Mejora frente a la operación actual</h2>
+          <p class="slide-sub">De cambios manuales en base de datos a administración controlada por pantalla.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Ventajas de la mejora</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span><strong>Menú por pantalla</strong>: se publica y ordena sin consultas SQL directas a la base.</span></li>
+              <li><span class="bullet"></span><span><strong>Mejor manejo de roles</strong>: cada opción se asocia a perfiles de forma guiada.</span></li>
+              <li><span class="bullet"></span><span><strong>Más seguridad</strong>: menos intervención manual en tablas críticas.</span></li>
+              <li><span class="bullet"></span><span><strong>Trazabilidad</strong>: se puede revisar qué cambió, quién habilitó y a quién afecta.</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Limitaciones de lo actual (que se mejoran)</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span><strong>Dependencia de SQL</strong>: cambios de menú hechos a mano en base de datos.</span></li>
+              <li><span class="bullet"></span><span><strong>Mayor riesgo operativo</strong>: un ajuste mal hecho podía afectar otras opciones.</span></li>
+              <li><span class="bullet"></span><span><strong>Poca trazabilidad</strong>: difícil demostrar quién habilitó qué y cuándo.</span></li>
+              <li><span class="bullet"></span><span><strong>Control disperso</strong>: permisos menos visibles para auditoría y soporte.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>Se cierra un vacío del modelo anterior: administrar menú y roles desde un lugar controlado, con foco en seguridad.</span></div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="slide" data-slide="4">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Autorización</p>
+          <h2 class="slide-title">Quién es vs qué puede ver</h2>
+          <p class="slide-sub">Los roles de la persona y los permisos de cada opción del menú son cosas distintas.</p>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Ventajas del control nuevo</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Se ve con claridad qué roles tiene la persona en sesión.</span></li>
+              <li><span class="bullet"></span><span>Cada opción del menú declara quién puede verla.</span></li>
+              <li><span class="bullet"></span><span>Se aplica mínimo privilegio: solo lo necesario.</span></li>
+              <li><span class="bullet"></span><span>Opciones sensibles quedan mejor resguardadas.</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Práctica anterior / malentendidos</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Creer que “tener un rol” ya abre todo el menú.</span></li>
+              <li><span class="bullet"></span><span>Cambios de permisos poco visibles para quien audita.</span></li>
+              <li><span class="bullet"></span><span>Publicar accesos sin revisión formal de perfiles.</span></li>
+              <li><span class="bullet"></span><span>Confundir soporte de usuario con administración de menú.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="slide" data-slide="5">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Seguridad de la información</p>
+          <h2 class="slide-title">Qué se fortalece</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Controles que mejoran</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Solo perfiles autorizados administran el menú.</span></li>
+              <li><span class="bullet"></span><span>La visibilidad se decide en servidor, no solo “ocultando” en pantalla.</span></li>
+              <li><span class="bullet"></span><span>Queda rastro de altas y cambios de roles.</span></li>
+              <li><span class="bullet"></span><span>Se refuerza: sin permiso no hay acceso, aunque se conozca la ruta.</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Debilidades del esquema anterior</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Cambios poco auditables hechos directo en base de datos.</span></li>
+              <li><span class="bullet"></span><span>Difícil demostrar quién tenía acceso a qué opción.</span></li>
+              <li><span class="bullet"></span><span>Mayor chance de error humano en ajustes manuales.</span></li>
+              <li><span class="bullet"></span><span>Gobernanza débil sobre opciones sensibles.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>El menú organiza el acceso; la seguridad se completa con roles claros y revisión periódica.</span></div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="slide" data-slide="6">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Operación</p>
+          <h2 class="slide-title">Publicar una opción con control</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="flow">
+          <div class="flow-step">
+            <div class="n">1</div>
+            <h3>Definir</h3>
+            <p>Nombre, ubicación y módulo de negocio.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">2</div>
+            <h3>Asignar roles</h3>
+            <p>Solo los perfiles que deben verla.</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">3</div>
+            <h3>Publicar</h3>
+            <p>Desde el administrador de menú (sin SQL).</p>
+          </div>
+          <div class="flow-step">
+            <div class="n">4</div>
+            <h3>Verificar</h3>
+            <p>Probar con un usuario del perfil correcto.</p>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>Mismo flujo sirve para portal nuevo y para mantener alineado el menú histórico durante la transición.</span></div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="slide" data-slide="7">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Checklist</p>
+          <h2 class="slide-title">Preguntas para auditoría</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <table class="data">
+          <thead>
+            <tr><th>#</th><th>Pregunta</th><th>Qué se espera ver</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>¿Quién puede administrar el menú?</td><td>Perfiles autorizados y controlados</td></tr>
+            <tr><td>2</td><td>¿Se evita el SQL directo para cambios?</td><td>Administración por pantalla</td></tr>
+            <tr><td>3</td><td>¿Cada opción tiene roles claros?</td><td>Permisos revisables por ítem</td></tr>
+            <tr><td>4</td><td>¿Hay rastro de cambios?</td><td>Evidencia de altas y modificaciones</td></tr>
+            <tr><td>5</td><td>¿El acceso se valida de verdad?</td><td>Control en servidor / módulos, no solo UI</td></tr>
+          </tbody>
+        </table>
+        <div class="tip"><span class="bulb">💡</span><span>Foco de auditoría: seguridad de la información y trazabilidad del acceso.</span></div>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="slide" data-slide="8">
+      <div class="slide-top">
+        <div>
+          <p class="slide-kicker">Cierre</p>
+          <h2 class="slide-title">Balance para la presentación</h2>
+        </div>
+        <div class="brand-mark"><img src="assets/logo-an-brand.png" alt="" /></div>
+      </div>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-col pro">
+            <div class="compare-head"><span class="ico">✓</span> Se está mejorando</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Menú administrable por pantalla, con mejor control de roles.</span></li>
+              <li><span class="bullet"></span><span>Menos dependencia de consultas SQL directas.</span></li>
+              <li><span class="bullet"></span><span>Más trazabilidad para seguridad y auditoría.</span></li>
+              <li><span class="bullet"></span><span>Portal unificado con acceso según perfil.</span></li>
+            </ul>
+          </div>
+          <div class="compare-col con">
+            <div class="compare-head"><span class="ico">!</span> Lo que se deja atrás</div>
+            <ul class="compare-list">
+              <li><span class="bullet"></span><span>Cambios manuales en base de datos para el menú.</span></li>
+              <li><span class="bullet"></span><span>Poca visibilidad de quién habilitó qué.</span></li>
+              <li><span class="bullet"></span><span>Mayor riesgo de error humano en ajustes ad hoc.</span></li>
+              <li><span class="bullet"></span><span>Gobernanza débil sobre opciones sensibles.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="tip"><span class="bulb">💡</span><span>← → navegar · F pantalla completa · Esc al inicio.</span></div>
+      </div>
+    </section>
+
+    <p class="help">← → navegar · F pantalla completa</p>
+    <div class="nav">
+      <span class="counter" id="counter">1 / 9</span>
+      <button type="button" id="prev" aria-label="Anterior">‹</button>
+      <button type="button" id="next" aria-label="Siguiente">›</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const slides = [...document.querySelectorAll(".slide")];
+      let i = 0;
+      const counter = document.getElementById("counter");
+      function show(n) {
+        i = (n + slides.length) % slides.length;
+        slides.forEach((s, idx) => s.classList.toggle("active", idx === i));
+        counter.textContent = (i + 1) + " / " + slides.length;
+      }
+      document.getElementById("prev").onclick = () => show(i - 1);
+      document.getElementById("next").onclick = () => show(i + 1);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(i + 1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1); }
+        if (e.key === "Escape") show(0);
+        if (e.key === "f" || e.key === "F") {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+          else document.exitFullscreen?.();
+        }
+      });
+      show(0);
+    })();
+  </script>
+</body>
+</html>

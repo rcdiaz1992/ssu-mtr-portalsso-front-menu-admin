@@ -18,6 +18,8 @@ export interface MenuV2MenuCard {
   familyId: string;
   familyName: string;
   color: string;
+  /** Clave de icono del grupo (menu_group.icon). */
+  icon?: string;
   options: MenuV2OptionRef[];
   /** Opciones visibles con permiso SSO. */
   available: number;
@@ -73,7 +75,8 @@ export interface BuildMenuV2Options {
 }
 
 /** Fallback si no hay acento de tema (tonos institucionales). */
-const FAMILY_COLORS = [
+/** Paleta de colores de cubos (menú admin + fallback V2). */
+export const MENU_CUBE_PALETTE = [
   '#1f6fb2',
   '#0f7a6c',
   '#0e7490',
@@ -88,7 +91,9 @@ const FAMILY_COLORS = [
   '#b45309',
   '#475569',
   '#15803d',
-];
+] as const;
+
+const FAMILY_COLORS = MENU_CUBE_PALETTE;
 
 /** Pasos de matiz alrededor del acento (cubos distintos pero misma familia). */
 const HUE_STEPS = [0, 28, 56, 84, 112, 148, 188, 220, 252, 288, 318, 340];
@@ -150,16 +155,28 @@ function accentHarmonic(accentHex: string, index: number): string {
   }
 }
 
-/** Lucide (bosquejo) → Tabler Icons del portal. */
+/** Lucide (catálogo / BD) → Tabler Icons del portal. */
 const ICON_MAP: Record<string, string> = {
+  box: 'ti ti-box',
+  folder: 'ti ti-folder',
+  'folder-open': 'ti ti-folder-open',
   'file-input': 'ti ti-file-import',
+  'file-up': 'ti ti-upload',
+  'file-output': 'ti ti-file-export',
+  'file-minus': 'ti ti-file-minus',
+  'file-text': 'ti ti-file-text',
+  'file-search': 'ti ti-file-search',
+  'file-signature': 'ti ti-file-certificate',
+  'file-box': 'ti ti-package',
   plane: 'ti ti-plane',
   'plane-takeoff': 'ti ti-plane-departure',
+  'plane-landing': 'ti ti-plane-arrival',
   truck: 'ti ti-truck',
   warehouse: 'ti ti-building-warehouse',
   'scan-eye': 'ti ti-eye',
-  'file-search': 'ti ti-file-search',
+  'scan-line': 'ti ti-scan',
   'book-open': 'ti ti-book',
+  'book-marked': 'ti ti-bookmark',
   factory: 'ti ti-building-factory-2',
   'building-2': 'ti ti-building',
   landmark: 'ti ti-building-bank',
@@ -168,7 +185,63 @@ const ICON_MAP: Record<string, string> = {
   star: 'ti ti-star',
   settings: 'ti ti-settings',
   'credit-card': 'ti ti-credit-card',
+  users: 'ti ti-users',
+  'users-round': 'ti ti-users',
+  'user-check': 'ti ti-user-check',
+  'user-cog': 'ti ti-user-cog',
+  'id-card': 'ti ti-id',
+  shield: 'ti ti-shield',
+  'shield-check': 'ti ti-shield-check',
+  'shield-alert': 'ti ti-shield-exclamation',
+  briefcase: 'ti ti-briefcase',
+  receipt: 'ti ti-receipt',
+  upload: 'ti ti-upload',
+  mail: 'ti ti-mail',
+  'mail-warning': 'ti ti-mail-exclamation',
+  'calendar-days': 'ti ti-calendar',
+  'log-out': 'ti ti-logout',
+  'log-in': 'ti ti-login',
+  'life-buoy': 'ti ti-lifebuoy',
+  container: 'ti ti-container',
+  'clipboard-check': 'ti ti-clipboard-check',
+  'clipboard-list': 'ti ti-clipboard-list',
+  'clipboard-pen': 'ti ti-clipboard',
+  boxes: 'ti ti-boxes',
+  package: 'ti ti-package',
+  'package-plus': 'ti ti-package',
+  'alert-triangle': 'ti ti-alert-triangle',
+  anchor: 'ti ti-anchor',
+  'badge-check': 'ti ti-circle-check',
+  'bar-chart-3': 'ti ti-chart-bar',
+  'bell-ring': 'ti ti-bell',
+  calculator: 'ti ti-calculator',
+  car: 'ti ti-car',
+  clock: 'ti ti-clock',
+  coins: 'ti ti-coins',
+  'door-open': 'ti ti-door',
+  flag: 'ti ti-flag',
+  gauge: 'ti ti-gauge',
+  gavel: 'ti ti-hammer',
+  inbox: 'ti ti-inbox',
+  'key-round': 'ti ti-key',
+  'list-checks': 'ti ti-list-check',
+  'message-square-text': 'ti ti-message',
+  'pie-chart': 'ti ti-chart-pie',
+  route: 'ti ti-route',
+  scale: 'ti ti-scale',
+  'send-to-back': 'ti ti-layers-subtract',
+  ship: 'ti ti-ship',
+  'shopping-bag': 'ti ti-shopping-bag',
+  'sliders-horizontal': 'ti ti-adjustments-horizontal',
+  vote: 'ti ti-checkbox',
+  zap: 'ti ti-bolt',
+  'layout-grid': 'ti ti-layout-grid',
 };
+
+/** Paleta de iconos existentes (clave BD = lucide → clase Tabler). */
+export const MENU_CUBE_ICON_PALETTE: ReadonlyArray<{ id: string; cls: string }> = Object.keys(ICON_MAP)
+  .sort((a, b) => a.localeCompare(b))
+  .map((id) => ({ id, cls: ICON_MAP[id] }));
 
 function norm(s: string): string {
   return String(s || '')
@@ -242,6 +315,7 @@ interface PortalMenuV2ApiMenu {
   familyId?: string;
   familyName?: string;
   color?: string;
+  icon?: string;
   options?: PortalMenuV2ApiOption[];
 }
 
@@ -307,6 +381,7 @@ export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
             familyId: String(menu.familyId || id),
             familyName: String(menu.familyName || fam.name || ''),
             color: String(menu.color || fam.color || '#1f6fb2'),
+            icon: String(menu.icon || 'folder'),
             options,
             available: options.length,
           };
@@ -330,8 +405,12 @@ export function mapPortalMenuV2FromApi(raw: unknown): MenuV2Family[] {
 }
 
 export function menuV2IconClass(icon?: string): string {
-  if (!icon) return 'ti ti-layout-grid';
-  return ICON_MAP[icon] || 'ti ti-layout-grid';
+  const raw = String(icon || '').trim();
+  if (!raw) return 'ti ti-layout-grid';
+  if (/^ti\s+ti-/i.test(raw) || raw.startsWith('ti-')) {
+    return raw.startsWith('ti ') ? raw : `ti ${raw}`;
+  }
+  return ICON_MAP[raw] || (raw ? `ti ti-${raw}` : 'ti ti-layout-grid');
 }
 
 /**
@@ -402,6 +481,7 @@ export function buildMenuV2View(
         familyId: fam.id,
         familyName: fam.name,
         color,
+        icon: menu.icon || 'folder',
         options,
         available: options.length,
       });

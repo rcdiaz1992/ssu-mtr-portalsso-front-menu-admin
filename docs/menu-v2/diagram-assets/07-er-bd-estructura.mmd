@@ -1,0 +1,97 @@
+erDiagram
+  USUARIOS ||--o{ USUARIO_ROLE : "usuario_id"
+  ROLES ||--o{ USUARIO_ROLE : "role_id"
+  ROLES ||--o{ ROLE_MENU_ITEM : "role_id"
+  MENU_ITEM ||--o{ ROLE_MENU_ITEM : "menu_item_id"
+
+  MENU_FAMILY ||--o{ MENU_GROUP : "family_id"
+  MENU_GROUP ||--o{ MENU_GROUP_ITEM : "group_id"
+  MENU_ITEM ||--o{ MENU_GROUP_ITEM : "menu_item_id"
+  MENU_ITEM ||--o| MENU_TARGET : "menu_item_id"
+  MODULOS ||--o{ MENU_TARGET : "module_id"
+  MENUS ||--o| MENU_ITEM : "legacy_menu_id"
+  MENUS ||--o{ MENU_OPCIONES : "menu_id"
+  MENUS ||--o{ MODULO_ROLE_MENU : "menu_id"
+  ROLES ||--o{ MODULO_ROLE_MENU : "role_id"
+  MODULOS ||--o{ MODULO_ROLE_MENU : "modulo_id"
+
+  MENU_FAMILY {
+    bigint id PK
+    varchar code UK "ej: demo_ingreso"
+    varchar name "ej: Importacion"
+    varchar icon "ej: file-input"
+    varchar color "ej: #1f6fb2"
+    int sort_order "ej: 50"
+    boolean enabled "ej: true"
+  }
+  MENU_GROUP {
+    bigint id PK
+    bigint family_id FK
+    varchar code UK "ej: demo_ingreso-m0"
+    varchar name "ej: Principal"
+    varchar icon "ej: folder"
+    int sort_order "ej: 10"
+  }
+  MENU_GROUP_ITEM {
+    bigint id PK
+    bigint group_id FK
+    bigint menu_item_id FK
+    int sort_order "ej: 10"
+  }
+  MENU_ITEM {
+    bigint id PK
+    varchar code "ej: portal.gestor-cubos"
+    varchar title "ej: Gestion de roles"
+    varchar item_type "ej: OPTION"
+    bigint legacy_menu_id "ej: 132 → menus.id"
+    boolean enabled "ej: true"
+  }
+  MENU_TARGET {
+    bigint id PK
+    bigint menu_item_id FK
+    bigint module_id FK "nullable si PORTAL_ROUTE"
+    varchar open_mode "LEGACY_SSO | PORTAL_ROUTE"
+    varchar path "ej: gestionRoles"
+    varchar portal_route "ej: /portal/menu-admin"
+  }
+  ROLE_MENU_ITEM {
+    bigint id PK
+    bigint role_id FK "ej: OCE_SOPORTE"
+    bigint menu_item_id FK "ej: opcion 132"
+  }
+  USUARIO_ROLE {
+    bigint usuario_id FK "ej: USUARIO_DE_PRUEBA"
+    bigint role_id FK "ej: OCE_SOPORTE"
+  }
+  ROLES {
+    bigint id PK
+    varchar nombre_role "ej: OCE_SOPORTE"
+    boolean disabled "ej: false"
+  }
+  USUARIOS {
+    bigint id PK
+    varchar usuario "ej: USUARIO_DE_PRUEBA"
+  }
+  MENUS {
+    bigint id PK "ej: 132"
+    varchar titulo "nodo menu V1"
+    varchar url
+    int orden
+  }
+  MENU_OPCIONES {
+    bigint id PK
+    bigint menu_id FK
+    varchar titulo "hoja / opcion"
+    varchar url "ej: con %ip"
+  }
+  MODULO_ROLE_MENU {
+    bigint id PK
+    bigint modulo_id FK
+    bigint role_id FK
+    bigint menu_id FK
+  }
+  MODULOS {
+    bigint id PK
+    varchar codigo "ej: sso_admin"
+    varchar url "URL base modulo"
+  }

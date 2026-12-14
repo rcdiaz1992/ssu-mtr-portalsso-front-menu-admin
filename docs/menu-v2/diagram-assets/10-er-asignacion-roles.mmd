@@ -1,0 +1,65 @@
+erDiagram
+  USUARIOS ||--o{ USUARIO_ROLE : "tiene"
+  ROLES ||--o{ USUARIO_ROLE : "asignado_a"
+  USUARIOS ||--o{ USUARIO_ROLE_DET : "tramite"
+  ROLES ||--o{ USUARIO_ROLE_DET : "tramite"
+  RH_TIPO_DOCUMENTO_SOLICITUD ||--o{ USUARIO_ROLE_DET : "tipo_doc_alta"
+  RH_TIPO_DOCUMENTO_SOLICITUD ||--o{ USUARIO_ROLE_DET : "tipo_doc_baja"
+
+  ROLES ||--o{ ROLE_MENU_ITEM : "puede_ver"
+  MENU_ITEM ||--o{ ROLE_MENU_ITEM : "visible_para"
+
+  USUARIOS {
+    bigint id PK
+    varchar usuario "ej: USUARIO_DE_PRUEBA"
+    varchar nombre
+    varchar paterno
+    varchar materno
+    varchar estado "HABILITADO / DESHABILITADO"
+  }
+
+  ROLES {
+    bigint id PK
+    varchar nombre_role UK "ej: OCE_SOPORTE"
+    varchar descripcion
+    boolean disabled
+  }
+
+  USUARIO_ROLE {
+    bigint usuario_id FK "vigente"
+    bigint role_id FK "vigente"
+  }
+
+  USUARIO_ROLE_DET {
+    bigint id PK
+    bigint usuario_id FK
+    bigint role_id FK
+    bigint tipo_documento_id FK
+    varchar numero_solicitud
+    varchar adjunto_id "CMIS"
+    bigint tipo_documento_id_del FK
+    varchar numero_solicitud_del
+    varchar adjunto_id_del
+    varchar accion "AGREGAR / ELIMINAR"
+    boolean disabled
+    varchar created_by
+    timestamp created_at
+  }
+
+  RH_TIPO_DOCUMENTO_SOLICITUD {
+    bigint id PK
+    varchar codigo
+    varchar descripcion "param SGA_PARAM"
+  }
+
+  ROLE_MENU_ITEM {
+    bigint id PK
+    bigint role_id FK
+    bigint menu_item_id FK
+  }
+
+  MENU_ITEM {
+    bigint id PK
+    varchar title "ej: Gestión de roles"
+    bigint legacy_menu_id "ej: 132"
+  }

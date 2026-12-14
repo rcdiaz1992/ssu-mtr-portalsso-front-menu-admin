@@ -1,37 +1,330 @@
-<div class="ma-page">
-  <header class="ma-head">
-    <div>
-      <button type="button" class="ma-back" (click)="back()">← Portal</button>
-      <h1>Gestor de contenido y ubicación de cubos</h1>
-      <p>Cubos como en el portal · arrastrá ⋮⋮ · cambios en BD.</p>
+<div class="ma-shell" [class.is-busy]="isBusy">
+  <app-confirm-dialog
+    [open]="confirmOpen"
+    title="¿Está seguro de que desea modificar?"
+    [message]="confirmMessage"
+    confirmLabel="Sí, modificar"
+    cancelLabel="Cancelar"
+    (confirmed)="onConfirmAccepted()"
+    (cancelled)="onConfirmCancelled()"
+  ></app-confirm-dialog>
+
+  @if (isBusy) {
+    <div class="ma-busy" role="status" aria-live="polite" aria-busy="true">
+      <div class="ma-busy-card">
+        <div class="ma-busy-spinner" aria-hidden="true"></div>
+        <p>{{ busyMsg || (loading ? 'Cargando…' : 'Guardando…') }}</p>
+        <span class="ma-busy-sub">Espere mientras responde el servicio</span>
+      </div>
     </div>
-    <div class="ma-actions">
-      <button type="button" class="ma-btn" (click)="expandAll()" [disabled]="loading">Expandir</button>
-      <button type="button" class="ma-btn" (click)="collapseAll()" [disabled]="loading">Colapsar</button>
-      <button type="button" class="ma-btn" (click)="reload()" [disabled]="loading || saving">Recargar</button>
+  }
+
+  <div
+    class="suma-banner-slot"
+    data-particles
+    data-density="0.85"
+    data-speed="1"
+    [attr.data-color]="accentHex"
+    [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
+  >
+    <div class="suma-banner-brand suma-banner-brand--shell" aria-label="SUMA · Aduana Nacional">
+      <span class="suma-banner-eyebrow">Aduana Nacional</span>
+      <h1 class="suma-banner-title">
+        <span class="visually-hidden">SUMA</span>
+        <img
+          class="suma-banner-wordmark"
+          [src]="sumaBannerSvgSrc"
+          alt=""
+          width="420"
+          height="105"
+          draggable="false"
+          aria-hidden="true"
+        />
+      </h1>
+      <p class="suma-banner-sub">Sistema Único de Modernización Aduanera</p>
+    </div>
+    <div class="bolivia-map-frame bolivia-map-frame--portal" aria-hidden="true">
+      <img
+        class="bolivia-svg"
+        [src]="boliviaBannerSvgSrc"
+        alt=""
+        width="170"
+        height="140"
+        draggable="false"
+      />
+    </div>
+    <div class="suma-banner-aduana-logo" aria-label="Aduana Nacional">
+      <img
+        class="suma-banner-aduana-logo__img suma-banner-aduana-logo__img--banner"
+        src="assets/img/logo-aduana-banner.png"
+        alt="Aduana Nacional"
+        width="368"
+        height="84"
+        draggable="false"
+      />
+    </div>
+  </div>
+
+  <header
+    class="shell-top"
+    data-particles
+    data-density="0.85"
+    data-speed="0.85"
+    [attr.data-color]="accentHex"
+    [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
+  >
+    <div class="top-left">
+      <div class="crumb crumb--home">Portal SUMA</div>
+    </div>
+    <div class="top-right">
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="goHome()"
+        aria-label="Portal SUMA · Inicio"
+        title="Portal SUMA · Inicio"
+      >
+        <svg
+          class="icon-btn-svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            fill="currentColor"
+            d="M12 3 2 12h3v8h6v-5h2v5h6v-8h3L12 3z"
+          />
+        </svg>
+      </button>
+      <div class="accent-menu" (click)="keepAccentPanel($event)">
+        <button
+          type="button"
+          class="icon-btn"
+          (click)="toggleAccentPanel($event)"
+          [attr.aria-expanded]="accentPanelOpen"
+          aria-haspopup="dialog"
+          aria-label="Color de acento"
+          title="Color de acento"
+        >
+          <span
+            class="accent-swatch-btn"
+            [style.background]="accentHex"
+            aria-hidden="true"
+          ></span>
+        </button>
+        @if (accentPanelOpen) {
+          <div class="accent-panel" role="dialog" aria-label="Elegir color de acento">
+            <p class="accent-panel-title">Acento</p>
+            <div class="accent-swatches">
+              @for (opt of accentOptions; track opt.id) {
+                <button
+                  type="button"
+                  class="accent-swatch"
+                  [class.accent-swatch--neutral]="!!opt.isNeutral"
+                  [class.is-active]="accent === opt.id"
+                  [style.--swatch]="opt.swatch"
+                  [attr.aria-label]="opt.label"
+                  [title]="opt.label"
+                  (click)="setAccent(opt.id, $event)"
+                ></button>
+              }
+            </div>
+            <span class="accent-swatch-label">{{ accentLabel }}</span>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        (click)="toggleTheme($event)"
+        [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+        [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
+      >
+        {{ theme === 'oscuro' ? '☀' : '☾' }}
+      </button>
+      <div class="user-menu" (click)="keepUserPanel($event)">
+        <button
+          type="button"
+          class="user-avatar-btn"
+          (click)="toggleUserPanel($event)"
+          [attr.aria-expanded]="userPanelOpen"
+          aria-haspopup="dialog"
+          aria-label="Datos de usuario"
+        >
+          <span class="avatar avatar--lg">{{ initials }}</span>
+        </button>
+        @if (userPanelOpen) {
+          <div class="user-panel" role="dialog" aria-label="Datos de Usuario">
+            <h2 class="user-panel-title">Datos de Usuario</h2>
+            <div class="user-panel-hero">
+              <div class="user-panel-photo" aria-hidden="true">{{ initials }}</div>
+              <strong class="user-panel-name">{{ nombre || usuario }}</strong>
+              <button type="button" class="user-panel-profile" (click)="goHomeFromPanel()">
+                Perfil de Usuario
+              </button>
+            </div>
+            <ul class="user-panel-list">
+              @if (visibleSessionRoles.length) {
+                <li class="user-panel-roles">
+                  <span class="user-panel-ico" aria-hidden="true">👤</span>
+                  <span class="user-panel-roles-body">
+                    <span class="user-panel-roles-title">
+                      Roles de sesión — {{ visibleSessionRoles.length }}
+                    </span>
+                    <span class="user-panel-roles-chips">
+                      @for (rol of visibleSessionRoles; track rol) {
+                        <span class="user-panel-role-chip">{{ rol }}</span>
+                      }
+                    </span>
+                  </span>
+                </li>
+              }
+              <li>
+                <span class="user-panel-ico" aria-hidden="true">🪪</span>
+                <span>{{ documento || usuario || '—' }}</span>
+              </li>
+              <li>
+                <span class="user-panel-ico" aria-hidden="true">✉</span>
+                <span>{{ correo || 'Sin correo en sesión' }}</span>
+              </li>
+              @if (visibleDependencia) {
+                <li>
+                  <span class="user-panel-ico" aria-hidden="true">🏛</span>
+                  <span>{{ visibleDependencia }}</span>
+                </li>
+              }
+            </ul>
+            <button type="button" class="user-panel-logout" (click)="logout()">Cerrar Sesión</button>
+          </div>
+        }
+      </div>
     </div>
   </header>
 
+  <div
+    class="ma-page home-board"
+    data-particles
+    data-density="0.7"
+    data-speed="0.9"
+    [attr.data-color]="accentHex"
+    [attr.data-link]="theme === 'oscuro' ? '#6b7280' : '#1f7ad4'"
+  >
   @if (error) {
     <p class="ma-alert ma-alert--err" role="alert">{{ error }}</p>
   }
   @if (okMsg) {
     <p class="ma-alert ma-alert--ok">{{ okMsg }}</p>
   }
-  @if (loading) {
-    <p class="ma-note">Cargando árbol…</p>
-  }
-  @if (saving) {
-    <p class="ma-note ma-note--save">Guardando en BD…</p>
+
+  @if (visibleSessionRoles.length) {
+    <aside class="ma-session-bar" aria-label="Roles de sesión">
+      <div class="ma-session-bar__label">
+        <span class="ma-session-bar__badge">Sesión</span>
+        <span>Roles de <strong>{{ nombre || usuario }}</strong></span>
+      </div>
+      <p class="ma-session-bar__chips">
+        @for (rol of visibleSessionRoles; track rol) {
+          <span class="ma-session-bar__chip">{{ rol }}</span>
+        }
+      </p>
+      <button type="button" class="ma-mini ma-session-bar__more" (click)="openUserRolesPanel($event)">
+        Ver en perfil
+      </button>
+    </aside>
   }
 
-  <section class="ma-create">
-    <h2>Nuevo cubo</h2>
-    <div class="ma-form-row">
-      <input [(ngModel)]="newFamily.code" placeholder="código (ej. demo)" />
-      <input [(ngModel)]="newFamily.name" placeholder="nombre visible" />
-      <input [(ngModel)]="newFamily.color" placeholder="#1f6fb2" />
-      <button type="button" class="ma-btn ma-btn--primary" (click)="createFamily()" [disabled]="saving">Crear cubo</button>
+  <section
+    class="ma-create"
+    [class.is-picking]="isPickerOpen('new-fam-color') || isPickerOpen('new-fam-icon')"
+  >
+    <div class="ma-create-head">
+      <div>
+        <h2>Crear cubo nuevo</h2>
+        @if (menuTrail.length) {
+          <p class="ma-menu-trail" title="Ruta de menú armada desde los cubos">
+            <span class="ma-path-label">Ruta de menú</span>
+            <span class="ma-menu-trail-path">
+              @for (crumb of menuTrail; track $index; let last = $last) {
+                <span class="ma-menu-trail-crumb">{{ crumb }}</span>
+                @if (!last) {
+                  <span class="ma-menu-trail-sep" aria-hidden="true">›</span>
+                }
+              }
+            </span>
+          </p>
+        }
+        <p class="ma-section-hint">El cubo es la tarjeta grande del portal (ej. Administración y Soporte).</p>
+        <p class="ma-section-hint ma-section-hint--dual">
+          Al crear cubo / grupo / enlazar opción también se arma la estructura V1
+          (<code>menus</code> + <code>menu_opciones</code> + puente <code>legacy_menu_id</code>).
+        </p>
+      </div>
+    </div>
+
+    <div class="ma-fields">
+      <label class="ma-field">
+        <span class="ma-label">Código</span>
+        <input [(ngModel)]="newFamily.code" placeholder="ej. admin" autocomplete="off" />
+      </label>
+      <label class="ma-field ma-field--grow">
+        <span class="ma-label">Nombre visible</span>
+        <input [(ngModel)]="newFamily.name" placeholder="ej. Administración y Soporte" autocomplete="off" />
+      </label>
+      <div class="ma-field ma-field--pick">
+        <span class="ma-label">Color</span>
+        <div class="ma-pick" [class.is-open]="isPickerOpen('new-fam-color')">
+          <button
+            type="button"
+            class="ma-pick__btn"
+            (click)="togglePicker('new-fam-color', $event)"
+            [attr.aria-expanded]="isPickerOpen('new-fam-color')"
+          >
+            <span class="ma-pick__swatch" [style.--sw]="newFamily.color" aria-hidden="true"></span>
+            <span class="ma-pick__text">{{ newFamily.color }}</span>
+            <span class="ma-pick__chev" aria-hidden="true">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="ma-field ma-field--pick">
+        <span class="ma-label">Icono</span>
+        <div class="ma-pick" [class.is-open]="isPickerOpen('new-fam-icon')">
+          <button
+            type="button"
+            class="ma-pick__btn"
+            (click)="togglePicker('new-fam-icon', $event)"
+            [attr.aria-expanded]="isPickerOpen('new-fam-icon')"
+          >
+            <span class="ma-pick__ico" aria-hidden="true"><i [class]="iconEntry(newFamily.icon).cls"></i></span>
+            <span class="ma-pick__text">{{ iconEntry(newFamily.icon).id }}</span>
+            <span class="ma-pick__chev" aria-hidden="true">▾</span>
+          </button>
+        </div>
+      </div>
+      <div class="ma-field ma-field--action">
+        <span class="ma-label ma-label--spacer" aria-hidden="true">&nbsp;</span>
+        <button type="button" class="ma-btn ma-btn--primary" (click)="createFamily()" [disabled]="isBusy">Crear cubo</button>
+      </div>
+    </div>
+
+    <div class="ma-help ma-help--inpanel" aria-label="Ayuda y atajos">
+      <div class="ma-help-copy">
+        <p class="ma-help-title">Ayuda y atajos</p>
+        <p class="ma-help-ref">
+          Orden: <b>Cubo</b> → <b>Grupo</b> → <b>Opción</b>. Arrastrá ⋮⋮ para reordenar. Los cambios se guardan en BD.
+        </p>
+        <ol class="ma-legend ma-legend--foot" aria-label="Cómo usar el gestor">
+          <li><span class="ma-legend-step">1</span> Abrí un <b>cubo</b></li>
+          <li><span class="ma-legend-step">2</span> Creá o editá un <b>grupo</b></li>
+          <li><span class="ma-legend-step">3</span> <b>Enlazá</b> una opción y asigná <b>roles</b></li>
+        </ol>
+      </div>
+      <div class="ma-actions">
+        <button type="button" class="ma-btn" (click)="expandAll()" [disabled]="isBusy">Expandir</button>
+        <button type="button" class="ma-btn" (click)="collapseAll()" [disabled]="isBusy">Colapsar</button>
+        <button type="button" class="ma-btn" (click)="reload()" [disabled]="isBusy">Recargar</button>
+      </div>
     </div>
   </section>
 
@@ -39,15 +332,17 @@
     class="ma-cubes"
     cdkDropList
     [cdkDropListData]="families"
-    [cdkDropListDisabled]="saving"
+    [cdkDropListDisabled]="isBusy"
     (cdkDropListDropped)="dropFamily($event)"
   >
     @for (fam of families; track fam.id; let fi = $index) {
       <article
         class="ma-navi"
         cdkDrag
-        [cdkDragDisabled]="saving"
+        [cdkDragDisabled]="isBusy"
         [class.is-open]="isFamilyOpen(fam.id)"
+        [class.is-disabled]="!fam.enabled"
+        [class.is-picking]="isFamilyPicking(fam)"
         [style.--c]="fam.color || '#1f6fb2'"
       >
         <div class="ma-drag-preview" *cdkDragPreview>{{ fam.name }}</div>
@@ -72,7 +367,7 @@
             </g>
           </svg>
 
-          <button type="button" class="ma-drag-handle ma-drag-handle--cube" cdkDragHandle title="Arrastrar cubo" [disabled]="saving">
+          <button type="button" class="ma-drag-handle ma-drag-handle--cube" cdkDragHandle title="Arrastrar cubo" [disabled]="isBusy">
             ⋮⋮
           </button>
 
@@ -86,12 +381,12 @@
           </div>
 
           <div class="ma-gchip-actions">
-            <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || saving" title="Subir">↑</button>
+            <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || isBusy" title="Subir">↑</button>
             <button
               type="button"
               class="ma-mini"
               (click)="moveFamily(fi, 1)"
-              [disabled]="fi === families.length - 1 || saving"
+              [disabled]="fi === families.length - 1 || isBusy"
               title="Bajar"
             >
               ↓
@@ -111,193 +406,768 @@
         @if (isFamilyOpen(fam.id)) {
           <div class="ma-panel">
             <div class="ma-panel-h">
-              <b>Editar cubo</b>
+              <span class="ma-badge ma-badge--cube">Cubo</span>
+              <b>Datos del cubo</b>
               <code class="ma-code">{{ fam.code }}</code>
             </div>
-            <div class="ma-form-row ma-panel-edit">
-              <input class="ma-input" [(ngModel)]="fam.name" (keyup.enter)="saveFamilyName(fam)" placeholder="nombre del cubo" />
-              <input class="ma-input ma-input--sm" [(ngModel)]="fam.color" placeholder="#color" />
-              <button type="button" class="ma-btn ma-btn--primary" (click)="saveFamilyName(fam)" [disabled]="saving">Guardar cubo</button>
+            <p class="ma-section-hint">Nombre, color e icono de la tarjeta en el portal.</p>
+            <div class="ma-fields ma-panel-edit">
+              <label class="ma-field ma-field--grow">
+                <span class="ma-label">Nombre</span>
+                <input
+                  class="ma-input"
+                  [(ngModel)]="fam.name"
+                  (keyup.enter)="saveFamilyName(fam)"
+                  placeholder="Nombre del cubo"
+                />
+              </label>
+              <div class="ma-field ma-field--pick">
+                <span class="ma-label">Color</span>
+                <div class="ma-pick" [class.is-open]="isPickerOpen('fam-color-' + fam.id)">
+                  <button
+                    type="button"
+                    class="ma-pick__btn"
+                    (click)="togglePicker('fam-color-' + fam.id, $event)"
+                    [attr.aria-expanded]="isPickerOpen('fam-color-' + fam.id)"
+                  >
+                    <span class="ma-pick__swatch" [style.--sw]="fam.color" aria-hidden="true"></span>
+                    <span class="ma-pick__text">{{ fam.color }}</span>
+                    <span class="ma-pick__chev" aria-hidden="true">▾</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ma-field ma-field--pick">
+                <span class="ma-label">Icono</span>
+                <div class="ma-pick" [class.is-open]="isPickerOpen('fam-icon-' + fam.id)">
+                  <button
+                    type="button"
+                    class="ma-pick__btn"
+                    (click)="togglePicker('fam-icon-' + fam.id, $event)"
+                    [attr.aria-expanded]="isPickerOpen('fam-icon-' + fam.id)"
+                  >
+                    <span class="ma-pick__ico" aria-hidden="true"><i [class]="iconEntry(fam.icon).cls"></i></span>
+                    <span class="ma-pick__text">{{ iconEntry(fam.icon).id }}</span>
+                    <span class="ma-pick__chev" aria-hidden="true">▾</span>
+                  </button>
+                </div>
+              </div>
+              <div class="ma-field ma-field--action ma-field--actions-row">
+                <span class="ma-label ma-label--spacer" aria-hidden="true">&nbsp;</span>
+                <div class="ma-actions">
+                  <button type="button" class="ma-btn ma-btn--primary" (click)="saveFamilyName(fam)" [disabled]="isBusy">
+                    Guardar cubo
+                  </button>
+                  <button
+                    type="button"
+                    class="ma-btn"
+                    [class.ma-btn--danger]="fam.enabled"
+                    (click)="toggleFamilyEnabled(fam)"
+                    [disabled]="isBusy"
+                  >
+                    {{ fam.enabled ? 'Dar de baja' : 'Reactivar' }}
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="ma-graft ma-form-row">
-              <input [(ngModel)]="newGroup.code" placeholder="código grupo" />
-              <input [(ngModel)]="newGroup.name" placeholder="nombre grupo" />
-              <button type="button" class="ma-btn" (click)="createGroup(fam)" [disabled]="saving">+ Grupo</button>
-            </div>
-
-            <div
-              class="ma-group-list"
-              cdkDropList
-              [cdkDropListData]="fam.groups"
-              [cdkDropListDisabled]="saving"
-              (cdkDropListDropped)="dropGroup($event, fam)"
-            >
-              @for (group of fam.groups; track group.id; let gi = $index; let glast = $last) {
-                <div
-                  class="ma-node ma-node--mid"
-                  cdkDrag
-                  [cdkDragDisabled]="saving"
-                  [class.is-open]="isGroupOpen(group.id)"
-                  [class.is-last]="glast"
-                >
-                  <div class="ma-drag-preview" *cdkDragPreview>
-                    <span class="ma-badge ma-badge--group">grupo</span> {{ group.name }}
+            <section class="ma-block">
+              <div class="ma-block-h">
+                <span class="ma-badge ma-badge--group">Grupo</span>
+                <h3>Grupos de este cubo</h3>
+              </div>
+              <p class="ma-section-hint">Cada grupo es una carpeta del menú lateral (ej. Gestor de menú, Gestión de Usuarios).</p>
+              <p class="ma-form-req-hint">
+                Los campos con <span class="ma-req" aria-hidden="true">*</span> son obligatorios. Código único (ej.
+                <code>gestor-prueba</code>), no uses paths de opción como <code>menu-admin</code>.
+              </p>
+              <div class="ma-fields ma-graft ma-graft--group-new">
+                <label class="ma-field" [class.is-invalid]="!!groupCodeError">
+                  <span class="ma-label">Código <span class="ma-req" title="Obligatorio">*</span></span>
+                  <input
+                    [(ngModel)]="newGroup.code"
+                    name="newGroupCode"
+                    placeholder="ej. gestor-prueba"
+                    autocomplete="off"
+                    [attr.aria-invalid]="!!groupCodeError"
+                    [attr.aria-describedby]="groupCodeError ? 'ma-group-code-err-' + fam.id : null"
+                    (ngModelChange)="onGroupCodeInput()"
+                    (blur)="onGroupCodeBlur()"
+                  />
+                  @if (groupCodeError) {
+                    <span class="ma-field-err" [id]="'ma-group-code-err-' + fam.id" role="alert">{{ groupCodeError }}</span>
+                  }
+                </label>
+                <label class="ma-field ma-field--grow" [class.is-invalid]="!!groupNameError">
+                  <span class="ma-label">Nombre <span class="ma-req" title="Obligatorio">*</span></span>
+                  <input
+                    [(ngModel)]="newGroup.name"
+                    name="newGroupName"
+                    placeholder="ej. Gestor de menú"
+                    autocomplete="off"
+                    [attr.aria-invalid]="!!groupNameError"
+                    [attr.aria-describedby]="groupNameError ? 'ma-group-name-err-' + fam.id : null"
+                    (ngModelChange)="onGroupNameInput()"
+                    (blur)="onGroupNameBlur()"
+                  />
+                  @if (groupNameError) {
+                    <span class="ma-field-err" [id]="'ma-group-name-err-' + fam.id" role="alert">{{ groupNameError }}</span>
+                  }
+                </label>
+                <div class="ma-field ma-field--pick">
+                  <span class="ma-label">Icono <span class="ma-opt">opcional</span></span>
+                  <div class="ma-pick" [class.is-open]="isPickerOpen('new-group-icon')">
+                    <button
+                      type="button"
+                      class="ma-pick__btn"
+                      (click)="togglePicker('new-group-icon', $event)"
+                      [attr.aria-expanded]="isPickerOpen('new-group-icon')"
+                    >
+                      <span class="ma-pick__ico" aria-hidden="true"><i [class]="iconEntry(newGroup.icon).cls"></i></span>
+                      <span class="ma-pick__text">{{ iconEntry(newGroup.icon).id }}</span>
+                      <span class="ma-pick__chev" aria-hidden="true">▾</span>
+                    </button>
                   </div>
-                  <div class="ma-node__rail" aria-hidden="true"></div>
-                  <div class="ma-node__body">
-                    <div class="ma-row">
-                      <button type="button" class="ma-drag-handle" cdkDragHandle title="Arrastrar grupo" [disabled]="saving">⋮⋮</button>
-                      <button type="button" class="ma-toggle" (click)="toggleGroup(group.id)">
-                        {{ isGroupOpen(group.id) ? '▾' : '▸' }}
-                      </button>
-                      <span class="ma-badge ma-badge--group">grupo</span>
-                      <input class="ma-input" [(ngModel)]="group.name" (keyup.enter)="saveGroupName(group)" />
-                      <button type="button" class="ma-mini" (click)="saveGroupName(group)" [disabled]="saving">Guardar</button>
-                      <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || saving">↑</button>
-                      <button
-                        type="button"
-                        class="ma-mini"
-                        (click)="moveGroup(fam, gi, 1)"
-                        [disabled]="gi === fam.groups.length - 1 || saving"
-                      >
-                        ↓
-                      </button>
-                      <code class="ma-code">{{ group.code }}</code>
-                      <span class="ma-count">{{ group.options.length }} opción(es)</span>
-                    </div>
+                </div>
+                <div class="ma-field ma-field--action">
+                  <span class="ma-label ma-label--spacer" aria-hidden="true">&nbsp;</span>
+                  <button
+                    type="button"
+                    class="ma-btn"
+                    (click)="createGroup(fam)"
+                    [disabled]="isBusy"
+                    [attr.title]="canCreateGroup ? 'Agregar grupo al cubo' : 'Completá código y nombre'"
+                  >
+                    + Agregar grupo
+                  </button>
+                </div>
+              </div>
+              @if (groupFormError) {
+                <p class="ma-inline-err" role="alert">{{ groupFormError }}</p>
+              }
 
-                    @if (isGroupOpen(group.id)) {
-                      <div class="ma-children">
-                        <div class="ma-link-box">
-                          <h3>Enlazar opción del catálogo</h3>
-                          <div class="ma-form-row">
-                            <input [(ngModel)]="linkForm.itemQuery" placeholder="buscar título / id / legacy…" />
-                            <select [(ngModel)]="linkForm.menuItemId">
-                              <option [ngValue]="null">— elegir opción —</option>
-                              @for (it of filteredItems(); track it.id) {
-                                <option [ngValue]="it.id">
-                                  {{ it.title }} (id {{ it.id }}{{ it.legacyMenuId ? ', legacy ' + it.legacyMenuId : '' }})
-                                </option>
-                              }
-                            </select>
-                          </div>
-                          <div class="ma-form-row">
-                            <select [(ngModel)]="linkForm.moduleId">
-                              <option [ngValue]="null">módulo (opcional)</option>
-                              @for (m of modules; track m.id) {
-                                <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
-                              }
-                            </select>
-                            <input [(ngModel)]="linkForm.path" placeholder="path (ej. gestionRoles)" />
-                            <button type="button" class="ma-btn ma-btn--primary" (click)="linkOption(group)" [disabled]="saving">
-                              Enlazar
+              <div
+                class="ma-group-list"
+                cdkDropList
+                [cdkDropListData]="fam.groups"
+                [cdkDropListDisabled]="isBusy"
+                (cdkDropListDropped)="dropGroup($event, fam)"
+              >
+                @for (group of fam.groups; track group.id; let gi = $index; let glast = $last) {
+                  <div
+                    class="ma-node ma-node--mid"
+                    cdkDrag
+                    [cdkDragDisabled]="isBusy"
+                    [class.is-open]="isGroupOpen(group.id)"
+                    [class.is-last]="glast"
+                  >
+                    <div class="ma-drag-preview" *cdkDragPreview>
+                      <span class="ma-badge ma-badge--group">grupo</span> {{ group.name }}
+                    </div>
+                    <div class="ma-node__rail" aria-hidden="true"></div>
+                    <div class="ma-node__body">
+                      <div class="ma-card ma-card--group" [class.is-disabled]="!group.enabled">
+                        <div class="ma-card-main">
+                          <button type="button" class="ma-drag-handle" cdkDragHandle title="Arrastrar grupo" [disabled]="isBusy">
+                            ⋮⋮
+                          </button>
+                          <button
+                            type="button"
+                            class="ma-toggle"
+                            (click)="toggleGroup(group.id)"
+                            [attr.aria-expanded]="isGroupOpen(group.id)"
+                            [attr.aria-label]="isGroupOpen(group.id) ? 'Cerrar grupo' : 'Abrir grupo'"
+                          >
+                            {{ isGroupOpen(group.id) ? '▾' : '▸' }}
+                          </button>
+                          <span class="ma-badge ma-badge--group">Grupo</span>
+                          <span class="ma-group-ic" aria-hidden="true" [title]="group.icon || 'folder'">
+                            <i [class]="iconClass(group.icon || 'folder')"></i>
+                          </span>
+                          <label class="ma-field ma-field--inline ma-field--grow">
+                            <span class="ma-label">Nombre del grupo</span>
+                            <input class="ma-input" [(ngModel)]="group.name" (keyup.enter)="saveGroupName(group)" />
+                          </label>
+                        </div>
+                        <div class="ma-field ma-field--pick ma-group-icons">
+                          <span class="ma-label">Icono</span>
+                          <div class="ma-pick" [class.is-open]="isPickerOpen('group-icon-' + group.id)">
+                            <button
+                              type="button"
+                              class="ma-pick__btn"
+                              (click)="togglePicker('group-icon-' + group.id, $event)"
+                              [attr.aria-expanded]="isPickerOpen('group-icon-' + group.id)"
+                            >
+                              <span class="ma-pick__ico" aria-hidden="true">
+                                <i [class]="iconEntry(group.icon || 'folder').cls"></i>
+                              </span>
+                              <span class="ma-pick__text">{{ iconEntry(group.icon || 'folder').id }}</span>
+                              <span class="ma-pick__chev" aria-hidden="true">▾</span>
                             </button>
                           </div>
                         </div>
-
-                        <ul
-                          class="ma-leaves"
-                          cdkDropList
-                          [id]="optionListId(group.id)"
-                          [cdkDropListData]="group.options"
-                          [cdkDropListConnectedTo]="optionDropListIds()"
-                          [cdkDropListDisabled]="saving"
-                          (cdkDropListDropped)="dropOption($event, group)"
-                        >
-                          @for (opt of group.options; track opt.id; let oi = $index; let olast = $last) {
-                            <li class="ma-node ma-node--leaf" cdkDrag [cdkDragDisabled]="saving" [class.is-last]="olast">
-                              <div class="ma-drag-preview" *cdkDragPreview>
-                                <span class="ma-badge ma-badge--opt">opción</span> {{ opt.title }}
-                              </div>
-                              <div class="ma-node__rail" aria-hidden="true"></div>
-                              <div class="ma-node__body">
-                                <div class="ma-row ma-row--opt">
-                                  <button type="button" class="ma-drag-handle" cdkDragHandle [disabled]="saving">⋮⋮</button>
-                                  <span class="ma-badge ma-badge--opt">opción</span>
-                                  <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
-                                  <button type="button" class="ma-mini" (click)="saveOptionTitle(opt)" [disabled]="saving">Guardar</button>
-                                  <button type="button" class="ma-mini" (click)="moveOption(group, oi, -1)" [disabled]="oi === 0 || saving">
-                                    ↑
-                                  </button>
-                                  <button
-                                    type="button"
-                                    class="ma-mini"
-                                    (click)="moveOption(group, oi, 1)"
-                                    [disabled]="oi === group.options.length - 1 || saving"
-                                  >
-                                    ↓
-                                  </button>
-                                  <button type="button" class="ma-mini" (click)="openRoles(opt)" [disabled]="saving">Roles</button>
-                                  <button
-                                    type="button"
-                                    class="ma-mini ma-mini--danger"
-                                    (click)="unlinkOption(group, opt)"
-                                    [disabled]="saving"
-                                  >
-                                    Quitar
-                                  </button>
-                                </div>
-                                <p class="ma-path">
-                                  {{ fam.name }} › {{ group.name }} › {{ opt.title }}
-                                  <span class="ma-meta-inline"
-                                    >· {{ opt.moduleCode || '—' }} · {{ opt.path || 'sin path' }} ·
-                                    {{ (opt.roleIds || []).length }} rol(es)</span
-                                  >
-                                </p>
-                                <div class="ma-reparent">
-                                  <label>Mover a otra rama</label>
-                                  <select [ngModel]="moveDraft[opt.id] ?? null" (ngModelChange)="setMoveDraft(opt.id, $event)">
-                                    <option [ngValue]="null">— grupo destino —</option>
-                                    @for (t of otherGroupTargets(group.id); track t.groupId) {
-                                      <option [ngValue]="t.groupId">{{ t.familyName }} › {{ t.groupName }}</option>
-                                    }
-                                  </select>
-                                  <button
-                                    type="button"
-                                    class="ma-mini"
-                                    (click)="reparentOption(group, opt)"
-                                    [disabled]="saving || !moveDraft[opt.id]"
-                                  >
-                                    Mover
-                                  </button>
-                                </div>
-                                @if (rolesForOptionId === opt.id) {
-                                  <div class="ma-roles">
-                                    <div class="ma-form-row">
-                                      <input [(ngModel)]="roleFilter" placeholder="filtrar roles…" />
-                                      <button type="button" class="ma-btn ma-btn--primary" (click)="saveRoles(opt)" [disabled]="saving">
-                                        Guardar roles ({{ draftRoleIds.length }})
-                                      </button>
-                                    </div>
-                                    <div class="ma-role-list">
-                                      @for (r of filteredRoles(); track r.id) {
-                                        <label class="ma-role-chip" [class.is-on]="draftRoleIds.includes(r.id)">
-                                          <input
-                                            type="checkbox"
-                                            [checked]="draftRoleIds.includes(r.id)"
-                                            (change)="toggleDraftRole(r.id)"
-                                          />
-                                          <span>{{ r.nombreRole }}</span>
-                                        </label>
-                                      }
-                                    </div>
-                                  </div>
-                                }
-                              </div>
-                            </li>
-                          } @empty {
-                            <li class="ma-note ma-note--pad ma-drop-empty">Soltá aquí una opción</li>
-                          }
-                        </ul>
+                        <div class="ma-card-meta">
+                          <code class="ma-code" title="Código interno">{{ group.code }}</code>
+                          <span class="ma-count">{{ group.options.length }} opción(es)</span>
+                        </div>
+                        <div class="ma-card-actions">
+                          <button type="button" class="ma-mini ma-mini--save" (click)="saveGroupName(group)" [disabled]="isBusy">
+                            <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                              <path
+                                fill="currentColor"
+                                d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"
+                              />
+                            </svg>
+                            Guardar
+                          </button>
+                          <button
+                            type="button"
+                            class="ma-mini"
+                            [class.ma-mini--danger]="group.enabled"
+                            [class.ma-mini--ok]="!group.enabled"
+                            (click)="toggleGroupEnabled(group)"
+                            [disabled]="isBusy"
+                          >
+                            @if (group.enabled) {
+                              <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                  fill="currentColor"
+                                  d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v6h-2V7h2zm0 8v2h-2v-2h2z"
+                                />
+                              </svg>
+                              Dar de baja
+                            } @else {
+                              <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                  fill="currentColor"
+                                  d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"
+                                />
+                              </svg>
+                              Reactivar
+                            }
+                          </button>
+                          <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || isBusy" title="Subir">
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            class="ma-mini"
+                            (click)="moveGroup(fam, gi, 1)"
+                            [disabled]="gi === fam.groups.length - 1 || isBusy"
+                            title="Bajar"
+                          >
+                            ↓
+                          </button>
+                        </div>
                       </div>
-                    }
+
+                      @if (isGroupOpen(group.id)) {
+                        <div class="ma-children">
+                          <div class="ma-link-box">
+                            <div class="ma-block-h">
+                              <span class="ma-badge ma-badge--opt">Opción</span>
+                              <h3>Agregar opción a este grupo</h3>
+                            </div>
+                            <p class="ma-section-hint">
+                              Elegí una opción del catálogo. <b>V1</b>, <b>módulo</b> y <b>path</b> se rellenan con
+                              valores permitidos (catálogo / <code>menus</code> / <code>modulo_role_menu</code>),
+                              igual que el alta SQL dual V1+V2. Solo se inventa V1 nuevo si no hay match.
+                            </p>
+                            <div class="ma-fields">
+                              <label class="ma-field ma-field--grow">
+                                <span class="ma-label">Buscar</span>
+                                <input [(ngModel)]="linkForm.itemQuery" placeholder="título, id o legacy…" />
+                              </label>
+                              <label class="ma-field ma-field--wide">
+                                <span class="ma-label">Opción del catálogo</span>
+                                <select
+                                  [(ngModel)]="linkForm.menuItemId"
+                                  (ngModelChange)="onLinkCatalogItemChange()"
+                                >
+                                  <option [ngValue]="null">— elegir opción —</option>
+                                  @for (it of filteredItems(); track it.id) {
+                                    <option [ngValue]="it.id">
+                                      {{ it.title }} (id {{ it.id }}{{ it.legacyMenuId ? ', V1 #' + it.legacyMenuId : '' }})
+                                    </option>
+                                  }
+                                </select>
+                              </label>
+                              <label class="ma-field ma-field--grow">
+                                <span class="ma-label">V1 permitido (menus.id)</span>
+                                <input
+                                  type="number"
+                                  [(ngModel)]="linkForm.legacyMenuId"
+                                  placeholder="ej. 413 — vacío = consultar por path/título"
+                                />
+                              </label>
+                              <label class="ma-field ma-field--grow">
+                                <span class="ma-label">Sugerencias V1 del catálogo</span>
+                                <select
+                                  [ngModel]="linkForm.legacyMenuId"
+                                  (ngModelChange)="linkForm.legacyMenuId = $event"
+                                >
+                                  <option [ngValue]="null">— usar consulta automática —</option>
+                                  @for (it of catalogItemsWithV1().slice(0, 60); track it.id) {
+                                    <option [ngValue]="it.legacyMenuId">
+                                      #{{ it.legacyMenuId }} — {{ it.title }}
+                                    </option>
+                                  }
+                                </select>
+                              </label>
+                            </div>
+                            <div class="ma-fields" style="margin-top: 8px">
+                              <label class="ma-field ma-field--grow">
+                                <span class="ma-label">Módulo (V1/V2)</span>
+                                <select [(ngModel)]="linkForm.moduleId">
+                                  <option [ngValue]="null">— consultar automático / portal —</option>
+                                  @for (m of modules; track m.id) {
+                                    <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
+                                  }
+                                </select>
+                              </label>
+                              <label class="ma-field ma-field--grow">
+                                <span class="ma-label">Path (V1/V2)</span>
+                                <input [(ngModel)]="linkForm.path" placeholder="ej. admPersSecciones / menu-admin" />
+                              </label>
+                            </div>
+                            <p class="ma-section-hint">
+                              Si la opción ya existía en V1 (ej. Gestión Personal), módulo/path salen del catálogo o
+                              de <code>modulo_role_menu</code> + <code>menus.url</code>. Pantalla portal:
+                              path <code>menu-admin</code> → <code>PORTAL_ROUTE</code>.
+                            </p>
+                            <div class="ma-link-actions">
+                              <button type="button" class="ma-btn ma-btn--primary" (click)="linkOption(group)" [disabled]="isBusy">
+                                Enlazar opción
+                              </button>
+                            </div>
+                          </div>
+
+                          <h4 class="ma-list-title">Opciones en este grupo</h4>
+                          <ul
+                            class="ma-leaves"
+                            cdkDropList
+                            [id]="optionListId(group.id)"
+                            [cdkDropListData]="group.options"
+                            [cdkDropListConnectedTo]="optionDropListIds()"
+                            [cdkDropListDisabled]="isBusy"
+                            (cdkDropListDropped)="dropOption($event, group)"
+                          >
+                            @for (opt of group.options; track opt.id; let oi = $index; let olast = $last) {
+                              <li class="ma-node ma-node--leaf" cdkDrag [cdkDragDisabled]="isBusy" [class.is-last]="olast">
+                                <div class="ma-drag-preview" *cdkDragPreview>
+                                  <span class="ma-badge ma-badge--opt">opción</span> {{ opt.title }}
+                                </div>
+                                <div class="ma-node__rail" aria-hidden="true"></div>
+                                <div class="ma-node__body">
+                                  <div class="ma-card ma-card--opt" [class.is-disabled]="!opt.enabled">
+                                    <!-- 1. Identidad -->
+                                    <div class="ma-opt-block ma-opt-block--id">
+                                      <div class="ma-card-main">
+                                        <button type="button" class="ma-drag-handle" cdkDragHandle [disabled]="isBusy" title="Arrastrar">
+                                          ⋮⋮
+                                        </button>
+                                        <span class="ma-badge ma-badge--opt">Opción</span>
+                                        @if (!opt.enabled) {
+                                          <span class="ma-badge ma-badge--off">Baja</span>
+                                        }
+                                        <label class="ma-field ma-field--inline ma-field--grow">
+                                          <span class="ma-label">Título</span>
+                                          <input class="ma-input" [(ngModel)]="opt.title" (keyup.enter)="saveOptionTitle(opt)" />
+                                        </label>
+                                        <div class="ma-opt-order" role="group" aria-label="Orden en el grupo">
+                                          <button
+                                            type="button"
+                                            class="ma-mini"
+                                            (click)="moveOption(group, oi, -1)"
+                                            [disabled]="oi === 0 || isBusy"
+                                            title="Subir"
+                                          >
+                                            ↑
+                                          </button>
+                                          <button
+                                            type="button"
+                                            class="ma-mini"
+                                            (click)="moveOption(group, oi, 1)"
+                                            [disabled]="oi === group.options.length - 1 || isBusy"
+                                            title="Bajar"
+                                          >
+                                            ↓
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <p class="ma-meta-line ma-meta-line--compact">
+                                        <span>
+                                          V1:
+                                          <b>{{ opt.legacyMenuId ? ('#' + opt.legacyMenuId) : 'sin puente' }}</b>
+                                        </span>
+                                        <span class="ma-meta-pill ma-meta-pill--option">
+                                          <span class="ma-meta-pill__tag">Roles</span>
+                                          <b>{{ optionRoleSummary(opt) }}</b>
+                                        </span>
+                                        @if ((opt.roleIds || []).length && sessionRoles.length) {
+                                          <span
+                                            class="ma-meta-pill"
+                                            [class.ma-meta-pill--ok]="currentUserWouldSeeOption(opt)"
+                                            [class.ma-meta-pill--warn]="!currentUserWouldSeeOption(opt)"
+                                          >
+                                            @if (currentUserWouldSeeOption(opt)) {
+                                              Con tu sesión <b>sí</b> la ves
+                                            } @else {
+                                              Con tu sesión <b>no</b> la ves
+                                            }
+                                          </span>
+                                        }
+                                      </p>
+                                    </div>
+
+                                    <!-- 2. Destino (módulo / path) -->
+                                    <div class="ma-opt-block">
+                                      <h4 class="ma-opt-block__title">Destino</h4>
+                                      <div class="ma-fields ma-fields--opt-edit">
+                                        <label class="ma-field ma-field--grow">
+                                          <span class="ma-label">Módulo</span>
+                                          <select [(ngModel)]="opt.moduleId" [compareWith]="sameModuleId">
+                                            <option [ngValue]="null">— sin módulo / portal —</option>
+                                            @for (m of modules; track m.id) {
+                                              <option [ngValue]="m.id">{{ m.codigo }} — {{ m.url }}</option>
+                                            }
+                                          </select>
+                                        </label>
+                                        <label class="ma-field ma-field--grow">
+                                          <span class="ma-label">Path</span>
+                                          <input
+                                            class="ma-input"
+                                            [(ngModel)]="opt.path"
+                                            placeholder="ej. admPersSecciones / menu-admin"
+                                          />
+                                        </label>
+                                      </div>
+                                      <p class="ma-section-hint">
+                                        Al guardar módulo/path, V1 (<code>menus.id</code>) se alinea al curso legacy.
+                                      </p>
+                                    </div>
+
+                                    <!-- 3. Acciones -->
+                                    <div class="ma-opt-block ma-opt-block--actions">
+                                      <div class="ma-card-actions ma-card-actions--wrap">
+                                        <button
+                                          type="button"
+                                          class="ma-mini ma-mini--save"
+                                          (click)="saveOptionTitle(opt)"
+                                          [disabled]="isBusy"
+                                        >
+                                          <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                              fill="currentColor"
+                                              d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"
+                                            />
+                                          </svg>
+                                          Guardar título
+                                        </button>
+                                        <button
+                                          type="button"
+                                          class="ma-mini ma-mini--path"
+                                          (click)="saveOptionTarget(opt)"
+                                          [disabled]="isBusy"
+                                        >
+                                          <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                              fill="currentColor"
+                                              d="M3.9 12a5 5 0 0 1 5-5h4v2h-4a3 3 0 0 0 0 6h4v2h-4a5 5 0 0 1-5-5zm5.1 1h6v-2h-6v2zm6-6h4a5 5 0 0 1 0 10h-4v-2h4a3 3 0 0 0 0-6h-4V7z"
+                                            />
+                                          </svg>
+                                          Guardar módulo / path
+                                        </button>
+                                        <button
+                                          type="button"
+                                          class="ma-mini ma-mini--roles"
+                                          (click)="openRoles(opt)"
+                                          [disabled]="isBusy"
+                                        >
+                                          <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                              fill="currentColor"
+                                              d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
+                                            />
+                                          </svg>
+                                          Roles…
+                                        </button>
+                                        <button
+                                          type="button"
+                                          class="ma-mini"
+                                          [class.ma-mini--danger]="opt.enabled"
+                                          [class.ma-mini--ok]="!opt.enabled"
+                                          (click)="toggleOptionEnabled(opt)"
+                                          [disabled]="isBusy"
+                                        >
+                                          @if (opt.enabled) {
+                                            <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                              <path
+                                                fill="currentColor"
+                                                d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5v6h-2V7h2zm0 8v2h-2v-2h2z"
+                                              />
+                                            </svg>
+                                            Dar de baja
+                                          } @else {
+                                            <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                              <path
+                                                fill="currentColor"
+                                                d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"
+                                              />
+                                            </svg>
+                                            Reactivar
+                                          }
+                                        </button>
+                                        <button
+                                          type="button"
+                                          class="ma-mini ma-mini--danger"
+                                          (click)="unlinkOption(group, opt)"
+                                          [disabled]="isBusy"
+                                        >
+                                          <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path
+                                              fill="currentColor"
+                                              d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                                            />
+                                          </svg>
+                                          Quitar del grupo
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    <!-- 4. Ubicación V2 / V1 -->
+                                    <section class="ma-where" aria-label="Dónde se ve la opción en V2 y V1">
+                                      <h4 class="ma-where__head">Dónde se ve (V2 y V1 independientes)</h4>
+                                      <div class="ma-where__grid">
+                                        <div class="ma-where__card ma-where__card--v2">
+                                          <span class="ma-where__tag">Portal V2</span>
+                                          <p class="ma-where__path">{{ v2WherePath(fam, group, opt) }}</p>
+                                          <div class="ma-reparent">
+                                            <label class="ma-field ma-field--grow">
+                                              <span class="ma-label">Mover a otro grupo</span>
+                                              <select
+                                                [ngModel]="moveDraft[opt.id] ?? null"
+                                                (ngModelChange)="setMoveDraft(opt.id, $event)"
+                                              >
+                                                <option [ngValue]="null">— elegir grupo destino —</option>
+                                                @for (t of otherGroupTargets(group.id); track t.groupId) {
+                                                  <option [ngValue]="t.groupId">
+                                                    {{ t.familyName }} › {{ t.groupName }}
+                                                  </option>
+                                                }
+                                              </select>
+                                            </label>
+                                            <div class="ma-field ma-field--action">
+                                              <span class="ma-label ma-label--spacer" aria-hidden="true">&nbsp;</span>
+                                              <button
+                                                type="button"
+                                                class="ma-mini ma-mini--move"
+                                                (click)="reparentOption(group, opt)"
+                                                [disabled]="isBusy || !moveDraft[opt.id]"
+                                              >
+                                                <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                                  <path
+                                                    fill="currentColor"
+                                                    d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-6 10v-3h-4v-2h4V8l4 4-4 4z"
+                                                  />
+                                                </svg>
+                                                Mover
+                                              </button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div class="ma-where__card ma-where__card--v1">
+                                          <span class="ma-where__tag">Menú V1</span>
+                                          <p class="ma-where__path">{{ v1WherePath(opt, group) }}</p>
+                                          <p class="ma-where__hint">{{ v1DefaultParentHint(group) }}</p>
+                                          @if (v1RootFolderChoices().length) {
+                                            <div class="ma-where__pick">
+                                              <label class="ma-field ma-field--grow">
+                                                <span class="ma-label">Carpeta padre en V1</span>
+                                                <select
+                                                  [ngModel]="v1ParentDraft[opt.id] ?? opt.legacyV1ParentMenuId ?? null"
+                                                  (ngModelChange)="setV1ParentDraft(opt.id, $event)"
+                                                >
+                                                  <option [ngValue]="null">— elegir carpeta V1 —</option>
+                                                  @for (folder of v1RootFolderChoices(); track folder.id) {
+                                                    <option [ngValue]="folder.id">{{ folder.titulo }}</option>
+                                                  }
+                                                </select>
+                                              </label>
+                                              <div class="ma-field ma-field--action">
+                                                <span class="ma-label ma-label--spacer" aria-hidden="true">&nbsp;</span>
+                                                <button
+                                                  type="button"
+                                                  class="ma-mini ma-mini--v1"
+                                                  (click)="saveV1ParentPlacement(opt, fam, group)"
+                                                  [disabled]="isBusy || !opt.legacyMenuId"
+                                                  [attr.title]="
+                                                    opt.legacyMenuId
+                                                      ? 'Colgar hoja V1 bajo la carpeta elegida'
+                                                      : 'Primero guardá módulo/path'
+                                                  "
+                                                >
+                                                  <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path
+                                                      fill="currentColor"
+                                                      d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2zm7 11h-2v-2h2v2zm0-4h-2V9h2v2zm-4 4h-2v-2h2v2zm0-4h-2V9h2v2z"
+                                                    />
+                                                  </svg>
+                                                  Guardar ubicación V1
+                                                </button>
+                                              </div>
+                                            </div>
+                                          } @else {
+                                            <p class="ma-where__hint">
+                                              Recargá la página para cargar carpetas V1 de tu sesión.
+                                            </p>
+                                          }
+                                        </div>
+                                      </div>
+                                    </section>
+
+                                    @if (rolesForOptionId === opt.id) {
+                                      <div class="ma-roles">
+                                        <h4 class="ma-roles-title">Permisos de la opción (no son tus roles de usuario)</h4>
+                                        <div class="ma-role-compare" role="group" aria-label="Opción vs usuario">
+                                          <div class="ma-role-compare__col ma-role-compare__col--option">
+                                            <span class="ma-role-compare__label">Esta opción</span>
+                                            <strong class="ma-role-compare__title">{{ opt.title }}</strong>
+                                            <p class="ma-role-compare__sub">
+                                              Asignados ahora:
+                                              <b>{{ optionRoleSummary(opt) }}</b>
+                                            </p>
+                                            <p class="ma-role-compare__hint">
+                                              Define quién ve <em>esta</em> entrada en el menú al guardar abajo.
+                                            </p>
+                                          </div>
+                                          <div class="ma-role-compare__col ma-role-compare__col--user">
+                                            <span class="ma-role-compare__label">Tu usuario (sesión)</span>
+                                            <strong class="ma-role-compare__title">{{ nombre || usuario }}</strong>
+                                            @if (sessionRoles.length) {
+                                              <p class="ma-role-compare__sub">
+                                                {{ sessionRoles.length }} roles — menú personal = unión de todos
+                                              </p>
+                                              <div class="ma-role-compare__chips">
+                                                @for (rol of sessionRoles; track rol) {
+                                                  <span class="ma-role-compare__chip ma-role-compare__chip--session">{{ rol }}</span>
+                                                }
+                                              </div>
+                                            } @else {
+                                              <p class="ma-role-compare__sub">Cargando roles de sesión…</p>
+                                            }
+                                            <p class="ma-role-compare__hint">
+                                              Editar usuario/roles del login es en gestión de usuarios SSO, no aquí.
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <p class="ma-section-hint">
+                                          Elegí roles en el cuadro de abajo y <b>Guardar roles de la opción</b>.
+                                          Sin rol asignado aquí, la opción no se ve. Dual-write V1:
+                                          <code>modulo_role_menu</code> si hay puente legacy.
+                                        </p>
+
+                                        <div class="ma-msel">
+                                          <div class="ma-msel-selected" aria-live="polite">
+                                            @if (draftRoleIds.length === 0) {
+                                              <span class="ma-msel-empty">Ningún rol seleccionado</span>
+                                            } @else {
+                                              @for (r of selectedDraftRoles(); track r.id) {
+                                                <button
+                                                  type="button"
+                                                  class="ma-msel-tag"
+                                                  (click)="toggleDraftRole(r.id)"
+                                                  [attr.title]="'Quitar ' + r.nombreRole"
+                                                >
+                                                  {{ r.nombreRole }}
+                                                  <span aria-hidden="true">×</span>
+                                                </button>
+                                              }
+                                            }
+                                          </div>
+
+                                          <label class="ma-field ma-msel-search">
+                                            <span class="ma-label">Buscar rol</span>
+                                            <input
+                                              [(ngModel)]="roleFilter"
+                                              placeholder="Escribí para filtrar…"
+                                              autocomplete="off"
+                                            />
+                                          </label>
+
+                                          <div
+                                            class="ma-msel-list"
+                                            role="listbox"
+                                            aria-multiselectable="true"
+                                            aria-label="Roles disponibles para asignar a esta opción"
+                                          >
+                                            @for (r of filteredRoles(); track r.id) {
+                                              <button
+                                                type="button"
+                                                class="ma-msel-opt"
+                                                role="option"
+                                                [class.is-on]="draftRoleIds.includes(r.id)"
+                                                [attr.aria-selected]="draftRoleIds.includes(r.id)"
+                                                (click)="toggleDraftRole(r.id)"
+                                              >
+                                                <span class="ma-msel-check" aria-hidden="true">
+                                                  {{ draftRoleIds.includes(r.id) ? '✓' : '' }}
+                                                </span>
+                                                <span class="ma-msel-name">{{ r.nombreRole }}</span>
+                                                @if (r.descripcion) {
+                                                  <span class="ma-msel-desc">{{ r.descripcion }}</span>
+                                                }
+                                              </button>
+                                            } @empty {
+                                              <p class="ma-note ma-msel-none">No hay roles con ese filtro.</p>
+                                            }
+                                          </div>
+
+                                          <div class="ma-msel-foot">
+                                            <span class="ma-msel-count">{{ draftRoleIds.length }} seleccionado(s)</span>
+                                            <div class="ma-msel-foot-actions">
+                                              <button
+                                                type="button"
+                                                class="ma-mini"
+                                                (click)="clearDraftRoles()"
+                                                [disabled]="isBusy || draftRoleIds.length === 0"
+                                              >
+                                                Limpiar
+                                              </button>
+                                              <button
+                                                type="button"
+                                                class="ma-mini ma-mini--roles"
+                                                (click)="saveRoles(opt)"
+                                                [disabled]="isBusy"
+                                              >
+                                                <svg class="ma-mini__ico" viewBox="0 0 24 24" aria-hidden="true">
+                                                  <path
+                                                    fill="currentColor"
+                                                    d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
+                                                  />
+                                                </svg>
+                                                Guardar roles de la opción ({{ draftRoleIds.length }})
+                                              </button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    }
+                                  </div>
+                                </div>
+                              </li>
+                            } @empty {
+                              <li class="ma-note ma-note--pad ma-drop-empty">Este grupo aún no tiene opciones. Enlazá una arriba.</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
                   </div>
-                </div>
-              } @empty {
-                <p class="ma-note ma-note--pad">Sin grupos. Creá uno arriba.</p>
-              }
-            </div>
+                } @empty {
+                  <p class="ma-note ma-note--pad">Todavía no hay grupos. Usá “+ Agregar grupo”.</p>
+                }
+              </div>
+            </section>
           </div>
         }
       </article>
@@ -307,4 +1177,52 @@
       }
     }
   </div>
+  </div>
 </div>
+
+@if (paletteOpen) {
+  <div
+    #pickFloat
+    class="ma-pick-float"
+    [class.ma-pick-float--icons]="isIconPaletteOpen()"
+    [ngStyle]="pickPanelStyle"
+    role="listbox"
+    [attr.aria-label]="isIconPaletteOpen() ? 'Paleta de iconos' : 'Paleta de color'"
+    (click)="$event.stopPropagation()"
+    (mousedown)="$event.stopPropagation()"
+    (wheel)="$event.stopPropagation()"
+  >
+    @if (isIconPaletteOpen()) {
+      <div class="ma-ipalette ma-ipalette--dropdown">
+        @for (ic of iconPalette; track ic.id) {
+          <button
+            type="button"
+            class="ma-iswatch"
+            role="option"
+            [class.is-on]="isPaletteIcon(currentPickIcon(), ic.id)"
+            [attr.aria-selected]="isPaletteIcon(currentPickIcon(), ic.id)"
+            [attr.title]="ic.id"
+            (click)="pickFromFloatIcon(ic.id)"
+          >
+            <i [class]="ic.cls" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="ma-palette ma-palette--dropdown">
+        @for (hex of colorPalette; track hex) {
+          <button
+            type="button"
+            class="ma-swatch"
+            role="option"
+            [class.is-on]="isPaletteColor(currentPickColor(), hex)"
+            [style.--sw]="hex"
+            [attr.aria-selected]="isPaletteColor(currentPickColor(), hex)"
+            [attr.title]="hex"
+            (click)="pickFromFloatColor(hex)"
+          ></button>
+        }
+      </div>
+    }
+  </div>
+}

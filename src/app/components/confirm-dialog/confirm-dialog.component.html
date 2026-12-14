@@ -1,0 +1,24 @@
+@if (open) {
+  <div class="cd-backdrop" role="presentation" (click)="onBackdrop($event)">
+    <div
+      class="cd-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="'cd-title'"
+      [attr.aria-describedby]="'cd-msg'"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="cd-icon" aria-hidden="true">!</div>
+      <h2 id="cd-title" class="cd-title">{{ title }}</h2>
+      <p id="cd-msg" class="cd-message">{{ message }}</p>
+      <div class="cd-actions">
+        <button type="button" class="cd-btn cd-btn--ghost" (click)="onCancel()">
+          {{ cancelLabel }}
+        </button>
+        <button type="button" class="cd-btn cd-btn--primary" (click)="onConfirm()" autofocus>
+          {{ confirmLabel }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
