@@ -27,14 +27,14 @@ Proxy API: `proxy.conf.js` / `proxy.conf.json` → `b-sso` en suma-dev.
 ## Ingreso con Keycloak
 
 En local (`environment.ts`, `keycloakLogin: true`) `/login` ofrece *Ingresar con SSO SUMA* contra el
-Keycloak de la VM de desarrollo (`http://localhost:8888`, realm `suma`, cliente `suma-portal-ux`, con código
-de verificación por correo). El formulario de `/login` envía usuario y contraseña a Keycloak, pide el
-código que llega al correo y, verificado, abre la sesión de b-sso con el mismo servicio del ingreso
-clásico, con lo que se cargan menú, roles y módulos (`keycloakSumaSession: 'formulario'`; la contraseña
-se escribe una vez). Opcionalmente el usuario puede **confiar en el dispositivo** (UUID en
-`localStorage`, params `trusted_device` / `trusted_device_trust`) para omitir el OTP en logins
-siguientes — requiere SPI + b-sso actualizados (`keycloak-sso-suma-spi/docs/contrato-api-sso.md` §5).
+Keycloak de la VM (`http://localhost:8888`, realm `suma`, cliente `suma-portal-ux`). En modo
+`keycloakSumaSession: 'formulario'` el formulario envía usuario y contraseña a Keycloak (*direct grant*)
+y el usuario elige el segundo factor: **código por correo (OTP)** o **aplicación autenticadora (TOTP /
+Google Authenticator)**. Puede configurar el autenticador en un **modal con QR** (sin Account Console).
+Verificado el código, abre la sesión de b-sso (menú, roles, módulos); la contraseña se escribe una vez.
+Opcionalmente **confiar en el dispositivo** (`trusted_device` / `trusted_device_trust`) omite el 2FA en
+logins siguientes (`keycloak-sso-suma-spi/docs/contrato-api-sso.md` §5). Bitácora VM TOTP:
+[`../vm_local/cambios_locales.md`](../vm_local/cambios_locales.md).
 La alternativa con la página de Keycloak es el canje de token (`'canje'`), que necesita un endpoint
-nuevo en b-sso (contrato y referencia en [`docs/canje-keycloak/`](docs/canje-keycloak/README.md)).
-Arquitectura y diagramas: [`Readme-Arquitectura.md`](Readme-Arquitectura.md). Detalle y cliente:
-[`docs/AUTH-HIBRIDO.md`](docs/AUTH-HIBRIDO.md).
+nuevo en b-sso ([`docs/canje-keycloak/`](docs/canje-keycloak/README.md)).
+Arquitectura: [`Readme-Arquitectura.md`](Readme-Arquitectura.md). Detalle: [`docs/AUTH-HIBRIDO.md`](docs/AUTH-HIBRIDO.md).

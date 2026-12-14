@@ -48,24 +48,28 @@ El login UI (slice Externo/Interno, captcha, no habituales) puede vivir en Angul
   - `'formulario'` (local; **no requiere cambios en b-sso**; `KeycloakDirectLoginService`): el formulario
     de `/login` hace todo y la contraseña se escribe **una sola vez**:
     1. Usuario y contraseña → Keycloak (*direct grant* del cliente `suma-portal-ux`, flujo
-       `direct-grant-sso-suma-otp`). Se envían también `trusted_device` (UUID en `localStorage`) y,
-       si el usuario marcó el checkbox, `trusted_device_trust=true`. Keycloak valida contra SUMA;
-       si el dispositivo ya es de confianza omite el OTP; si no, envía el código al correo.
-    2. El formulario pide el código (con *Reenviar código*, *Cambiar usuario* y checkbox de
-       dispositivo de confianza). Con el código correcto Keycloak emite los tokens
+       `direct-grant-sso-suma-otp`). El usuario elige el segundo factor: **OTP por correo**
+       (`otp_channel=email`) o **aplicación autenticadora / TOTP** (`otp_channel=totp`). Se envían
+       también `trusted_device` (UUID en `localStorage`) y, si marcó el checkbox,
+       `trusted_device_trust=true`. Si el dispositivo es de confianza, Keycloak omite el 2FA.
+    2. Sin dispositivo de confianza: el formulario pide el código (correo: *Reenviar código*; TOTP:
+       código de Google Authenticator). Con el código correcto Keycloak emite los tokens
        (`suma_nombreUsuario` / `suma_tipo`) y, si correspondía, registra el dispositivo en b-sso
-       (tope 5 / FIFO). Detalle: `keycloak-sso-suma-spi/docs/contrato-api-sso.md` §5.
-    3. El portal abre la sesión SUMA con el mismo `autenticar-captcha/portal` del ingreso clásico, para
-       el usuario que verificó Keycloak (`SsoAuthService.loginAs`; EXTERNO con operador `ip` y, si b-sso
-       lo deriva al Registro de Operadores, `OPE2`). Menú, roles y módulos quedan como antes.
-    - La sesión SUMA se abre **después** del código: sin segundo factor no se crea (ni se cierran las
-      sesiones previas del usuario en b-sso). Si b-sso pide captcha, el formulario lo muestra y reintenta
-      solo ese paso, sin pedir otro código.
+       (tope 5 / FIFO). Detalle OTP/TOTP: `keycloak-sso-suma-spi/docs/configuracion-provider.md`
+       §12.6–12.8; trusted device: `…/contrato-api-sso.md` §5.
+    3. Enlace *Configurar autenticador*: modal en la misma vista (QR vía
+       `/realms/{realm}/sso-suma-totp/setup|register`), sin Account Console. Si ya tiene TOTP, mensaje
+       «Ya tiene configurado el autenticador» y cierre automático a los 10 s.
+    4. El portal abre la sesión SUMA con el mismo `autenticar-captcha/portal` del ingreso clásico
+       (`SsoAuthService.loginAs`; EXTERNO con operador `ip` y, si aplica, `OPE2`).
+    - La sesión SUMA se abre **después** del 2FA. Si b-sso pide captcha, el formulario lo muestra y
+      reintenta solo ese paso.
     - La contraseña queda solo en el formulario (memoria) hasta abrir la sesión; luego se borra. El
       refresh token de Keycloak queda en memoria y *Cerrar sesión* cierra también la sesión de Keycloak.
     - No hay página de Keycloak ni cookie de SSO: este ingreso no da SSO con otras aplicaciones.
-    - Requiere *Direct access grants* en el cliente y el flujo con código por correo como *Direct grant
-      flow* del realm (`keycloak-sso-suma-spi/docs/configuracion-provider.md` §12.6).
+    - Requiere *Direct access grants*, flujo *Direct grant* con el authenticator SSO, Conditional OTP
+      del direct-grant **DISABLED** (el canal lo elige el portal) y `webOrigins` del portal (CORS del
+      setup TOTP).
   - `'canje'`: al llegar a `/portal` sin token SUMA, `PortalHomePage` envía el access token a
     `POST {ssoApi}/keycloak/sesion/portal` (`SsoAuthService.exchangeKeycloakToken`) y sigue el camino normal
     (`session.establish`, `credentialPortal`, cookies, watch). Requiere ese endpoint en b-sso (hoy no

@@ -83,7 +83,7 @@
           <mat-icon matPrefix>person</mat-icon>
         </mat-form-field>
 
-        @if (directMode) {
+        @if (directMode && otpChannelIsEmail) {
           <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
             <mat-label>Correo electrónico</mat-label>
             <input
@@ -125,29 +125,73 @@
           </button>
         </mat-form-field>
         @if (directMode) {
-          <p class="kc-entry__hint">
-            Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
-          </p>
+          <fieldset class="otp-channel" aria-label="Método de verificación">
+            <legend class="otp-channel__legend">Verificación en dos pasos</legend>
+            <label class="otp-channel__option">
+              <input
+                type="radio"
+                name="otpChannel"
+                [checked]="otpChannel === 'email'"
+                (change)="setOtpChannel('email')"
+                />
+              <span>Código por correo (OTP)</span>
+            </label>
+            <label class="otp-channel__option">
+              <input
+                type="radio"
+                name="otpChannel"
+                [checked]="otpChannel === 'totp'"
+                (change)="setOtpChannel('totp')"
+                />
+              <span>Aplicación autenticadora (TOTP)</span>
+            </label>
+          </fieldset>
+          @if (otpChannelIsEmail) {
+            <p class="kc-entry__hint">
+              Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
+            </p>
+          } @else {
+            <p class="kc-entry__hint">
+              Use el código de 6 dígitos de Google Authenticator u otra app compatible.
+            </p>
+            <button
+              type="button"
+              class="otp-setup-link"
+              (click)="openTotpSetup()"
+              [disabled]="loading || totpSetupLoading"
+              >
+              Configurar autenticador (registrar QR)
+            </button>
+          }
           <label class="trust-device">
             <input
               type="checkbox"
               [checked]="trustThisDevice"
               (change)="trustThisDevice = $any($event.target).checked"
               />
-            <span>Confiar en este dispositivo (no pedir código las próximas veces)</span>
+            <span>Registrar como dispositivo de confianza</span>
           </label>
         }
       }
 
       @if (step === 'codigo' && codeChallenge) {
-        <p class="kc-entry__hint" role="status">
-          <mat-icon inline>mark_email_read</mat-icon>
-          {{ codeChallenge.sent ? 'Enviamos' : 'Ya enviamos' }} un código de verificación a
-          <strong>{{ codeChallenge.maskedEmail }}</strong>. Vence en
-          {{ codeChallenge.ttlSeconds / 60 | number: '1.0-0' }} minutos.
-        </p>
+        @if (codeChallenge.channel === 'email') {
+          <p class="kc-entry__hint" role="status">
+            <mat-icon inline>mark_email_read</mat-icon>
+            {{ codeChallenge.sent ? 'Enviamos' : 'Ya enviamos' }} un código de verificación a
+            <strong>{{ codeChallenge.maskedEmail }}</strong>. Vence en
+            {{ codeChallenge.ttlSeconds / 60 | number: '1.0-0' }} minutos.
+          </p>
+        } @else {
+          <p class="kc-entry__hint" role="status">
+            <mat-icon inline>phonelink_lock</mat-icon>
+            Ingrese el código de 6 dígitos de su aplicación autenticadora.
+          </p>
+        }
         <div class="otp-field" role="group" aria-labelledby="otp-label">
-          <label id="otp-label" class="otp-field__label" for="otp-digit-0">Código enviado al correo</label>
+          <label id="otp-label" class="otp-field__label" for="otp-digit-0">
+            {{ codeChallenge.channel === 'email' ? 'Código enviado al correo' : 'Código del autenticador' }}
+          </label>
           <div class="otp-digits">
             @for (digit of codeDigits; track $index; let i = $index) {
               <input
@@ -215,17 +259,19 @@
       </button>
 
       @if (step === 'codigo') {
-        <button
-          mat-button
-          color="primary"
-          type="button"
-          class="kc-entry__toggle"
-          (click)="resendCode()"
-          [disabled]="loading || resending"
-          >
-          <mat-icon>forward_to_inbox</mat-icon>
-          {{ resending ? 'Enviando…' : 'Reenviar código' }}
-        </button>
+        @if (otpChannelIsEmail) {
+          <button
+            mat-button
+            color="primary"
+            type="button"
+            class="kc-entry__toggle"
+            (click)="resendCode()"
+            [disabled]="loading || resending"
+            >
+            <mat-icon>forward_to_inbox</mat-icon>
+            {{ resending ? 'Enviando…' : 'Reenviar código' }}
+          </button>
+        }
         <button
           mat-button
           type="button"
@@ -238,6 +284,73 @@
         </button>
       }
     </form>
+  }
+
+  @if (showTotpSetup) {
+    <div class="totp-modal" role="dialog" aria-modal="true" aria-labelledby="totp-modal-title">
+      <div class="totp-modal__backdrop" (click)="closeTotpSetup()"></div>
+      <div class="totp-modal__panel">
+        <h3 id="totp-modal-title" class="totp-modal__title">
+          {{ totpAlreadyConfigured ? 'Autenticador' : 'Configurar autenticador' }}
+        </h3>
+        @if (totpAlreadyConfigured) {
+          <p class="totp-modal__status" role="status">
+            Ya tiene configurado el autenticador. Use el código de la aplicación para ingresar.
+          </p>
+        } @else {
+          <p class="totp-modal__hint">
+            Escanee el código QR con Google Authenticator (u otra app TOTP) e ingrese el código de 6 dígitos para confirmar.
+          </p>
+          @if (totpSetupError) {
+            <p class="otp-error" role="alert">{{ totpSetupError }}</p>
+          }
+          @if (totpSetupLoading && !totpSetupChallenge) {
+            <p class="kc-entry__hint" role="status">Generando código QR…</p>
+          }
+          @if (totpSetupChallenge) {
+            @if (totpQrSrc) {
+              <img class="totp-modal__qr" [src]="totpQrSrc" width="200" height="200" alt="Código QR del autenticador" />
+            }
+            <p class="totp-modal__secret">
+              Clave manual:
+              <code>{{ totpSetupChallenge.secretEncoded }}</code>
+            </p>
+            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+              <mat-label>Código de la aplicación</mat-label>
+              <input
+                matInput
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="8"
+                [(ngModel)]="totpSetupCode"
+                [ngModelOptions]="{ standalone: true }"
+                (keyup.enter)="confirmTotpSetup()"
+                />
+              <mat-icon matPrefix>phonelink_lock</mat-icon>
+            </mat-form-field>
+          }
+        }
+        <div class="totp-modal__actions">
+          <button mat-button type="button" (click)="closeTotpSetup()" [disabled]="totpSetupLoading && !totpAlreadyConfigured">
+            {{ totpAlreadyConfigured ? 'Cerrar' : 'Cancelar' }}
+            @if (totpAlreadyConfigured && totpAlreadyCloseIn > 0) {
+              <span class="totp-modal__countdown">({{ totpAlreadyCloseIn }})</span>
+            }
+          </button>
+          @if (!totpAlreadyConfigured) {
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="confirmTotpSetup()"
+              [disabled]="totpSetupLoading || !totpSetupChallenge"
+              >
+              {{ totpSetupLoading ? 'Confirmando…' : 'Confirmar y guardar' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
   }
 
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
