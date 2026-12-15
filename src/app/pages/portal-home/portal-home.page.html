@@ -389,9 +389,6 @@
                   </li>
                 }
               </ul>
-              <a class="user-panel-profile" routerLink="/portal/menu-admin" (click)="userPanelOpen = false"
-                >Gestor de contenido y ubicación de cubos</a
-              >
               <button type="button" class="user-panel-logout" (click)="logout()">Cerrar Sesión</button>
             </div>
           }
@@ -970,7 +967,7 @@
                 }
 
                 <!-- MÓDULO en iframe (sin barra de URL / Abrir aparte) -->
-                @if (moduleUrl) {
+                @if (moduleUrl || moduleWarning) {
                   <div class="module-frame-wrap">
                     @if (moduleWarning) {
                       <p class="section-note module-warn" role="status">{{ moduleWarning }}</p>
@@ -979,14 +976,16 @@
                     Sin sandbox: Chrome no muestra PDFs (Mis Datos / certificado) dentro de iframe sandboxed.
                     El breakout lo cubren frame-guard + patchTopBreakout del proxy.
                     -->
-                    <iframe
-                      class="module-frame"
-                      [src]="moduleUrl"
-                      [title]="activeTitle"
-                      referrerpolicy="no-referrer-when-downgrade"
-                      allow="clipboard-read; clipboard-write; fullscreen"
-                      (load)="onModuleFrameLoad($event)"
-                    ></iframe>
+                    @if (moduleUrl) {
+                      <iframe
+                        class="module-frame"
+                        [src]="moduleUrl"
+                        [title]="activeTitle"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allow="clipboard-read; clipboard-write; fullscreen"
+                        (load)="onModuleFrameLoad($event)"
+                      ></iframe>
+                    }
                   </div>
                 }
               </main>

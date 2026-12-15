@@ -186,13 +186,24 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
 
 
   /**
-   * El proxy (patchTopBreakout) convierte window.top → indexOce en postMessage.
-   * Charter / REG_CHARTER (temporal): portal SUMA legacy #/home por ambiente.
-   * Resto de módulos: mantener shell (aviso).
+   * Salidas desde iframes legacy (proxy patchTopBreakout / frame-guard):
+   * - SUMA_OCE_HOME → Cancelar / Salir / Finalizar → home menú V2 (no portal V1).
+   * - SUMA_LEGACY_LOGIN → Charter a legacy; resto: mantener sesión del shell.
    */
   @HostListener('window:message', ['$event'])
   onFrameMessage(ev: MessageEvent): void {
-    if (!ev?.data || ev.data.type !== 'SUMA_LEGACY_LOGIN') return;
+    const type = ev?.data?.type;
+    if (type === 'SUMA_OCE_HOME') {
+      this.zone.run(() => {
+        if (this.directEmbed || this.session.usuario === 'REG_CHARTER') {
+          this.leaveCharterToLegacyPortal();
+          return;
+        }
+        this.returnFromLegacyModuleToV2();
+      });
+      return;
+    }
+    if (type !== 'SUMA_LEGACY_LOGIN') return;
     if (this.directEmbed || this.session.usuario === 'REG_CHARTER') {
       const dest =
         typeof ev.data.url === 'string' && ev.data.url
@@ -204,6 +215,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     this.seedLegacySessionCookies();
     this.moduleWarning =
       'El módulo intentó ir al login SSO. Se mantuvo la sesión del portal; reabrí la opción o usá «Abrir aparte».';
+  }
+
+  /** Cierra el iframe y vuelve al home del menú V2 (nunca portal/index.html V1). */
+  private returnFromLegacyModuleToV2(): void {
+    if (this.menuEdition !== 'v2') {
+      this.setMenuEdition('v2');
+    }
+    this.goHome();
   }
 
   @HostListener('document:click')
@@ -744,7 +763,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     if (!href) {
       if (node.opciones.length) {
         this.enterSection(node);
+        return;
       }
+      this.moduleWarning =
+        `La opción «${node.titulo || 'sin título'}» no tiene URL de módulo configurada.`;
+      this.moduleUrl = null;
+      this.moduleHref = '';
+      this.activeTitle = node.titulo || 'Módulo';
+      this.syncPortalView();
       return;
     }
     // Misma regla que hub: no strippear hostIp (en desa-suma2 /sso y /oce no son el SSO).
@@ -780,6 +806,19 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
     try {
       const href = iframe.contentWindow?.location?.href || '';
       if (!href || href === 'about:blank') return;
+      // Cancelar/Salir/Finalizar → portal V1 o indexOce: volver al home V2 del shell.
+      if (
+        /\/portal\/(?:index\.html)?(?:\?|#|$)/i.test(href) ||
+        /\/portal\/listener\.html/i.test(href) ||
+        (/#\/home(?:\?|$)/i.test(href) && /\/portal\//i.test(href))
+      ) {
+        if (this.directEmbed || this.session.usuario === 'REG_CHARTER') {
+          this.leaveCharterToLegacyPortal();
+          return;
+        }
+        this.returnFromLegacyModuleToV2();
+        return;
+      }
       if (
         /\/sso\/indexOce\.html|\/sso\/indexLogin\.html|\/login(?:\/portal)?(?:\?|#|$)/i.test(
           href
@@ -790,9 +829,8 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
           this.leaveCharterToLegacyPortal();
           return;
         }
-        this.seedLegacySessionCookies();
-        this.moduleWarning =
-          'Gestión de Usuarios perdió la sesión del módulo. Volvé a abrir la opción desde el menú.';
+        this.returnFromLegacyModuleToV2();
+        return;
       }
       if (this.directEmbed) {
         this.fixEmbedFrameScroll(iframe);

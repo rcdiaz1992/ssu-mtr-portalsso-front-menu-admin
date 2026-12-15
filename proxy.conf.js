@@ -7,27 +7,46 @@
 const DEV = 'https://suma-dev.aduana.gob.bo';
 /** API FRVMR real (andesjboss:8463/wsfrvmr está caído / 404; prod usa anapp). */
 const FRVMR_API = 'https://anapp.aduana.gob.bo:8443';
+/**
+ * Front DutyFree: en suma-dev `/dutyfree/` existe pero sin index → Apache 403 Forbidden.
+ * En cali/test/pre/prod sí está el Angular. Local proxea el front desde cali.
+ */
+const DUTYFREE_FRONT = 'https://suma-test.aduana.gob.bo';
+/** API de negocio DutyFree (urlBackSicoin del front). */
+const DUTYFREE_API = 'https://dutyfree.aduana.gob.bo:8443';
 
+/**
+ * Prefijos de fronts legacy según sga_auth.modulos.url (raíz del path).
+ * /portal NO va aquí: choca con el shell Angular; se proxea solo legacy en shouldProxy.
+ */
 const FRONT_PREFIXES = [
   '/oce',
   '/notificacion',
   '/salida',
-  '/salida2', // DJRR / affidavit (menú Salida)
+  '/salida2', // DJRR / affidavit
   '/ingreso',
   '/aforo',
   '/bandeja',
-  // /portal: NO listar solo — choca con la ruta Angular /portal (shell nuevo).
-  // Solo se proxea /portal/... (listener.html, src/, index.html legacy).
+  '/dutyfree', // DutyFree Shops (DFRT)
+  '/arfap', // AR_FAP
+  '/business',
+  '/concesiones',
+  '/mua',
+  '/oep', // JURICA_OEP
+  '/reporte', // consulta ingreso / solo reporte
+  '/riesgo',
+  '/rrhh',
+  '/rrhh2',
+  '/vuelos',
   '/sso',
-  '/rrhh', // Recursos Humanos (listener + pantallas)
   '/sgaLibs',
   '/firmaDigital',
   '/firmador',
   '/frvmr',
   '/infosuma',
-  '/pki', // menú Firma Digital (en DEV a veces 404; pathRewrite → oce/certificado)
+  '/pki', // Firma Digital (a veces rewrite → oce/certificado)
   '/sipoea', // Programa OEA
-  '/bctpsuma', // BCTP (si el front está desplegado en DEV)
+  '/bctpsuma', // BCTP
 ];
 
 /** Rutas del shell Angular: nunca mandarlas al portal SUMA viejo. */
@@ -114,6 +133,55 @@ function rewriteAbsoluteDev(body, req) {
   return body
     .replace(/https:\/\/suma-dev\.aduana\.gob\.bo/gi, origin)
     .replace(/http:\/\/suma-dev\.aduana\.gob\.bo/gi, origin);
+}
+
+/** Assets DutyFree (cali) + APIs absolutas del bundle → mismo origen / proxy local. */
+function rewriteDutyfreeAssets(body, req) {
+  const origin = localOrigin(req);
+  return body
+    .replace(/https:\/\/suma-test\.aduana\.gob\.bo/gi, origin)
+    .replace(/https:\/\/suma-pre\.aduana\.gob\.bo/gi, origin)
+    .replace(/https:\/\/suma\.aduana\.gob\.bo/gi, origin)
+    .replace(/https:\/\/suma-dev\.aduana\.gob\.bo/gi, origin)
+    // API SICOIN: mismo path /dutyfree en otro host → alias local
+    .replace(/https:\/\/dutyfree\.aduana\.gob\.bo:8443\/dutyfree\/?/gi, `${origin}/ssu-dutyfree-api/`)
+    .replace(/https:\/\/test-cc\.aduana\.gob\.bo:8443\/dutyfree\/?/gi, `${origin}/ssu-dutyfree-api/`);
+}
+
+function isDutyfreeFrontPath(pathname) {
+  return pathname === '/dutyfree' || pathname.startsWith('/dutyfree/');
+}
+
+function isDutyfreeApiPath(pathname) {
+  return pathname === '/ssu-dutyfree-api' || pathname.startsWith('/ssu-dutyfree-api/');
+}
+
+function onDutyfreeFrontProxyRes(proxyRes, req, res) {
+  const cookies = proxyRes.headers['set-cookie'];
+  if (cookies) {
+    proxyRes.headers['set-cookie'] = rewriteSetCookie(cookies);
+  }
+  delete proxyRes.headers['content-security-policy'];
+  delete proxyRes.headers['content-security-policy-report-only'];
+  delete proxyRes.headers['x-frame-options'];
+  delete proxyRes.headers['content-encoding'];
+
+  const ct = proxyRes.headers['content-type'] || '';
+  const chunks = [];
+  proxyRes.on('data', (chunk) => chunks.push(chunk));
+  proxyRes.on('end', () => {
+    const raw = Buffer.concat(chunks);
+    if (!shouldRewriteBody(ct, raw)) {
+      sendRaw(proxyRes, res, raw, req);
+      return;
+    }
+    let body = raw.toString('utf8');
+    body = rewriteDutyfreeAssets(body, req);
+    body = rewriteLoginTargets(body, req);
+    body = patchTopBreakout(body);
+    body = injectFrameGuard(body, req.url || '/dutyfree/');
+    sendRaw(proxyRes, res, Buffer.from(body, 'utf8'), req);
+  });
 }
 
 /**
@@ -440,19 +508,25 @@ function patchOceCharterIndex(body, url) {
 }
 
 /**
- * Evitar que el legacy saque el portal a suma-dev/indexOce:
+ * Evitar que el legacy saque el portal a suma-dev/indexOce o portal V1:
  * - top/parent.location → location (iframe)
  * - redirects a url_frontEnd_login → postMessage al shell
- * - Cancelar/Enviar a portal home / sumaPortalHomeUrl → postMessage SUMA_OCE_HOME
+ * - Cancelar/Salir/Finalizar → portal home / sumaPortalHomeUrl / indexOce
+ *   → postMessage SUMA_OCE_HOME (shell V2: /portal home; hub público: /hub)
  *   (no reescribir ENV.sumaPortalHomeUrl: eso rompía el boot NP/OCE)
  */
 function patchTopBreakout(body) {
   // Antes: top → sso/indexOce.html. Ahora: top real → /login (vía __sumaGoLogin del frame-guard).
   const loginMsg =
     "try{(window.__sumaGoLogin||function(){try{window.parent.postMessage({type:'SUMA_LEGACY_LOGIN',url:'/login'},'*');}catch(e){}window.location.href='/login';})();}catch(e){try{window.location.href='/login';}catch(e2){}}";
-  // Solo en asignaciones explícitas a home (Cancelar/Enviar ops). En iframe → shell; full-page → /hub.
+  // Cancelar / Salir / Finalizar → home del shell (portal-home V2 o /hub público).
   const hubHomeMsg =
-    "try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'SUMA_OCE_HOME',url:'/hub'},'*');}else{window.location.href='/hub';}}catch(e){try{window.location.href='/hub';}catch(e2){}}";
+    "try{if(window.parent&&window.parent!==window){window.parent.postMessage({type:'SUMA_OCE_HOME',url:'/portal'},'*');}else{window.location.href='/portal';}}catch(e){try{window.location.href='/portal';}catch(e2){}}";
+  // No matchear '#/home' suelto: es home interno de OCE/ingreso/etc. en el iframe.
+  const isPortalHomeRhs = (rhs) =>
+    /sumaPortalHomeUrl|portal\/index\.html|(?:^|['"`+\s])\/portal(?:\/index\.html)?(?:#\/home)?|indexOce\.html/i.test(
+      String(rhs)
+    );
   return body
     .replace(/window\.top\.location\.href\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
     .replace(/window\.top\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
@@ -462,22 +536,31 @@ function patchTopBreakout(body) {
     .replace(/window\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, loginMsg)
     .replace(/([^.\w])top\.location\.href\s*=\s*ENV\.url_frontEnd_login\s*;?/g, `$1${loginMsg}`)
     .replace(/([^.\w])top\.location\s*=\s*ENV\.url_frontEnd_login\s*;?/g, `$1${loginMsg}`)
-    // Cancelar / Enviar (top → portal home): avisar al shell Angular.
+    // Cancelar / Enviar / Finalizar (top → portal V1 / indexOce / #/home).
     .replace(
-      /window\.top\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*);/g,
+      /window\.top\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*|[^;]*indexOce\.html[^;]*);/g,
       hubHomeMsg
     )
     .replace(
-      /window\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*);/g,
+      /window\.location\.href\s*=\s*((?:ENV\.)?sumaPortalHomeUrl|[^;]*portal\/index\.html[^;]*|[^;]*indexOce\.html[^;]*);/g,
       hubHomeMsg
     )
     .replace(
       /window\.top\.location\.href\s*=\s*([^;]+);/g,
       (full, rhs) => {
-        if (/portal\/index\.html|sumaPortalHomeUrl/i.test(String(rhs))) {
+        if (isPortalHomeRhs(rhs)) {
           return hubHomeMsg;
         }
         return `window.location.href=${rhs};`;
+      }
+    )
+    .replace(
+      /window\.location\.href\s*=\s*([^;]+);/g,
+      (full, rhs) => {
+        if (isPortalHomeRhs(rhs) && !/SUMA_OCE_HOME|SUMA_LEGACY_LOGIN/i.test(full)) {
+          return hubHomeMsg;
+        }
+        return full;
       }
     )
     .replace(/window\.top\.location\s*=/g, 'window.location=')
@@ -613,7 +696,9 @@ function patchSsoAppAdmin(body, url) {
 function injectFrameGuard(body, url) {
   // No inyectar en partials Angular (src/views/*.html): rompe ng-view / resolve.
   if (/\/src\/views\//i.test(url || '')) return body;
-  if (!/\/(sso|oce|portal|ingreso|frvmr)\//i.test(url || '')) return body;
+  // Todas las raíces de fronts legacy (FRONT_PREFIXES + portal).
+  const frameRoots = FRONT_PREFIXES.map((p) => p.replace(/^\//, '')).concat(['portal']).join('|');
+  if (!new RegExp(`\\/(?:${frameRoots})\\/`, 'i').test(url || '')) return body;
   // Entry OCE es /oce/oceImpExpNp/{token} (HTML sin ".html" en la URL).
   // Antes se exigía .html y el guard (y __sumaGoLogin) nunca corría → Cancelar no salía.
   const looksLikeDocument =
@@ -800,8 +885,40 @@ module.exports = [
       }
     },
   },
+  // DutyFree front: suma-dev responde 403 (sin index). Servir desde cali/test.
   {
-    context: (pathname) => shouldProxy(pathname),
+    context: (pathname) => isDutyfreeFrontPath(pathname),
+    target: DUTYFREE_FRONT,
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'info',
+    cookieDomainRewrite: 'localhost',
+    selfHandleResponse: true,
+    onProxyReq(proxyReq) {
+      proxyReq.setHeader('accept-encoding', 'identity');
+    },
+    onProxyRes: onDutyfreeFrontProxyRes,
+  },
+  // DutyFree API (urlBackSicoin) — host aparte dutyfree.aduana.gob.bo:8443
+  {
+    context: (pathname) => isDutyfreeApiPath(pathname),
+    target: DUTYFREE_API,
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'info',
+    cookieDomainRewrite: 'localhost',
+    pathRewrite: { '^/ssu-dutyfree-api': '/dutyfree' },
+    onProxyReq(proxyReq, req) {
+      proxyReq.setHeader('accept-encoding', 'identity');
+      const cookies = parseCookieHeader(req.headers.cookie);
+      const token = req.headers['auth-token'] || cookies.token;
+      if (token && !req.headers['auth-token']) {
+        proxyReq.setHeader('Auth-Token', token);
+      }
+    },
+  },
+  {
+    context: (pathname) => shouldProxy(pathname) && !isDutyfreeFrontPath(pathname),
     target: DEV,
     secure: false,
     changeOrigin: true,
