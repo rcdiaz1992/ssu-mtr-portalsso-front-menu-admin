@@ -155,11 +155,13 @@
               Use el código de 6 dígitos de Google Authenticator u otra app compatible.
             </p>
             <button
+              mat-stroked-button
               type="button"
               class="otp-setup-link"
               (click)="openTotpSetup()"
               [disabled]="loading || totpSetupLoading"
               >
+              <mat-icon>qr_code_2</mat-icon>
               Configurar autenticador (registrar QR)
             </button>
           }
@@ -255,6 +257,7 @@
       }
 
       <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
+        <mat-icon>{{ step === 'codigo' ? 'verified' : 'arrow_forward' }}</mat-icon>
         <span class="auth-submit-label">{{ submitLabel }}</span>
       </button>
 
@@ -331,7 +334,8 @@
           }
         }
         <div class="totp-modal__actions">
-          <button mat-button type="button" (click)="closeTotpSetup()" [disabled]="totpSetupLoading && !totpAlreadyConfigured">
+          <button mat-stroked-button type="button" (click)="closeTotpSetup()" [disabled]="totpSetupLoading && !totpAlreadyConfigured">
+            <mat-icon>{{ totpAlreadyConfigured ? 'close' : 'cancel' }}</mat-icon>
             {{ totpAlreadyConfigured ? 'Cerrar' : 'Cancelar' }}
             @if (totpAlreadyConfigured && totpAlreadyCloseIn > 0) {
               <span class="totp-modal__countdown">({{ totpAlreadyCloseIn }})</span>
@@ -345,6 +349,7 @@
               (click)="confirmTotpSetup()"
               [disabled]="totpSetupLoading || !totpSetupChallenge"
               >
+              <mat-icon>save</mat-icon>
               {{ totpSetupLoading ? 'Confirmando…' : 'Confirmar y guardar' }}
             </button>
           }
@@ -354,21 +359,25 @@
   }
 
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
-    <a mat-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
+    <a mat-stroked-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
+      <mat-icon>lock_reset</mat-icon>
       ¿Olvidó su contraseña?
     </a>
     @if (showRegistrar) {
       <a mat-stroked-button color="primary" class="auth-link-btn" [routerLink]="registroLink">
+        <mat-icon>person_add</mat-icon>
         Registrar nuevo usuario
       </a>
     }
     @if (showRegistrar) {
-      <a mat-button class="auth-link-btn" routerLink="/hub">
+      <a mat-stroked-button class="auth-link-btn" routerLink="/hub">
+        <mat-icon>arrow_back</mat-icon>
         Volver al acceso público
       </a>
     }
     @if (!showRegistrar) {
       <a mat-stroked-button color="primary" class="auth-link-btn" routerLink="/hub">
+        <mat-icon>public</mat-icon>
         Acceso público SUMA
       </a>
     }

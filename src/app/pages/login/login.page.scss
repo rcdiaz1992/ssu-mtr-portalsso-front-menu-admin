@@ -45,25 +45,38 @@
 }
 
 .otp-setup-link {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   width: 100%;
   margin: 0.15rem 0 0.35rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  text-align: center;
+  min-height: 2.4rem;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  color: var(--an-primary, #0b5cab);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
   cursor: pointer;
+  box-sizing: border-box;
 }
 
 .otp-setup-link:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+html[data-portal-theme='oscuro'] .otp-setup-link.mat-mdc-outlined-button {
+  --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.9);
+  --mat-button-outlined-outline-color: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+  color: #f3f7ff !important;
+}
+
+html[data-portal-theme='claro'] .otp-setup-link.mat-mdc-outlined-button {
+  --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.82);
+  --mat-button-outlined-outline-color: rgba(0, 0, 0, 0.82);
+  border: 1.5px solid rgba(0, 0, 0, 0.82) !important;
+  color: #0b2748 !important;
 }
 
 .totp-modal {

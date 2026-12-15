@@ -1237,6 +1237,15 @@ html[data-portal-theme='oscuro'] app-menu-admin .ma-reparent select {
   border-color: rgba(148, 163, 184, 0.35);
   -webkit-text-fill-color: #f3f7ff;
   caret-color: #90caf9;
+  color-scheme: dark;
+}
+
+html[data-portal-theme='oscuro'] app-menu-admin .ma-field select option,
+html[data-portal-theme='oscuro'] app-menu-admin .ma-fields select option,
+html[data-portal-theme='oscuro'] app-menu-admin .ma-where select option,
+html[data-portal-theme='oscuro'] app-menu-admin .ma-reparent select option {
+  background: #121820;
+  color: #f3f7ff;
 }
 
 html[data-portal-theme='oscuro'] app-menu-admin .ma-input::placeholder {
@@ -1253,6 +1262,15 @@ html[data-portal-theme='claro'] app-menu-admin .ma-reparent select {
   border-color: rgba(19, 87, 166, 0.18);
   -webkit-text-fill-color: #0b2748;
   caret-color: #1357a6;
+  color-scheme: light;
+}
+
+html[data-portal-theme='claro'] app-menu-admin .ma-field select option,
+html[data-portal-theme='claro'] app-menu-admin .ma-fields select option,
+html[data-portal-theme='claro'] app-menu-admin .ma-where select option,
+html[data-portal-theme='claro'] app-menu-admin .ma-reparent select option {
+  background: #ffffff;
+  color: #0b2748;
 }
 
 .ma-mini {

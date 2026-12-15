@@ -51,7 +51,9 @@
         {{ theme === 'oscuro' ? '☀' : '☾' }}
       </button>
       <span class="chip">Captcha · verificado</span>
-      <button type="button" class="btn-soft" (click)="logout()">Salir</button>
+      <button type="button" class="btn-soft" (click)="logout()">
+        <span aria-hidden="true">⎋</span> Salir
+      </button>
     </div>
   </header>
 

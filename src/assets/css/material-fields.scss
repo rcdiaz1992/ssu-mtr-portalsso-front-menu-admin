@@ -52,64 +52,62 @@
   background: transparent !important;
 }
 
-/* Campos unificados (claro = oscuro) sobre card navy */
-.mat-auth-field,
-html[data-portal-theme="oscuro"] .mat-auth-field,
-html[data-portal-theme="claro"] .mat-auth-field {
-  --mat-form-field-outlined-outline-color: var(--form-field-outline, rgba(255, 255, 255, 0.38));
-  --mat-form-field-outlined-hover-outline-color: var(--form-field-outline-hover, rgba(255, 255, 255, 0.7));
-  --mat-form-field-outlined-focus-outline-color: var(--form-field-outline-focus, #e2c15a);
-  --mat-form-field-outlined-label-text-color: var(--form-field-label, rgba(243, 247, 255, 0.88));
-  --mat-form-field-outlined-hover-label-text-color: var(--form-ink, #f3f7ff);
-  --mat-form-field-outlined-focus-label-text-color: var(--form-field-label-focus, #e2c15a);
-  --mat-form-field-outlined-input-text-color: var(--form-field-ink, #ffffff);
-  --mat-form-field-outlined-caret-color: var(--form-field-caret, #e2c15a);
-  --mat-form-field-container-text-color: var(--form-field-ink, #ffffff);
+/* Campos: contraste por tema (tokens --form-field-*) */
+.mat-auth-field {
+  --mat-form-field-outlined-outline-color: var(--form-field-outline);
+  --mat-form-field-outlined-hover-outline-color: var(--form-field-outline-hover);
+  --mat-form-field-outlined-focus-outline-color: var(--form-field-outline-focus);
+  --mat-form-field-outlined-label-text-color: var(--form-field-label);
+  --mat-form-field-outlined-hover-label-text-color: var(--form-ink);
+  --mat-form-field-outlined-focus-label-text-color: var(--form-field-label-focus);
+  --mat-form-field-outlined-input-text-color: var(--form-field-ink);
+  --mat-form-field-outlined-caret-color: var(--form-field-caret);
+  --mat-form-field-container-text-color: var(--form-field-ink);
 }
 
 .mat-auth-field .mdc-floating-label,
 .mat-auth-field label.mat-mdc-floating-label,
-.mat-auth-field .mdc-floating-label--float-above,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label,
-html[data-portal-theme="claro"] .mat-auth-field label.mat-mdc-floating-label,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label--float-above {
-  color: var(--form-field-label, rgba(243, 247, 255, 0.88)) !important;
+.mat-auth-field .mdc-floating-label--float-above {
+  color: var(--form-field-label) !important;
 }
 
 .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
 .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
-.mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
-  border-color: var(--form-field-outline, rgba(255, 255, 255, 0.38));
+.mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
+  border-color: var(--form-field-outline);
 }
 
 .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
 .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
-.mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
-html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
-  border-color: var(--form-field-outline-focus, #e2c15a);
+.mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: var(--form-field-outline-focus);
 }
 
 .mat-auth-field .mat-mdc-input-element,
 .mat-auth-field input.mat-mdc-input-element,
-html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-input-element,
-html[data-portal-theme="claro"] .mat-auth-field input.mat-mdc-input-element {
-  color: var(--form-field-ink, #ffffff) !important;
-  -webkit-text-fill-color: var(--form-field-ink, #ffffff) !important;
-  caret-color: var(--form-field-caret, #e2c15a) !important;
+.mat-auth-field textarea.mat-mdc-input-element,
+.mat-auth-field input[matInput],
+.mat-auth-field .mat-mdc-form-field-infix {
+  color: var(--form-field-ink) !important;
+  -webkit-text-fill-color: var(--form-field-ink) !important;
+  caret-color: var(--form-field-caret) !important;
 }
 
+.mat-auth-field .mat-mdc-input-element::placeholder,
+.mat-auth-field input.mat-mdc-input-element::placeholder,
+.mat-auth-field textarea.mat-mdc-input-element::placeholder {
+  color: var(--form-muted) !important;
+  -webkit-text-fill-color: var(--form-muted) !important;
+  opacity: 1;
+}
+
+.mat-auth-field .mat-mdc-form-field-icon-prefix,
 .mat-auth-field .mat-mdc-form-field-icon-suffix,
-.mat-auth-field .mat-mdc-icon-button,
-html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-suffix,
-html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-icon-button {
-  color: var(--form-link, #f0c14b);
+.mat-auth-field .mat-mdc-icon-button {
+  color: var(--form-link);
 }
 
+/* —— Nocturno: texto claro sobre superficie oscura —— */
 html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-infix,
 html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-input-element,
 html[data-portal-theme="oscuro"] .mat-auth-field input.mat-mdc-input-element,
@@ -117,11 +115,75 @@ html[data-portal-theme="oscuro"] .mat-auth-field input[matinput],
 html[data-portal-theme="oscuro"] .mat-auth-field textarea.mat-mdc-input-element,
 html[data-portal-theme="oscuro"] .auth-card input,
 html[data-portal-theme="oscuro"] .auth-full__inner input,
+html[data-portal-theme="oscuro"] .auth-full__inner textarea,
 html[data-portal-theme="oscuro"] .otp-digit,
 html[data-portal-theme="oscuro"] input.otp-digit {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   caret-color: #90caf9 !important;
+}
+
+html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-input-element::placeholder,
+html[data-portal-theme="oscuro"] .mat-auth-field input.mat-mdc-input-element::placeholder,
+html[data-portal-theme="oscuro"] .mat-auth-field textarea.mat-mdc-input-element::placeholder,
+html[data-portal-theme="oscuro"] .auth-card input::placeholder,
+html[data-portal-theme="oscuro"] .auth-full__inner input::placeholder {
+  color: rgba(243, 247, 255, 0.55) !important;
+  -webkit-text-fill-color: rgba(243, 247, 255, 0.55) !important;
+  opacity: 1;
+}
+
+/* —— Claro: texto navy sobre superficie clara —— */
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-infix,
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-input-element,
+html[data-portal-theme="claro"] .mat-auth-field input.mat-mdc-input-element,
+html[data-portal-theme="claro"] .mat-auth-field input[matinput],
+html[data-portal-theme="claro"] .mat-auth-field textarea.mat-mdc-input-element,
+html[data-portal-theme="claro"] .auth-card input,
+html[data-portal-theme="claro"] .auth-full__inner input,
+html[data-portal-theme="claro"] .auth-full__inner textarea {
+  color: #12233a !important;
+  -webkit-text-fill-color: #12233a !important;
+  caret-color: #1357a6 !important;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-input-element::placeholder,
+html[data-portal-theme="claro"] .mat-auth-field input.mat-mdc-input-element::placeholder,
+html[data-portal-theme="claro"] .mat-auth-field textarea.mat-mdc-input-element::placeholder,
+html[data-portal-theme="claro"] .auth-card input::placeholder,
+html[data-portal-theme="claro"] .auth-full__inner input::placeholder {
+  color: rgba(11, 39, 72, 0.5) !important;
+  -webkit-text-fill-color: rgba(11, 39, 72, 0.5) !important;
+  opacity: 1;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label,
+html[data-portal-theme="claro"] .mat-auth-field label.mat-mdc-floating-label,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label--float-above {
+  color: rgba(11, 39, 72, 0.72) !important;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--focused .mdc-floating-label,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--focused label.mat-mdc-floating-label {
+  color: var(--form-field-label-focus, #d4af37) !important;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined:not(.mdc-text-field--disabled) .mdc-notched-outline__trailing {
+  border-color: rgba(11, 39, 72, 0.38);
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__leading,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__notch,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field--outlined.mdc-text-field--focused .mdc-notched-outline__trailing {
+  border-color: var(--form-field-outline-focus, #d4af37);
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-prefix,
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-suffix,
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-icon-button {
+  color: rgba(11, 39, 72, 0.65);
 }
 
 /* Código OTP Keycloak: en noche las casillas deben ser oscuras con letras claras */
@@ -245,11 +307,17 @@ html[data-portal-theme="oscuro"] button.captcha-refresh.mat-mdc-icon-button {
 
 .mat-auth-field .mat-mdc-form-field-icon-prefix {
   padding: 0 0.25rem 0 0.5rem;
-  color: rgba(0, 0, 0, 0.54);
+  color: var(--form-link, rgba(11, 39, 72, 0.55));
 }
 
-html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-icon-prefix {
-  color: rgba(243, 247, 255, 0.75);
+html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-icon-prefix,
+html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-icon-suffix {
+  color: rgba(243, 247, 255, 0.78);
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-prefix,
+html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-icon-suffix {
+  color: rgba(11, 39, 72, 0.62);
 }
 
 /* Acciones secundarias (Material buttons, no links sueltos) */
@@ -293,23 +361,121 @@ html[data-portal-theme="oscuro"] .mat-auth-field .mat-mdc-form-field-icon-prefix
 
 html[data-portal-theme="oscuro"] .auth-actions-mat .mat-mdc-button:not(:disabled),
 html[data-portal-theme="oscuro"] .auth-actions-mat .mdc-button__label {
-  --mat-button-text-label-text-color: #90caf9;
-  color: #90caf9;
+  --mat-button-text-label-text-color: #f3f7ff;
+  color: #f3f7ff;
 }
 
 html[data-portal-theme="oscuro"] .auth-actions-mat .mat-mdc-outlined-button:not(:disabled) {
-  --mat-button-outlined-label-text-color: #90caf9;
-  --mat-button-outlined-outline-color: rgba(144, 202, 249, 0.55);
-  color: #90caf9;
+  --mat-button-outlined-label-text-color: #f3f7ff;
+  --mat-button-outlined-outline-color: rgba(255, 255, 255, 0.92);
+  --mdc-outlined-button-outline-color: rgba(255, 255, 255, 0.92);
+  color: #f3f7ff;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
 }
 
-html[data-portal-theme="oscuro"] .auth-actions-mat .mat-mdc-unelevated-button:not(:disabled) {
+html[data-portal-theme="oscuro"] .auth-actions-mat .mat-mdc-unelevated-button:not(:disabled),
+html[data-portal-theme="oscuro"] .auth-submit.mat-mdc-unelevated-button:not(:disabled) {
   --mat-button-filled-container-color: #1976d2;
   --mat-button-filled-label-text-color: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+}
+
+html[data-portal-theme="claro"] .auth-actions-mat .mat-mdc-outlined-button:not(:disabled) {
+  --mat-button-outlined-label-text-color: #0b2748;
+  --mat-button-outlined-outline-color: rgba(0, 0, 0, 0.82);
+  --mdc-outlined-button-outline-color: rgba(0, 0, 0, 0.82);
+  color: #0b2748;
+  border: 1.5px solid rgba(0, 0, 0, 0.82) !important;
+}
+
+html[data-portal-theme="claro"] .auth-actions-mat .mat-mdc-unelevated-button:not(:disabled),
+html[data-portal-theme="claro"] .auth-submit.mat-mdc-unelevated-button:not(:disabled) {
+  border: 1.5px solid rgba(0, 0, 0, 0.85) !important;
 }
 
 @media (max-width: 700px) {
   .auth-full__form--grid.mat-auth-form {
     grid-template-columns: 1fr;
   }
+}
+
+/* —— mat-select: valor cerrado + panel overlay (legible claro / nocturno) —— */
+.mat-auth-field .mat-mdc-select-value,
+.mat-auth-field .mat-mdc-select-value-text,
+.mat-auth-field .mat-mdc-select-min-line {
+  color: var(--form-field-ink, #ffffff) !important;
+}
+
+.mat-auth-field .mat-mdc-select-placeholder {
+  color: var(--form-muted, rgba(220, 228, 238, 0.72)) !important;
+}
+
+.mat-auth-field .mat-mdc-select-arrow {
+  color: var(--form-field-ink, #ffffff) !important;
+}
+
+/* Panel flota en body (CDK overlay): forzar contraste por tema */
+.mat-mdc-select-panel,
+.mat-mdc-select-panel.mat-mdc-select-panel {
+  background: var(--theme-bg-3, #161d27) !important;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #d4af37) 28%, transparent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.mat-mdc-select-panel .mat-mdc-option,
+.mat-mdc-select-panel .mdc-list-item__primary-text {
+  color: var(--theme-ink, #f3f7ff) !important;
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled):not(.mat-mdc-option-multiple),
+.mat-mdc-select-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-select-panel .mat-mdc-option.mat-mdc-option-active {
+  background: color-mix(in srgb, var(--theme-accent, #d4af37) 18%, transparent) !important;
+}
+
+html[data-portal-theme='oscuro'] .mat-mdc-select-panel {
+  background: #121820 !important;
+}
+
+html[data-portal-theme='oscuro'] .mat-mdc-select-panel .mat-mdc-option,
+html[data-portal-theme='oscuro'] .mat-mdc-select-panel .mdc-list-item__primary-text {
+  color: #f3f7ff !important;
+}
+
+html[data-portal-theme='oscuro'] .mat-mdc-select-panel .mat-mdc-option .mdc-list-item__primary-text {
+  color: #f3f7ff !important;
+}
+
+html[data-portal-theme='claro'] .mat-mdc-select-panel {
+  background: #ffffff !important;
+  border-color: rgba(19, 87, 166, 0.22);
+  box-shadow: 0 12px 28px rgba(11, 39, 72, 0.16);
+}
+
+html[data-portal-theme='claro'] .mat-mdc-select-panel .mat-mdc-option,
+html[data-portal-theme='claro'] .mat-mdc-select-panel .mdc-list-item__primary-text,
+html[data-portal-theme='claro'] .mat-mdc-select-panel .mat-mdc-option .mdc-list-item__primary-text {
+  color: #0b2748 !important;
+}
+
+html[data-portal-theme='claro'] .mat-auth-field .mat-mdc-select-value,
+html[data-portal-theme='claro'] .mat-auth-field .mat-mdc-select-value-text,
+html[data-portal-theme='claro'] .mat-auth-field .mat-mdc-select-min-line,
+html[data-portal-theme='claro'] .mat-auth-field .mat-mdc-select-arrow {
+  color: var(--form-field-ink, #12233a) !important;
+}
+
+html[data-portal-theme='claro'] .mat-auth-field .mat-mdc-select-placeholder {
+  color: rgba(11, 39, 72, 0.55) !important;
+}
+
+html[data-portal-theme='oscuro'] .mat-auth-field .mat-mdc-select-value,
+html[data-portal-theme='oscuro'] .mat-auth-field .mat-mdc-select-value-text,
+html[data-portal-theme='oscuro'] .mat-auth-field .mat-mdc-select-min-line,
+html[data-portal-theme='oscuro'] .mat-auth-field .mat-mdc-select-arrow {
+  color: #ffffff !important;
+}
+
+html[data-portal-theme='oscuro'] .mat-auth-field .mat-mdc-select-placeholder {
+  color: rgba(243, 247, 255, 0.55) !important;
 }

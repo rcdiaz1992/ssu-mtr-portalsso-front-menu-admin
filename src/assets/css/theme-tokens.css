@@ -13,6 +13,7 @@
 /* —— Oscuro por defecto (carbón institucional + oro) —— */
 :root,
 html[data-portal-theme="oscuro"] {
+  color-scheme: dark;
   /* Bases neutras; el acento las tiñe vía color-mix */
   --theme-base-0: #0a0e14;
   --theme-base-1: #10161e;
@@ -161,6 +162,7 @@ html[data-portal-theme="oscuro"] {
 
 /* —— Claro (blanco + cielo + navy; oro solo acento fino) —— */
 html[data-portal-theme="claro"] {
+  color-scheme: light;
   --theme-base-0: #ffffff;
   --theme-base-1: #f3f8fc;
   --theme-base-2: #eaf2f9;

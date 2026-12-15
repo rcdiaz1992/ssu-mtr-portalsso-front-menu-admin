@@ -50,7 +50,7 @@
         [attr.aria-label]="theme === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
         [title]="theme === 'oscuro' ? 'Tema claro' : 'Tema oscuro'"
         >
-        {{ theme === 'oscuro' ? '☀' : '☾' }}
+        <span class="theme-fab__glyph" aria-hidden="true">{{ theme === 'oscuro' ? '☀' : '☾' }}</span>
       </button>
     </div>
   }
