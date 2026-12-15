@@ -83,27 +83,6 @@
           <mat-icon matPrefix>person</mat-icon>
         </mat-form-field>
 
-        @if (directMode && otpChannelIsEmail) {
-          <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
-            <mat-label>Correo electrónico</mat-label>
-            <input
-              matInput
-              id="email"
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-              maxlength="254"
-              />
-            <mat-icon matPrefix>email</mat-icon>
-            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
-              <mat-error>El correo es requerido.</mat-error>
-            }
-            @if (form.controls.email.touched && form.controls.email.hasError('pattern')) {
-              <mat-error>Ingrese un correo electrónico válido.</mat-error>
-            }
-          </mat-form-field>
-        }
-
         <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
           <mat-label>Contraseña</mat-label>
           <input
@@ -124,55 +103,26 @@
             <mat-icon>{{ showPass ? 'visibility_off' : 'visibility' }}</mat-icon>
           </button>
         </mat-form-field>
-        @if (directMode) {
-          <fieldset class="otp-channel" aria-label="Método de verificación">
-            <legend class="otp-channel__legend">Verificación en dos pasos</legend>
-            <label class="otp-channel__option">
-              <input
-                type="radio"
-                name="otpChannel"
-                [checked]="otpChannel === 'email'"
-                (change)="setOtpChannel('email')"
-                />
-              <span>Código por correo (OTP)</span>
-            </label>
-            <label class="otp-channel__option">
-              <input
-                type="radio"
-                name="otpChannel"
-                [checked]="otpChannel === 'totp'"
-                (change)="setOtpChannel('totp')"
-                />
-              <span>Aplicación autenticadora (TOTP)</span>
-            </label>
-          </fieldset>
-          @if (otpChannelIsEmail) {
-            <p class="kc-entry__hint">
-              Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
-            </p>
-          } @else {
-            <p class="kc-entry__hint">
-              Use el código de 6 dígitos de Google Authenticator u otra app compatible.
-            </p>
-            <button
-              mat-stroked-button
-              type="button"
-              class="otp-setup-link"
-              (click)="openTotpSetup()"
-              [disabled]="loading || totpSetupLoading"
-              >
-              <mat-icon>qr_code_2</mat-icon>
-              Configurar autenticador (registrar QR)
-            </button>
-          }
-          <label class="trust-device">
+
+        @if (directMode && otpChannelIsEmail) {
+          <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+            <mat-label>Correo electrónico</mat-label>
             <input
-              type="checkbox"
-              [checked]="trustThisDevice"
-              (change)="trustThisDevice = $any($event.target).checked"
+              matInput
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              maxlength="254"
               />
-            <span>Registrar como dispositivo de confianza</span>
-          </label>
+            <mat-icon matPrefix>email</mat-icon>
+            @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+              <mat-error>El correo es requerido.</mat-error>
+            }
+            @if (form.controls.email.touched && form.controls.email.hasError('pattern')) {
+              <mat-error>Ingrese un correo electrónico válido.</mat-error>
+            }
+          </mat-form-field>
         }
       }
 
@@ -229,6 +179,7 @@
         <p class="kc-entry__hint" role="status">{{ info }}</p>
       }
 
+      <!--
       @if (showCaptcha) {
         <div class="captcha-row">
           <img class="captcha-box" [src]="captchaSrc" alt="Captcha" width="140" height="48" />
@@ -249,6 +200,7 @@
           </mat-form-field>
         </div>
       }
+      -->
 
       @if (useMock) {
         <div class="demo-hint">
@@ -356,6 +308,66 @@
         </div>
       </div>
     </div>
+  }
+
+  @if (directMode) {
+    <fieldset class="otp-channel">
+      <legend id="otp-channel-legend" class="otp-channel__legend">
+        Método de verificación
+      </legend>
+      <div class="otp-channel__row" role="radiogroup" aria-labelledby="otp-channel-legend">
+        <button
+          type="button"
+          class="otp-channel__btn"
+          role="radio"
+          [class.is-active]="otpChannel === 'email'"
+          [attr.aria-checked]="otpChannel === 'email'"
+          (click)="setOtpChannel('email')"
+          >
+          <mat-icon aria-hidden="true">mail</mat-icon>
+          <span>Correo</span>
+        </button>
+        <button
+          type="button"
+          class="otp-channel__btn"
+          role="radio"
+          [class.is-active]="otpChannel === 'totp'"
+          [attr.aria-checked]="otpChannel === 'totp'"
+          (click)="setOtpChannel('totp')"
+          >
+          <mat-icon aria-hidden="true">phonelink_lock</mat-icon>
+          <span>Autenticador</span>
+        </button>
+      </div>
+    </fieldset>
+
+    @if (otpChannelIsEmail) {
+      <p class="kc-entry__hint kc-entry__hint--left">
+        Se enviará un código a este correo (salvo en dispositivos de confianza).
+      </p>
+    } @else {
+      <p class="kc-entry__hint kc-entry__hint--left">
+        Ingrese el código de 6 dígitos de su app autenticadora.
+      </p>
+      <button
+        type="button"
+        class="otp-setup-link"
+        (click)="openTotpSetup()"
+        [disabled]="loading || totpSetupLoading"
+        >
+        <mat-icon>qr_code_2</mat-icon>
+        Configurar autenticador
+      </button>
+    }
+
+    <label class="trust-device">
+      <input
+        type="checkbox"
+        [checked]="trustThisDevice"
+        (change)="trustThisDevice = $any($event.target).checked"
+        />
+      <span>Registrar como dispositivo de confianza</span>
+    </label>
   }
 
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
