@@ -140,7 +140,7 @@
   height: 2.35rem;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
   background: var(--ux-panel);
   color: #fff;
   display: inline-flex;
@@ -150,12 +150,18 @@
   font: inherit;
   font-size: 1rem;
   line-height: 0;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
   transition:
     transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-portal-theme="oscuro"] .icon-btn {
+  border-color: rgba(255, 255, 255, 0.9);
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
 }
 
 .icon-btn:active {
@@ -182,10 +188,20 @@
   width: 1.05rem;
   height: 1.05rem;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.55);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
   background: var(--theme-accent);
   display: block;
+}
+
+html[data-portal-theme="oscuro"] .accent-swatch-btn {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+html[data-portal-theme="claro"] .accent-swatch-btn {
+  border-color: rgba(0, 0, 0, 0.78);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
 .accent-panel {
@@ -445,7 +461,7 @@
 .user-panel-logout {
   width: 100%;
   margin-top: 0.85rem;
-  border: 1px solid var(--ux-accent);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   background: transparent;
   color: var(--ux-accent);
   border-radius: 12px;
@@ -453,15 +469,31 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 0 14px var(--ux-glow);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
 }
 
 .user-panel-logout:hover {
   background: var(--ux-accent-soft);
 }
 
+html[data-portal-theme="oscuro"] .user-panel-logout {
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+html[data-portal-theme="claro"] .user-panel-logout {
+  border-color: rgba(0, 0, 0, 0.82);
+  color: #0b2748;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
 .btn-soft {
-  border: 1px solid var(--ux-line);
+  border: 1.5px solid rgba(0, 0, 0, 0.78);
   background: var(--ux-panel);
   color: var(--ux-ink);
   border-radius: var(--radius-sm);
@@ -470,12 +502,23 @@
   text-decoration: none;
   cursor: pointer;
   font: inherit;
+  box-sizing: border-box;
   transition:
     transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     border-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html[data-portal-theme="oscuro"] .btn-soft {
+  border-color: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-portal-theme="claro"] .btn-soft {
+  border-color: rgba(0, 0, 0, 0.82);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .btn-soft:active {
@@ -1456,9 +1499,9 @@ html[data-portal-theme="claro"] .shell-top {
 
 html[data-portal-theme="claro"] .icon-btn {
   background: #ffffff;
-  color: #1357a6;
-  border-color: rgba(19, 87, 166, 0.18);
-  box-shadow: 0 4px 12px rgba(11, 39, 72, 0.06);
+  color: #0b2748;
+  border-color: rgba(0, 0, 0, 0.82);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(11, 39, 72, 0.08);
 }
 
 html[data-portal-theme="claro"] .user-panel {
@@ -1479,14 +1522,8 @@ html[data-portal-theme="claro"] .user-panel-ico {
   box-shadow: none;
 }
 
-html[data-portal-theme="claro"] .user-panel-logout {
-  border-color: #1357a6;
-  color: #1357a6;
-  box-shadow: none;
-}
-
 html[data-portal-theme="claro"] .user-panel-logout:hover {
-  background: rgba(31, 122, 212, 0.08);
+  background: rgba(11, 39, 72, 0.06);
 }
 
 html[data-portal-theme="claro"] .shell-side {
@@ -1512,9 +1549,15 @@ html[data-portal-theme="claro"] .shell-side {
 }
 
 .btn-soft--on-dark {
-  border-color: var(--cube-line);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   background: rgba(15, 42, 51, 0.85);
   color: var(--cube-ink);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-portal-theme="claro"] .btn-soft--on-dark {
+  border-color: rgba(0, 0, 0, 0.82);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
 }
 
 .home-note {
@@ -2552,7 +2595,59 @@ button.hub-card {
   border-radius: var(--radius-sm);
   padding: 0.65rem 0.8rem;
   background: var(--an-mist);
+  color: var(--theme-ink, #f3f7ff);
   font: inherit;
+}
+
+.nh-form select {
+  color-scheme: dark;
+}
+
+.nh-form select option {
+  background: var(--theme-bg-3, #161d27);
+  color: var(--theme-ink, #f3f7ff);
+}
+
+html[data-portal-theme='claro'] .nh-form input,
+html[data-portal-theme='claro'] .nh-form select {
+  background: #ffffff;
+  color: #0b2748;
+  border-color: rgba(19, 87, 166, 0.28);
+  color-scheme: light;
+  -webkit-text-fill-color: #0b2748;
+  caret-color: #1357a6;
+}
+
+html[data-portal-theme='claro'] .nh-form input::placeholder {
+  color: rgba(11, 39, 72, 0.5);
+  -webkit-text-fill-color: rgba(11, 39, 72, 0.5);
+  opacity: 1;
+}
+
+html[data-portal-theme='claro'] .nh-form select option {
+  background: #ffffff;
+  color: #0b2748;
+}
+
+html[data-portal-theme='oscuro'] .nh-form input,
+html[data-portal-theme='oscuro'] .nh-form select {
+  background: #0f1620;
+  color: #f3f7ff;
+  border-color: rgba(148, 163, 184, 0.35);
+  color-scheme: dark;
+  -webkit-text-fill-color: #f3f7ff;
+  caret-color: #90caf9;
+}
+
+html[data-portal-theme='oscuro'] .nh-form input::placeholder {
+  color: rgba(243, 247, 255, 0.55);
+  -webkit-text-fill-color: rgba(243, 247, 255, 0.55);
+  opacity: 1;
+}
+
+html[data-portal-theme='oscuro'] .nh-form select option {
+  background: #121820;
+  color: #f3f7ff;
 }
 
 .nh-actions {

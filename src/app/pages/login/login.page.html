@@ -125,9 +125,52 @@
           </button>
         </mat-form-field>
         @if (directMode) {
+<<<<<<< Updated upstream
           <p class="kc-entry__hint">
             Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
           </p>
+=======
+          <fieldset class="otp-channel" aria-label="Método de verificación">
+            <legend class="otp-channel__legend">Verificación en dos pasos</legend>
+            <label class="otp-channel__option">
+              <input
+                type="radio"
+                name="otpChannel"
+                [checked]="otpChannel === 'email'"
+                (change)="setOtpChannel('email')"
+                />
+              <span>Código por correo (OTP)</span>
+            </label>
+            <label class="otp-channel__option">
+              <input
+                type="radio"
+                name="otpChannel"
+                [checked]="otpChannel === 'totp'"
+                (change)="setOtpChannel('totp')"
+                />
+              <span>Aplicación autenticadora (TOTP)</span>
+            </label>
+          </fieldset>
+          @if (otpChannelIsEmail) {
+            <p class="kc-entry__hint">
+              Se enviará un código de verificación a su correo (salvo en dispositivos de confianza).
+            </p>
+          } @else {
+            <p class="kc-entry__hint">
+              Use el código de 6 dígitos de Google Authenticator u otra app compatible.
+            </p>
+            <button
+              mat-stroked-button
+              type="button"
+              class="otp-setup-link"
+              (click)="openTotpSetup()"
+              [disabled]="loading || totpSetupLoading"
+              >
+              <mat-icon>qr_code_2</mat-icon>
+              Configurar autenticador (registrar QR)
+            </button>
+          }
+>>>>>>> Stashed changes
           <label class="trust-device">
             <input
               type="checkbox"
@@ -211,6 +254,7 @@
       }
 
       <button mat-flat-button color="primary" class="auth-submit auth-submit--wide" type="submit" [disabled]="loading">
+        <mat-icon>{{ step === 'codigo' ? 'verified' : 'arrow_forward' }}</mat-icon>
         <span class="auth-submit-label">{{ submitLabel }}</span>
       </button>
 
@@ -240,22 +284,98 @@
     </form>
   }
 
+<<<<<<< Updated upstream
+=======
+  @if (showTotpSetup) {
+    <div class="totp-modal" role="dialog" aria-modal="true" aria-labelledby="totp-modal-title">
+      <div class="totp-modal__backdrop" (click)="closeTotpSetup()"></div>
+      <div class="totp-modal__panel">
+        <h3 id="totp-modal-title" class="totp-modal__title">
+          {{ totpAlreadyConfigured ? 'Autenticador' : 'Configurar autenticador' }}
+        </h3>
+        @if (totpAlreadyConfigured) {
+          <p class="totp-modal__status" role="status">
+            Ya tiene configurado el autenticador. Use el código de la aplicación para ingresar.
+          </p>
+        } @else {
+          <p class="totp-modal__hint">
+            Escanee el código QR con Google Authenticator (u otra app TOTP) e ingrese el código de 6 dígitos para confirmar.
+          </p>
+          @if (totpSetupError) {
+            <p class="otp-error" role="alert">{{ totpSetupError }}</p>
+          }
+          @if (totpSetupLoading && !totpSetupChallenge) {
+            <p class="kc-entry__hint" role="status">Generando código QR…</p>
+          }
+          @if (totpSetupChallenge) {
+            @if (totpQrSrc) {
+              <img class="totp-modal__qr" [src]="totpQrSrc" width="200" height="200" alt="Código QR del autenticador" />
+            }
+            <p class="totp-modal__secret">
+              Clave manual:
+              <code>{{ totpSetupChallenge.secretEncoded }}</code>
+            </p>
+            <mat-form-field appearance="outline" class="mat-auth-field" subscriptSizing="dynamic">
+              <mat-label>Código de la aplicación</mat-label>
+              <input
+                matInput
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="8"
+                [(ngModel)]="totpSetupCode"
+                [ngModelOptions]="{ standalone: true }"
+                (keyup.enter)="confirmTotpSetup()"
+                />
+              <mat-icon matPrefix>phonelink_lock</mat-icon>
+            </mat-form-field>
+          }
+        }
+        <div class="totp-modal__actions">
+          <button mat-stroked-button type="button" (click)="closeTotpSetup()" [disabled]="totpSetupLoading && !totpAlreadyConfigured">
+            <mat-icon>{{ totpAlreadyConfigured ? 'close' : 'cancel' }}</mat-icon>
+            {{ totpAlreadyConfigured ? 'Cerrar' : 'Cancelar' }}
+            @if (totpAlreadyConfigured && totpAlreadyCloseIn > 0) {
+              <span class="totp-modal__countdown">({{ totpAlreadyCloseIn }})</span>
+            }
+          </button>
+          @if (!totpAlreadyConfigured) {
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              (click)="confirmTotpSetup()"
+              [disabled]="totpSetupLoading || !totpSetupChallenge"
+              >
+              <mat-icon>save</mat-icon>
+              {{ totpSetupLoading ? 'Confirmando…' : 'Confirmar y guardar' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+>>>>>>> Stashed changes
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">
-    <a mat-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
+    <a mat-stroked-button color="primary" class="auth-link-btn" routerLink="/login/olvidar-clave">
+      <mat-icon>lock_reset</mat-icon>
       ¿Olvidó su contraseña?
     </a>
     @if (showRegistrar) {
       <a mat-stroked-button color="primary" class="auth-link-btn" [routerLink]="registroLink">
+        <mat-icon>person_add</mat-icon>
         Registrar nuevo usuario
       </a>
     }
     @if (showRegistrar) {
-      <a mat-button class="auth-link-btn" routerLink="/hub">
+      <a mat-stroked-button class="auth-link-btn" routerLink="/hub">
+        <mat-icon>arrow_back</mat-icon>
         Volver al acceso público
       </a>
     }
     @if (!showRegistrar) {
       <a mat-stroked-button color="primary" class="auth-link-btn" routerLink="/hub">
+        <mat-icon>public</mat-icon>
         Acceso público SUMA
       </a>
     }
