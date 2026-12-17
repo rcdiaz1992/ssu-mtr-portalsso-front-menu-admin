@@ -448,7 +448,7 @@
             }
           </div>
           <div class="fav-grid">
-            @for (fav of favoriteNodes(); track fav) {
+            @for (fav of favoriteNodes(); track fav.id) {
               <button
                 type="button"
                 class="fav-slot is-filled"
@@ -460,12 +460,13 @@
                 (drop)="onFavDrop($event, fav.id)"
                 (click)="openFromHome(fav)"
                 >
-                <span class="fav-slot-icon"><i [class]="iconOf(fav)"></i></span>
+                <span class="fav-slot-icon" aria-hidden="true"><i [class]="iconOf(fav)"></i></span>
                 <span class="fav-slot-label">{{ fav.titulo }}</span>
                 <span
                   class="fav-btn is-on"
                   role="button"
                   tabindex="0"
+                  (mousedown)="$event.stopPropagation()"
                   (click)="toggleFavorite(fav, $event)"
                   (keydown.enter)="toggleFavorite(fav, $event)"
                   >★</span
@@ -530,7 +531,7 @@
                   <button
                     type="button"
                     class="cube-row"
-                    [attr.draggable]="canDragToFav(leaf)"
+                    [attr.draggable]="canDragToFav(leaf) ? true : null"
                     (dragstart)="onFavDragStart(leaf, $event)"
                     (dragend)="onFavDragEnd()"
                     (touchstart)="onFavTouchStart(leaf, $event)"
@@ -578,14 +579,16 @@
                         <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
                       </g>
                     </svg>
-                <div
-                  class="cube-main"
-                  [attr.draggable]="canDragToFav(item)"
-                  (dragstart)="onFavDragStart(item, $event)"
-                  (dragend)="onFavDragEnd()"
-                  (touchstart)="onFavTouchStart(item, $event)"
-                  >
-                  <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                <div class="cube-main">
+                  <button
+                    type="button"
+                    class="cube-hit"
+                    [attr.draggable]="canDragToFav(item) ? true : null"
+                    (dragstart)="onFavDragStart(item, $event)"
+                    (dragend)="onFavDragEnd()"
+                    (touchstart)="onFavTouchStart(item, $event)"
+                    (click)="onCubeClick(item)"
+                    >
                     <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
                     <span class="cube-body">
                       <strong>{{ item.titulo }}</strong>
@@ -627,7 +630,7 @@
                       <button
                         type="button"
                         class="cube-mini-item"
-                        [attr.draggable]="canDragToFav(child)"
+                        [attr.draggable]="canDragToFav(child) ? true : null"
                         (dragstart)="onFavDragStart(child, $event)"
                         (dragend)="onFavDragEnd()"
                         (touchstart)="onFavTouchStart(child, $event)"
@@ -671,7 +674,7 @@
                   type="button"
                   class="v2-hit"
                   [style.--c]="hit.color"
-                  [attr.draggable]="canDragToFav(hit.node)"
+                  [attr.draggable]="canDragToFav(hit.node) ? true : null"
                   (dragstart)="onFavDragStart(hit.node, $event)"
                   (dragend)="onFavDragEnd()"
                   (touchstart)="onFavTouchStart(hit.node, $event)"
@@ -781,7 +784,7 @@
                                   <button
                                     type="button"
                                     class="v2-sub-o"
-                                    [attr.draggable]="opt.node && canDragToFav(opt.node)"
+                                    [attr.draggable]="opt.node && canDragToFav(opt.node) ? true : null"
                                     (dragstart)="opt.node && onFavDragStart(opt.node, $event)"
                                     (dragend)="onFavDragEnd()"
                                     (touchstart)="opt.node && onFavTouchStart(opt.node, $event)"
@@ -882,14 +885,16 @@
                           <circle class="v2-circ-node" cx="44" cy="105" r="2.2" />
                         </g>
                       </svg>
-                      <div
-                        class="cube-main"
-                        [attr.draggable]="canDragToFav(item)"
-                        (dragstart)="onFavDragStart(item, $event)"
-                        (dragend)="onFavDragEnd()"
-                        (touchstart)="onFavTouchStart(item, $event)"
-                        >
-                        <button type="button" class="cube-hit" (click)="onCubeClick(item)">
+                      <div class="cube-main">
+                        <button
+                          type="button"
+                          class="cube-hit"
+                          [attr.draggable]="canDragToFav(item) ? true : null"
+                          (dragstart)="onFavDragStart(item, $event)"
+                          (dragend)="onFavDragEnd()"
+                          (touchstart)="onFavTouchStart(item, $event)"
+                          (click)="onCubeClick(item)"
+                          >
                           <span class="cube-icon" aria-hidden="true"><i [class]="iconOf(item)"></i></span>
                           <span class="cube-body">
                             <strong>{{ item.titulo }}</strong>
@@ -928,7 +933,7 @@
                               <button
                                 type="button"
                                 class="cube-mini-item"
-                                [attr.draggable]="canDragToFav(child)"
+                                [attr.draggable]="canDragToFav(child) ? true : null"
                                 (dragstart)="onFavDragStart(child, $event)"
                                 (dragend)="onFavDragEnd()"
                                 (touchstart)="onFavTouchStart(child, $event)"

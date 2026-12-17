@@ -101,6 +101,28 @@
   opacity: 1;
 }
 
+/*
+ * Label + placeholder: no se pisan.
+ * Si el label aún está dentro del campo (no flotó), ocultar placeholder.
+ * Visible solo con foco o label flotando (borde superior).
+ */
+.mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  .mat-mdc-input-element::placeholder,
+.mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  input.mat-mdc-input-element::placeholder,
+.mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  textarea.mat-mdc-input-element::placeholder {
+  opacity: 0 !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  .mat-mdc-select-placeholder {
+  opacity: 0 !important;
+  color: transparent !important;
+}
+
 .mat-auth-field .mat-mdc-form-field-icon-prefix,
 .mat-auth-field .mat-mdc-form-field-icon-suffix,
 .mat-auth-field .mat-mdc-icon-button {
@@ -133,6 +155,17 @@ html[data-portal-theme="oscuro"] .auth-full__inner input::placeholder {
   opacity: 1;
 }
 
+html[data-portal-theme="oscuro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  .mat-mdc-input-element::placeholder,
+html[data-portal-theme="oscuro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  input.mat-mdc-input-element::placeholder,
+html[data-portal-theme="oscuro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  textarea.mat-mdc-input-element::placeholder {
+  opacity: 0 !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
 /* —— Claro: texto navy sobre superficie clara —— */
 html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-form-field-infix,
 html[data-portal-theme="claro"] .mat-auth-field .mat-mdc-input-element,
@@ -155,6 +188,17 @@ html[data-portal-theme="claro"] .auth-full__inner input::placeholder {
   color: rgba(11, 39, 72, 0.5) !important;
   -webkit-text-fill-color: rgba(11, 39, 72, 0.5) !important;
   opacity: 1;
+}
+
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  .mat-mdc-input-element::placeholder,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  input.mat-mdc-input-element::placeholder,
+html[data-portal-theme="claro"] .mat-auth-field .mdc-text-field:not(.mdc-text-field--label-floating):not(.mdc-text-field--focused)
+  textarea.mat-mdc-input-element::placeholder {
+  opacity: 0 !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
 }
 
 html[data-portal-theme="claro"] .mat-auth-field .mdc-floating-label,

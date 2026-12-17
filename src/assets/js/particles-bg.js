@@ -28,54 +28,56 @@
     const speed = parseFloat(el.getAttribute("data-speed") || "1");
     const color = el.getAttribute("data-color") || "#c9a227";
     const link = el.getAttribute("data-link") || color;
-    const count = Math.round(45 * density);
+    /* Menos partículas + FPS bajo: deja GPU libre para zoom hover de botones */
+    const count = Math.round(28 * density);
 
     return {
       fullScreen: { enable: false },
       background: { color: { value: "transparent" } },
-      fpsLimit: 60,
-      detectRetina: true,
+      fpsLimit: 30,
+      detectRetina: false,
       particles: {
         number: {
           value: count,
-          density: { enable: true, width: 900, height: 700 },
+          density: { enable: true, width: 1000, height: 800 },
         },
         color: { value: color },
         links: {
           enable: true,
           color: link,
-          distance: 130,
-          opacity: 0.38,
+          distance: 120,
+          opacity: 0.32,
           width: 1,
         },
         move: {
           enable: true,
-          speed: 0.7 * speed,
+          speed: 0.45 * speed,
           direction: "none",
           outModes: { default: "bounce" },
           random: true,
           straight: false,
         },
         opacity: {
-          value: { min: 0.25, max: 0.7 },
-          animation: { enable: true, speed: 0.6, sync: false },
+          value: { min: 0.28, max: 0.62 },
+          animation: { enable: false },
         },
         size: {
-          value: { min: 1, max: 2.6 },
+          value: { min: 1, max: 2.2 },
         },
         shape: { type: "circle" },
       },
       interactivity: {
         detectsOn: "canvas",
         events: {
-          onHover: { enable: true, mode: "grab" },
+          /* Sin grab al hover: no recalcular red cuando el mouse mueve UI encima */
+          onHover: { enable: false, mode: "grab" },
           onClick: { enable: false, mode: "push" },
           resize: { enable: true },
         },
         modes: {
           grab: {
-            distance: 150,
-            links: { opacity: 0.65 },
+            distance: 140,
+            links: { opacity: 0.55 },
           },
           push: { quantity: 2 },
         },

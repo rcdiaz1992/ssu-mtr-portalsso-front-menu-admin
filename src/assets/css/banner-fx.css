@@ -23,12 +23,19 @@
   z-index: 0 !important;
   pointer-events: none;
   overflow: hidden;
+  /* Capa propia aislada: no compite con transform hover de botones */
+  isolation: isolate;
+  contain: layout paint;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .tsparticles-bg canvas {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .suma-banner-brand {

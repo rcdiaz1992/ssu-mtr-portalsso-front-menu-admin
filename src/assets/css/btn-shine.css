@@ -180,6 +180,192 @@ a.mat-mdc-button-base > .mdc-button__label {
   z-index: 0;
 }
 
+/**
+ * Zoom fluido al hover — SSO nuevo.
+ * Solo transform + box-shadow (composited). Sin filter ni will-change permanente
+ * (esas capas pelean con el canvas de partículas).
+ */
+.btn,
+.btn-solid,
+.btn-primary,
+.btn-ghost,
+.btn-soft,
+.btn-inline,
+.icon-btn,
+.theme-fab,
+.accent-swatch-btn,
+.accent-swatch,
+.user-avatar-btn,
+.user-panel-profile,
+.user-panel-logout,
+.reg-path,
+.banner-info-tab,
+.captcha-refresh,
+button.mfa-method,
+.otp-channel__btn,
+.otp-setup-link,
+.kc-entry__toggle,
+.ma-btn,
+.ma-mini,
+.ma-pick__btn,
+.ma-gchip-tg,
+.ma-drag-handle,
+.ma-toggle,
+.fav-btn,
+.qa-i,
+.cube-chevron,
+.cube-mini-item,
+.v2-gchip,
+.v2-gchip-tg,
+.v2-dd-m,
+.v2-dd-x,
+.v2-sub-o,
+.v2-hit,
+.v2-sec-hit,
+.auth-submit.mat-mdc-unelevated-button,
+.auth-actions-mat .mat-mdc-outlined-button,
+.auth-actions-mat .mat-mdc-button,
+.auth-link-btn,
+.mat-auth-form .mat-mdc-unelevated-button.mat-primary,
+.totp-modal__actions .mat-mdc-button-base,
+.auth-card .mat-auth-field .mat-mdc-icon-button,
+.auth-full__inner .mat-auth-field .mat-mdc-icon-button,
+.auth-card .mat-auth-field .auth-eye,
+.auth-full__inner .mat-auth-field .auth-eye,
+.nh-actions .btn,
+.pub-panel .btn,
+.cube--v2style,
+.cube:not(.cube--v2style) {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    color 0.18s ease,
+    background-color 0.2s ease;
+  transform-origin: center center;
+}
+
+.auth-card .mat-auth-field .mdc-text-field--outlined,
+.auth-full__inner .mat-auth-field .mdc-text-field--outlined,
+.nh-form input,
+.nh-form select,
+.pub-panel input,
+.pub-panel select {
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease;
+  transform-origin: center center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Controles / botones */
+  .btn:hover:not(:disabled),
+  .btn-solid:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .btn-ghost:hover:not(:disabled),
+  .btn-soft:hover:not(:disabled),
+  .btn-inline:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled),
+  .theme-fab:hover:not(:disabled),
+  .accent-swatch-btn:hover:not(:disabled),
+  .accent-swatch:hover,
+  .user-avatar-btn:hover:not(:disabled),
+  .user-panel-profile:hover:not(:disabled),
+  .user-panel-logout:hover:not(:disabled),
+  .reg-path:hover,
+  .banner-info-tab:hover,
+  .captcha-refresh:hover:not(:disabled),
+  button.mfa-method:hover:not(:disabled),
+  .otp-channel__btn:hover:not(:disabled),
+  .otp-setup-link:hover:not(:disabled),
+  .kc-entry__toggle:hover:not(:disabled),
+  .ma-btn:hover:not(:disabled),
+  .ma-mini:hover:not(:disabled),
+  .ma-pick__btn:hover:not(:disabled),
+  .ma-gchip-tg:hover:not(:disabled),
+  .ma-drag-handle:hover:not(:disabled),
+  .ma-toggle:hover:not(:disabled),
+  .fav-btn:hover:not(:disabled),
+  .qa-i:hover:not(:disabled),
+  .cube-chevron:hover:not(:disabled),
+  .v2-gchip-tg:hover:not(:disabled),
+  .v2-dd-m:hover,
+  .v2-dd-x:hover,
+  .v2-sub-o:hover,
+  .v2-hit:hover,
+  .v2-sec-hit:hover,
+  .auth-submit.mat-mdc-unelevated-button:hover:not(:disabled),
+  .auth-actions-mat .mat-mdc-outlined-button:hover:not(:disabled),
+  .auth-actions-mat .mat-mdc-button:hover:not(:disabled),
+  .auth-link-btn:hover:not(:disabled),
+  .mat-auth-form .mat-mdc-unelevated-button.mat-primary:hover:not(:disabled),
+  .totp-modal__actions .mat-mdc-button-base:hover:not(:disabled),
+  .nh-actions .btn:hover:not(:disabled),
+  .pub-panel .btn:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.04);
+  }
+
+  /* CTA filled un poco más */
+  .auth-submit.mat-mdc-unelevated-button:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .btn-solid:hover:not(:disabled),
+  .ma-btn--primary:hover:not(:disabled) {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 12px 28px rgba(19, 87, 166, 0.35);
+  }
+
+  /* Tarjetas / cubos / chips grandes: zoom suave */
+  .cube--v2style:hover,
+  .cube:not(.cube--v2style):hover,
+  .v2-gchip:hover,
+  .cube-mini-item:hover,
+  .reg-path:hover {
+    transform: translateY(-3px) scale(1.03);
+  }
+
+  /* Campos */
+  .auth-card .mat-auth-field:hover .mdc-text-field--outlined,
+  .auth-full__inner .mat-auth-field:hover .mdc-text-field--outlined {
+    transform: scale(1.015);
+    box-shadow: 0 6px 18px rgba(11, 39, 72, 0.1);
+  }
+
+  /* Iconos chicos */
+  .auth-card .mat-auth-field .mat-mdc-icon-button:hover:not(:disabled),
+  .auth-full__inner .mat-auth-field .mat-mdc-icon-button:hover:not(:disabled),
+  .auth-card .mat-auth-field .auth-eye:hover:not(:disabled),
+  .auth-full__inner .mat-auth-field .auth-eye:hover:not(:disabled),
+  .fav-btn:hover:not(:disabled),
+  .qa-i:hover:not(:disabled),
+  .icon-btn:hover:not(:disabled),
+  .theme-fab:hover:not(:disabled) {
+    transform: scale(1.12);
+  }
+}
+
+.btn:active:not(:disabled),
+.btn-solid:active:not(:disabled),
+.btn-primary:active:not(:disabled),
+.ma-btn:active:not(:disabled),
+.ma-mini:active:not(:disabled),
+.otp-channel__btn:active:not(:disabled),
+.fav-btn:active:not(:disabled),
+.auth-submit.mat-mdc-unelevated-button:active:not(:disabled),
+.auth-actions-mat .mat-mdc-outlined-button:active:not(:disabled),
+.auth-link-btn:active:not(:disabled),
+.v2-gchip:active,
+.cube--v2style:active,
+.reg-path:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.auth-card .mat-auth-field.mat-focused .mdc-text-field--outlined,
+.auth-full__inner .mat-auth-field.mat-focused .mdc-text-field--outlined {
+  transform: scale(1.02);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #1f7ad4 22%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn::after,
   .btn-solid::after,
@@ -201,5 +387,27 @@ a.mat-mdc-button-base > .mdc-button__label {
   .mat-mdc-icon-button::after,
   a.mat-mdc-button-base::after {
     display: none;
+  }
+
+  .btn,
+  .btn-solid,
+  .btn-primary,
+  .btn-ghost,
+  .btn-soft,
+  .icon-btn,
+  .theme-fab,
+  .ma-btn,
+  .ma-mini,
+  .otp-channel__btn,
+  .fav-btn,
+  .v2-gchip,
+  .cube--v2style,
+  .reg-path,
+  .auth-submit.mat-mdc-unelevated-button,
+  .auth-actions-mat .mat-mdc-outlined-button,
+  .auth-card .mat-auth-field .mdc-text-field--outlined,
+  .auth-full__inner .mat-auth-field .mdc-text-field--outlined {
+    transition: none !important;
+    transform: none !important;
   }
 }

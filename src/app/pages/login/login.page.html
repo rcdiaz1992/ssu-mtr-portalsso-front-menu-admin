@@ -124,6 +124,62 @@
             }
           </mat-form-field>
         }
+
+        @if (directMode) {
+          <fieldset class="otp-channel">
+            <legend id="otp-channel-legend" class="otp-channel__legend">
+              Método de verificación
+            </legend>
+            <div class="otp-channel__row" role="radiogroup" aria-labelledby="otp-channel-legend">
+              <button
+                type="button"
+                class="otp-channel__btn"
+                role="radio"
+                [class.is-active]="otpChannel === 'email'"
+                [attr.aria-checked]="otpChannel === 'email'"
+                (click)="setOtpChannel('email')"
+                >
+                <mat-icon aria-hidden="true">mail</mat-icon>
+                <span>Correo</span>
+              </button>
+              <button
+                type="button"
+                class="otp-channel__btn"
+                role="radio"
+                [class.is-active]="otpChannel === 'totp'"
+                [attr.aria-checked]="otpChannel === 'totp'"
+                (click)="setOtpChannel('totp')"
+                >
+                <mat-icon aria-hidden="true">phonelink_lock</mat-icon>
+                <span>Autenticador</span>
+              </button>
+            </div>
+          </fieldset>
+
+          @if (!otpChannelIsEmail) {
+            <p class="kc-entry__hint kc-entry__hint--left">
+              Ingrese el código de 6 dígitos de su app autenticadora.
+            </p>
+            <button
+              type="button"
+              class="otp-setup-link"
+              (click)="openTotpSetup()"
+              [disabled]="loading || totpSetupLoading"
+              >
+              <mat-icon>qr_code_2</mat-icon>
+              Configurar autenticador
+            </button>
+          }
+
+          <label class="trust-device">
+            <input
+              type="checkbox"
+              [checked]="trustThisDevice"
+              (change)="trustThisDevice = $any($event.target).checked"
+              />
+            <span>Registrar como dispositivo de confianza</span>
+          </label>
+        }
       }
 
       @if (step === 'codigo' && codeChallenge) {
@@ -308,66 +364,6 @@
         </div>
       </div>
     </div>
-  }
-
-  @if (directMode) {
-    <fieldset class="otp-channel">
-      <legend id="otp-channel-legend" class="otp-channel__legend">
-        Método de verificación
-      </legend>
-      <div class="otp-channel__row" role="radiogroup" aria-labelledby="otp-channel-legend">
-        <button
-          type="button"
-          class="otp-channel__btn"
-          role="radio"
-          [class.is-active]="otpChannel === 'email'"
-          [attr.aria-checked]="otpChannel === 'email'"
-          (click)="setOtpChannel('email')"
-          >
-          <mat-icon aria-hidden="true">mail</mat-icon>
-          <span>Correo</span>
-        </button>
-        <button
-          type="button"
-          class="otp-channel__btn"
-          role="radio"
-          [class.is-active]="otpChannel === 'totp'"
-          [attr.aria-checked]="otpChannel === 'totp'"
-          (click)="setOtpChannel('totp')"
-          >
-          <mat-icon aria-hidden="true">phonelink_lock</mat-icon>
-          <span>Autenticador</span>
-        </button>
-      </div>
-    </fieldset>
-
-    @if (otpChannelIsEmail) {
-      <p class="kc-entry__hint kc-entry__hint--left">
-        Se enviará un código a este correo (salvo en dispositivos de confianza).
-      </p>
-    } @else {
-      <p class="kc-entry__hint kc-entry__hint--left">
-        Ingrese el código de 6 dígitos de su app autenticadora.
-      </p>
-      <button
-        type="button"
-        class="otp-setup-link"
-        (click)="openTotpSetup()"
-        [disabled]="loading || totpSetupLoading"
-        >
-        <mat-icon>qr_code_2</mat-icon>
-        Configurar autenticador
-      </button>
-    }
-
-    <label class="trust-device">
-      <input
-        type="checkbox"
-        [checked]="trustThisDevice"
-        (change)="trustThisDevice = $any($event.target).checked"
-        />
-      <span>Registrar como dispositivo de confianza</span>
-    </label>
   }
 
   <div class="auth-actions-mat auth-actions-mat--siat" role="group" aria-label="Opciones de acceso">

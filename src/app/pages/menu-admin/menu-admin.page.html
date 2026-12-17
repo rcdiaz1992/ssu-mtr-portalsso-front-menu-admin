@@ -381,10 +381,10 @@
           </div>
 
           <div class="ma-gchip-actions">
-            <button type="button" class="ma-mini" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || isBusy" title="Subir">↑</button>
+            <button type="button" class="ma-mini ma-mini--step" (click)="moveFamily(fi, -1)" [disabled]="fi === 0 || isBusy" title="Subir">↑</button>
             <button
               type="button"
-              class="ma-mini"
+              class="ma-mini ma-mini--step"
               (click)="moveFamily(fi, 1)"
               [disabled]="fi === families.length - 1 || isBusy"
               title="Bajar"
@@ -645,12 +645,12 @@
                               Reactivar
                             }
                           </button>
-                          <button type="button" class="ma-mini" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || isBusy" title="Subir">
+                          <button type="button" class="ma-mini ma-mini--step" (click)="moveGroup(fam, gi, -1)" [disabled]="gi === 0 || isBusy" title="Subir">
                             ↑
                           </button>
                           <button
                             type="button"
-                            class="ma-mini"
+                            class="ma-mini ma-mini--step"
                             (click)="moveGroup(fam, gi, 1)"
                             [disabled]="gi === fam.groups.length - 1 || isBusy"
                             title="Bajar"
@@ -776,7 +776,7 @@
                                         <div class="ma-opt-order" role="group" aria-label="Orden en el grupo">
                                           <button
                                             type="button"
-                                            class="ma-mini"
+                                            class="ma-mini ma-mini--step"
                                             (click)="moveOption(group, oi, -1)"
                                             [disabled]="oi === 0 || isBusy"
                                             title="Subir"
@@ -785,7 +785,7 @@
                                           </button>
                                           <button
                                             type="button"
-                                            class="ma-mini"
+                                            class="ma-mini ma-mini--step"
                                             (click)="moveOption(group, oi, 1)"
                                             [disabled]="oi === group.options.length - 1 || isBusy"
                                             title="Bajar"

@@ -1,6 +1,7 @@
 :host {
   display: block;
-  width: min(100%, 420px);
+  width: min(100%, 400px);
+  margin-inline: auto;
 }
 
 .kc-entry {
@@ -19,13 +20,13 @@
 }
 
 .otp-channel {
-  margin: 0.1rem 0 0.75rem;
+  margin: 0.25rem 0 0.35rem;
   padding: 0;
   border: 0;
   min-inline-size: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .otp-channel__legend {
@@ -33,18 +34,18 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.2;
   color: var(--an-muted, #5c6b7a);
 }
 
 .otp-channel__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 0.55rem;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border-radius: 0.5rem;
   background: color-mix(in srgb, var(--an-primary, #0b5cab) 7%, #e8eef4);
 }
 
@@ -66,10 +67,12 @@
   font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
+  transform-origin: center center;
   transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .otp-channel__btn mat-icon {
@@ -81,6 +84,11 @@
 
 .otp-channel__btn:hover {
   color: var(--an-ink, #1a2430);
+  transform: translateY(-2px) scale(1.045);
+}
+
+.otp-channel__btn:active {
+  transform: translateY(0) scale(0.97);
 }
 
 .otp-channel__btn:focus-visible {
@@ -94,9 +102,15 @@
   box-shadow: 0 1px 2px color-mix(in srgb, #0a1628 12%, transparent);
 }
 
+.otp-channel__btn.is-active:hover {
+  box-shadow: 0 6px 16px color-mix(in srgb, #0a1628 14%, transparent);
+}
+
 .kc-entry__hint--left {
   text-align: left;
-  margin: -0.15rem 0 0.45rem;
+  margin: 0 0 0.2rem;
+  font-size: 0.74rem;
+  line-height: 1.25;
 }
 
 .otp-setup-link {
@@ -105,12 +119,12 @@
   justify-content: flex-start;
   gap: 0.3rem;
   align-self: flex-start;
-  margin: -0.15rem 0 0.5rem;
+  margin: 0 0 0.25rem;
   padding: 0;
   border: 0;
   background: transparent;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--an-primary, #0b5cab);
   text-decoration: underline;
@@ -141,6 +155,7 @@ html[data-portal-theme='claro'] .otp-setup-link {
 @media (prefers-reduced-motion: reduce) {
   .otp-channel__btn {
     transition: none;
+    transform: none !important;
   }
 }
 
@@ -154,6 +169,7 @@ html[data-portal-theme='oscuro'] .otp-channel__btn {
 
 html[data-portal-theme='oscuro'] .otp-channel__btn:hover {
   color: #e8eef5;
+  transform: translateY(-2px) scale(1.045);
 }
 
 html[data-portal-theme='oscuro'] .otp-channel__btn.is-active {
@@ -269,9 +285,9 @@ html[data-portal-theme='oscuro'] .totp-modal__status {
 
 .trust-device {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.55rem;
-  margin: 0.35rem 0 0.15rem;
+  margin: 0.2rem 0 0.2rem;
   font-size: 0.8rem;
   line-height: 1.35;
   color: var(--an-muted, #5c6b7a);
@@ -279,8 +295,12 @@ html[data-portal-theme='oscuro'] .totp-modal__status {
 }
 
 .trust-device input {
-  margin-top: 0.15rem;
   flex-shrink: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--an-primary, #0b5cab);
+  cursor: pointer;
 }
 
 .kc-entry__toggle {

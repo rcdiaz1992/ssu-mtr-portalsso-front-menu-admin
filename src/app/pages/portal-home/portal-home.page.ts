@@ -968,19 +968,27 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   isFavorite(node: SsoMenuNode): boolean {
-    return this.favoriteIds.has(node.id);
+    return this.favoriteIds.has(Number(node?.id));
   }
 
   toggleFavorite(node: SsoMenuNode, ev?: Event): void {
     ev?.stopPropagation();
-    if (this.favoriteIds.has(node.id)) this.favoriteIds.delete(node.id);
-    else this.addFavorite(node.id);
+    ev?.preventDefault();
+    const id = Number(node?.id);
+    if (!Number.isFinite(id) || id <= 0) return;
+    if (this.favoriteIds.has(id)) {
+      const next = new Set(this.favoriteIds);
+      next.delete(id);
+      this.favoriteIds = next;
+    } else {
+      this.addFavorite(id);
+    }
     this.persistFavorites();
   }
 
   /** Solo hojas (opción con URL / sin hijos) se pueden arrastrar a favoritos. */
   canDragToFav(node: SsoMenuNode): boolean {
-    return !this.hasChildren(node);
+    return !!node && Number(node.id) > 0 && !this.hasChildren(node);
   }
 
   /** Evita que el click post-touch abra el módulo tras soltar en favoritos. */
@@ -994,10 +1002,16 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     this.dragFavId = node.id;
-    ev.dataTransfer?.setData('text/plain', String(node.id));
-    ev.dataTransfer?.setData('application/x-suma-fav', String(node.id));
-    if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copyMove';
     this.favDropActive = true;
+    try {
+      ev.dataTransfer?.setData('text/plain', String(node.id));
+      ev.dataTransfer?.setData('application/x-suma-fav', String(node.id));
+      if (ev.dataTransfer) ev.dataTransfer.effectAllowed = 'copyMove';
+    } catch {
+      /* algunos navegadores bloquean MIME custom; text/plain + dragFavId alcanzan */
+    }
+    // Evita que el click del botón dispare navegación al soltar
+    this.suppressClickUntil = Date.now() + 350;
   }
 
   onFavDragEnd(): void {
@@ -1006,9 +1020,13 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onFavDragOver(ev: DragEvent): void {
-    if (!this.isFavDrag(ev) && this.dragFavId == null) return;
+    // Durante dragover muchos browsers no exponen MIME custom; confiar en dragFavId / flag
+    if (!this.isFavDrag(ev) && this.dragFavId == null && !this.favDropActive) return;
     ev.preventDefault();
-    if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'copy';
+    ev.stopPropagation();
+    if (ev.dataTransfer) {
+      ev.dataTransfer.dropEffect = this.favoriteIds.has(this.dragFavId ?? -1) ? 'move' : 'copy';
+    }
     this.favDropActive = true;
   }
 
@@ -1027,10 +1045,11 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
       ev.dataTransfer?.getData('application/x-suma-fav') ||
       ev.dataTransfer?.getData('text/plain') ||
       (this.dragFavId != null ? String(this.dragFavId) : '');
-    const id = Number(raw);
+    const id = Number(String(raw).trim());
     this.dragFavId = null;
+    this.suppressClickUntil = Date.now() + 450;
     if (!Number.isFinite(id) || id <= 0) return;
-    const node = this.findNodeById(id);
+    const node = this.resolveFavoriteNode(id);
     if (!node || this.hasChildren(node)) return;
     this.addFavorite(id, beforeId);
     this.persistFavorites();
@@ -1101,7 +1120,7 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
         const x = touch?.clientX ?? -1;
         const y = touch?.clientY ?? -1;
         if (this.isPointOverFavStrip(x, y)) {
-          const node = this.findNodeById(id);
+          const node = this.resolveFavoriteNode(id);
           if (node && !this.hasChildren(node)) {
             this.addFavorite(id);
             this.persistFavorites();
@@ -1172,18 +1191,14 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   favoriteNodes(): SsoMenuNode[] {
-    const all = this.menus.reduce(
-      (acc, item) => acc.concat(this.leaves(item)),
-      [] as SsoMenuNode[]
-    );
-    const byId = new Map(all.map((n) => [n.id, n]));
+    const byId = this.favoriteNodeIndex();
     return [...this.favoriteIds]
-      .map((id) => byId.get(id))
-      .filter((n): n is SsoMenuNode => !!n);
+      .map((id) => byId.get(Number(id)))
+      .filter((n): n is SsoMenuNode => !!n && !this.hasChildren(n));
   }
 
   emptyFavSlots(): number[] {
-    const used = this.favoriteNodes().length;
+    const used = this.favoriteIds.size;
     const remaining = Math.max(0, FAV_SLOTS - used);
     const hint = Math.min(FAV_EMPTY_HINT, remaining);
     return Array.from({ length: hint }, (_, i) => i);
@@ -1199,41 +1214,76 @@ export class PortalHomePage implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private addFavorite(id: number, beforeId?: number): void {
-    const order = [...this.favoriteIds].filter((x) => x !== id);
-    if (beforeId != null && order.includes(beforeId)) {
-      const at = order.indexOf(beforeId);
-      order.splice(at, 0, id);
+    const nid = Number(id);
+    if (!Number.isFinite(nid) || nid <= 0) return;
+    const order = [...this.favoriteIds].map(Number).filter((x) => x !== nid);
+    const before = beforeId != null ? Number(beforeId) : NaN;
+    if (Number.isFinite(before) && order.includes(before)) {
+      order.splice(order.indexOf(before), 0, nid);
     } else {
-      order.push(id);
+      order.push(nid);
     }
     while (order.length > FAV_SLOTS) order.shift();
     this.favoriteIds = new Set(order);
+    // Si el acceso rápido V2 estaba oculto, mostrarlo al agregar
+    if (this.menuEdition === 'v2' && !this.v2QuickAccessOn) {
+      this.v2QuickAccessOn = true;
+    }
+  }
+
+  /** Índice V1 (SSO) + opciones V2 (DB/catálogo) para resolver favoritos. */
+  private favoriteNodeIndex(): Map<number, SsoMenuNode> {
+    const byId = new Map<number, SsoMenuNode>();
+    const put = (n: SsoMenuNode | null | undefined) => {
+      const id = Number(n?.id);
+      if (!n || !Number.isFinite(id) || id <= 0) return;
+      // Preferir hoja (sin hijos) si hay colisión de id
+      const prev = byId.get(id);
+      if (!prev || (!this.hasChildren(n) && this.hasChildren(prev))) {
+        byId.set(id, n);
+      }
+    };
+    const walk = (nodes: SsoMenuNode[] | undefined) => {
+      for (const n of nodes || []) {
+        put(n);
+        walk(n.opciones);
+      }
+    };
+    walk(this.menus);
+    for (const fam of this.menuV2Families || []) {
+      for (const menu of fam.menus || []) {
+        for (const opt of menu.options || []) {
+          put(opt.node);
+        }
+      }
+    }
+    return byId;
+  }
+
+  private resolveFavoriteNode(id: number): SsoMenuNode | null {
+    return this.favoriteNodeIndex().get(Number(id)) || null;
   }
 
   private findNodeById(id: number): SsoMenuNode | null {
-    const walk = (nodes: SsoMenuNode[]): SsoMenuNode | null => {
-      for (const n of nodes) {
-        if (n.id === id) return n;
-        const hit = walk(n.opciones || []);
-        if (hit) return hit;
-      }
-      return null;
-    };
-    return walk(this.menus);
+    return this.resolveFavoriteNode(id);
   }
 
   private loadFavorites(): void {
     try {
       const raw = localStorage.getItem(FAV_KEY);
-      const ids = raw ? (JSON.parse(raw) as number[]) : [];
-      this.favoriteIds = new Set(Array.isArray(ids) ? ids.slice(0, FAV_SLOTS) : []);
+      const ids = raw ? (JSON.parse(raw) as unknown[]) : [];
+      const nums = (Array.isArray(ids) ? ids : [])
+        .map((x) => Number(x))
+        .filter((x) => Number.isFinite(x) && x > 0)
+        .slice(0, FAV_SLOTS);
+      this.favoriteIds = new Set(nums);
     } catch {
       this.favoriteIds = new Set();
     }
   }
 
   private persistFavorites(): void {
-    localStorage.setItem(FAV_KEY, JSON.stringify([...this.favoriteIds]));
+    localStorage.setItem(FAV_KEY, JSON.stringify([...this.favoriteIds].map(Number)));
   }
 
   private findRootFor(node: SsoMenuNode): SsoMenuNode | null {
